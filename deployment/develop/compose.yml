@@ -1,0 +1,103 @@
+version: "3.9"
+
+networks:
+  simora_net:
+    driver: bridge
+
+volumes:
+  user_db_data:
+  redis_data:
+
+services:
+  #   ======================
+  #   TRAEFIK (API GATEWAY)
+  #   ======================
+  traefik:
+    image: traefik:v3.0
+    command:
+      - --api.insecure=true
+      - --providers.swarm=true
+      - --providers.swarm.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - simora_net
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+  # ======================
+  # POSTGRES: USER DB
+  # ======================
+  user-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: simora_user_db
+    ports:
+      - "5456:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+    networks:
+      - simora_net
+    restart: on-failure
+
+
+  # ======================
+  # REDIS (shared cache)
+  # ======================
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - simora_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+    #
+#  # ======================
+#  # POSTGRES: LEDGER DB
+#  # ======================
+#  ledger-db:
+#    image: postgres:16-alpine
+#    environment:
+#      POSTGRES_DB: ledger_db
+#      POSTGRES_USER: ledger
+#      POSTGRES_PASSWORD: ledger_pass
+#    volumes:
+#      - ledger_db_data:/var/lib/postgresql/data
+#    networks:
+#      - simora_net
+#    deploy:
+#      replicas: 1
+#      restart_policy:
+#        condition: on-failure
+#
+#  # ======================
+#  # POSTGRES: REWARD DB
+#  # ======================
+#  reward-db:
+#    image: postgres:16-alpine
+#    environment:
+#      POSTGRES_DB: reward_db
+#      POSTGRES_USER: reward
+#      POSTGRES_PASSWORD: reward_pass
+#    volumes:
+#      - reward_db_data:/var/lib/postgresql/data
+#    networks:
+#      - simora_net
+#    deploy:
+#      replicas: 1
+#      restart_policy:
+#        condition: on-failure
+
+#

@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package user.apikey;
+
+option go_package = "simora/contract/proto/user/v1/apikey";
+
+import "google/protobuf/timestamp.proto";
+
+service APIKeyService {
+
+  rpc Create(CreateAPIKeyRequest)
+      returns (CreateAPIKeyResponse);
+
+  rpc Update(UpdateAPIKeyRequest)
+      returns (UpdateAPIKeyResponse);
+
+  rpc Get(GetAPIKeyRequest)
+      returns (GetAPIKeyResponse);
+
+  rpc List(ListAPIKeysRequest)
+      returns (ListAPIKeysResponse);
+
+  rpc Revoke(RevokeAPIKeyRequest)
+      returns (RevokeAPIKeyResponse);
+}
+
+
+// =====================
+// Create
+// =====================
+
+message CreateAPIKeyRequest {
+  string name = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message CreateAPIKeyResponse {
+  uint64 id = 1;
+  string name = 2;
+  string key = 3;
+  string status = 4;
+  google.protobuf.Timestamp expires_at = 5;
+
+  string message = 6;
+}
+
+
+// =====================
+// Update
+// =====================
+
+message UpdateAPIKeyRequest {
+  uint64 id = 1;
+  string name = 2;
+  string status = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message UpdateAPIKeyResponse {
+  uint64 id = 1;
+  string name = 2;
+  string key = 3;
+
+  string status = 4;
+  google.protobuf.Timestamp expires_at = 5;
+
+  string message = 6;
+}
+
+
+// =====================
+// Get
+// =====================
+
+message GetAPIKeyRequest {
+  uint64 id = 1;
+}
+
+message GetAPIKeyResponse {
+  uint64 id = 1;
+  string name = 2;
+  string key = 3;
+  string status = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+
+// =====================
+// List
+// =====================
+
+message ListAPIKeysRequest {}
+
+message APIKeyItem {
+  uint64 id = 1;
+  string name = 2;
+  string status = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message ListAPIKeysResponse {
+  repeated APIKeyItem items = 1;
+}
+
+
+// =====================
+// Revoke
+// =====================
+
+message RevokeAPIKeyRequest {
+  uint64 id = 1;
+}
+
+message RevokeAPIKeyResponse {
+  string message = 1;
+}

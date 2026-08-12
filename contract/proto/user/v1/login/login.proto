@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package user.v1.login;
+
+option go_package = "simora/contract/proto/user/v1/login;loginv1";
+
+
+service LoginService {
+
+  rpc Login(LoginRequest) returns (LoginResponse);
+
+}
+
+
+message LoginRequest {
+
+  string email = 1;
+
+  string password = 2;
+
+}
+
+
+message LoginResponse {
+
+  Auth auth = 1;
+
+  User user = 2;
+
+}
+
+
+message Auth {
+
+  string access_token = 1;
+
+  string refresh_token = 2;
+
+}
+
+
+message User {
+
+  uint64 id = 1;
+
+  string email = 2;
+
+}

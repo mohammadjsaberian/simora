@@ -1,0 +1,17 @@
+user:
+  db:
+    postgresql:
+      host: localhost
+      port: 5456
+      username: postgres
+      password: postgres
+      db_name: simora_user_db
+      sslmode: disable
+
+  http_server:
+    port: 8060
+    
+  jwt:
+    secret: your-super-secret-key
+    access_ttl: 72h
+    refresh_ttl: 720h

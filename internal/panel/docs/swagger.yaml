@@ -1,0 +1,387 @@
+basePath: /
+definitions:
+  simora_internal_panel_param.APIKeyItem:
+    properties:
+      expiresAt:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      status:
+        type: string
+    type: object
+  simora_internal_panel_param.APIKeyResponse:
+    properties:
+      expiresAt:
+        type: string
+      id:
+        type: integer
+      key:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+    type: object
+  simora_internal_panel_param.Auth:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  simora_internal_panel_param.CreateAPIKeyRequest:
+    properties:
+      expiresAt:
+        type: string
+      name:
+        type: string
+    type: object
+  simora_internal_panel_param.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  simora_internal_panel_param.LoginResponse:
+    properties:
+      auth:
+        $ref: '#/definitions/simora_internal_panel_param.Auth'
+      user:
+        $ref: '#/definitions/simora_internal_panel_param.User'
+    type: object
+  simora_internal_panel_param.RefreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  simora_internal_panel_param.RefreshResponse:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  simora_internal_panel_param.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      tenantName:
+        type: string
+      tenantType:
+        type: string
+    type: object
+  simora_internal_panel_param.RegisterResponse:
+    properties:
+      auth:
+        $ref: '#/definitions/simora_internal_panel_param.Auth'
+      tenant:
+        $ref: '#/definitions/simora_internal_panel_param.Tenant'
+      user:
+        $ref: '#/definitions/simora_internal_panel_param.User'
+    type: object
+  simora_internal_panel_param.Tenant:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      type:
+        type: string
+    type: object
+  simora_internal_panel_param.UpdateAPIKeyRequest:
+    properties:
+      expiresAt:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+    type: object
+  simora_internal_panel_param.User:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+    type: object
+  simora_internal_panel_swagger.ErrorResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  simora_internal_panel_swagger.GetMeResponse:
+    properties:
+      data:
+        $ref: '#/definitions/simora_internal_panel_param.LoginResponse'
+    type: object
+  simora_internal_panel_swagger.LoginResponse:
+    properties:
+      data:
+        $ref: '#/definitions/simora_internal_panel_param.LoginResponse'
+    type: object
+  simora_internal_panel_swagger.RegisterResponse:
+    properties:
+      data:
+        $ref: '#/definitions/simora_internal_panel_param.RegisterResponse'
+    type: object
+info:
+  contact: {}
+  description: Simora Panel API
+  title: Simora Panel API
+  version: "1.0"
+paths:
+  /api/v1/panel/apikey/create:
+    post:
+      consumes:
+      - application/json
+      description: Create new API key
+      parameters:
+      - description: Create API Key Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/simora_internal_panel_param.CreateAPIKeyRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/simora_internal_panel_param.APIKeyResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create API Key
+      tags:
+      - APIKey
+  /api/v1/panel/apikey/get/{id}:
+    get:
+      description: Get API key detail
+      parameters:
+      - description: API Key ID
+        format: int64
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/simora_internal_panel_param.APIKeyResponse'
+      security:
+      - BearerAuth: []
+      summary: Get API Key
+      tags:
+      - APIKey
+  /api/v1/panel/apikey/list:
+    get:
+      description: Get tenant API keys
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/simora_internal_panel_param.APIKeyItem'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: List API Keys
+      tags:
+      - APIKey
+  /api/v1/panel/apikey/revoke/{id}:
+    post:
+      parameters:
+      - description: API Key ID
+        format: int64
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Revoke API Key
+      tags:
+      - APIKey
+  /api/v1/panel/apikey/update/{id}:
+    put:
+      parameters:
+      - description: API Key ID
+        format: int64
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Update Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/simora_internal_panel_param.UpdateAPIKeyRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/simora_internal_panel_param.APIKeyResponse'
+      security:
+      - BearerAuth: []
+      summary: Update API Key
+      tags:
+      - APIKey
+  /api/v1/panel/users/login:
+    post:
+      consumes:
+      - application/json
+      description: Login user and get tokens
+      parameters:
+      - description: Login Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/simora_internal_panel_param.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+      summary: Login user
+      tags:
+      - User
+  /api/v1/panel/users/me:
+    get:
+      consumes:
+      - application/json
+      - application/json
+      description: |-
+        Get current authenticated user
+        Get current authenticated user
+      produces:
+      - application/json
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.GetMeResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+      security:
+      - BearerAuth: []
+      - BearerAuth: []
+      summary: Get current user
+      tags:
+      - User
+      - User
+  /api/v1/panel/users/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Generate new access and refresh tokens using a valid refresh token
+      parameters:
+      - description: Refresh token request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/simora_internal_panel_param.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/simora_internal_panel_param.RefreshResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+      summary: Refresh access token
+      tags:
+      - User
+  /api/v1/panel/users/register:
+    post:
+      consumes:
+      - application/json
+      description: Create tenant and owner user
+      parameters:
+      - description: Register Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/simora_internal_panel_param.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.RegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/simora_internal_panel_swagger.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Register new user and tenant
+      tags:
+      - User
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

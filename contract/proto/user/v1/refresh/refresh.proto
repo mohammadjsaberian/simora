@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package user.v1.refresh;
+
+option go_package = "simora/contract/proto/user/v1/refresh";
+
+
+service RefreshService {
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+}
+
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+
+message RefreshResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}

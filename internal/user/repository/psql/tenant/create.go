@@ -1,0 +1,52 @@
+package tenant
+
+import (
+	"context"
+
+	"simora/internal/user/entity"
+	"simora/pkg/richerror"
+	"simora/pkg/richerror/constant"
+)
+
+func (r *Repository) Create(
+	ctx context.Context,
+	t entity.Tenant,
+) (entity.Tenant, error) {
+
+	const op richerror.Op = "TenantRepo.Create"
+
+	err := r.conn.Connection(ctx).
+		QueryRowContext(
+			ctx,
+			`
+			INSERT INTO tenants (
+				name,
+				type
+			)
+			VALUES (
+				$1,
+				$2
+			)
+			RETURNING
+				id,
+				status,
+				created_at
+			`,
+			t.Name,
+			t.Type,
+		).
+		Scan(
+			&t.ID,
+			&t.Status,
+			&t.CreatedAt,
+		)
+
+	if err != nil {
+		return entity.Tenant{}, richerror.New(op).
+			WithErr(err).
+			WithKind(richerror.KindUnexpected).
+			WithMessage(constant.ErrCreateTenant)
+	}
+
+	return t, nil
+}
