@@ -1,0 +1,101 @@
+# ======================
+# Go
+# ======================
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binaries
+*.test
+
+# Coverage
+*.out
+coverage.*
+
+# Go workspace
+go.work
+go.work.sum
+
+# Vendor (if not committed)
+vendor/
+
+# Build output
+/bin/
+/build/
+
+
+# ======================
+# Environment & Secrets
+# ======================
+.env
+.env.*
+!.env.example
+
+*.key
+*.pem
+*.crt
+*.secret
+
+
+# ======================
+# IDE / Editor
+# ======================
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+
+# ======================
+# Logs
+# ======================
+*.log
+logs/
+
+
+# ======================
+# Docker
+# ======================
+docker-compose.override.yml
+
+
+# ======================
+# Database / Storage
+# ======================
+*.db
+*.sqlite
+*.sqlite3
+
+data/
+storage/
+
+
+# ======================
+# Generated files
+# ======================
+# Swagger generated files
+docs/swagger.json
+docs/swagger.yaml
+
+# Protobuf generated temporary files
+*.pb.go~
+
+
+# ======================
+# OS files
+# ======================
+.DS_Store
+Thumbs.db
+
+
+# ======================
+# Temporary files
+# ======================
+tmp/
+temp/
+*.tmp
+*.bak
