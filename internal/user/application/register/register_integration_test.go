@@ -113,10 +113,10 @@ func TestRegister_Success(t *testing.T) {
 	resp, err := testUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "test-company",
-			TenantType: entity.GameTenant,
-			Email:      "owner@test.com",
-			Password:   "Password@123",
+			TenantName:   "test-company",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "owner@test.com",
+			Password:     "Password@123",
 		},
 	)
 
@@ -165,10 +165,10 @@ func TestRegister_DuplicateTenant(t *testing.T) {
 	_, err := testUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "duplicate-company",
-			TenantType: entity.GameTenant,
-			Email:      "first@test.com",
-			Password:   "Password@123",
+			TenantName:   "duplicate-company",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "first@test.com",
+			Password:     "Password@123",
 		},
 	)
 
@@ -180,10 +180,10 @@ func TestRegister_DuplicateTenant(t *testing.T) {
 	_, err = testUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "duplicate-company",
-			TenantType: entity.GameTenant,
-			Email:      "second@test.com",
-			Password:   "Password@123",
+			TenantName:   "duplicate-company",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "second@test.com",
+			Password:     "Password@123",
 		},
 	)
 
@@ -204,10 +204,10 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 	_, err := testUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "company-one",
-			TenantType: entity.GameTenant,
-			Email:      "same@test.com",
-			Password:   "Password@123",
+			TenantName:   "company-one",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "same@test.com",
+			Password:     "Password@123",
 		},
 	)
 
@@ -219,10 +219,10 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 	_, err = testUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "company-two",
-			TenantType: entity.GameTenant,
-			Email:      "same@test.com",
-			Password:   "Password@123",
+			TenantName:   "company-two",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "same@test.com",
+			Password:     "Password@123",
 		},
 	)
 	require.Error(
@@ -243,10 +243,10 @@ func TestRegister_ValidationError(t *testing.T) {
 	_, err := testUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "",
-			TenantType: entity.GameTenant,
-			Email:      "invalid@test.com",
-			Password:   "password123",
+			TenantName:   "",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "invalid@test.com",
+			Password:     "password123",
 		},
 	)
 

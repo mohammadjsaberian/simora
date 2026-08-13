@@ -40,7 +40,6 @@ import (
 )
 
 func main() {
-
 	cfg := config.Load("env/user.yml")
 
 	// =====================
@@ -56,11 +55,8 @@ func main() {
 	// =====================
 
 	userRepo := userrepo.New(db)
-
 	roleRepo := rolerepo.New(db)
-
 	tenantRepo := tenantrepo.New(db)
-
 	apiKeyRepo := apikeyrepo.New(db)
 
 	// =====================
@@ -125,7 +121,7 @@ func main() {
 	)
 
 	// =====================
-	// GRPC Server
+	// gRPC Server
 	// =====================
 
 	server := grpcserver.New(
@@ -141,6 +137,7 @@ func main() {
 			grpcserver.AuthInterceptor(authService),
 		),
 	)
+
 	registerv1.RegisterRegisterServiceServer(
 		grpcServer,
 		server,
@@ -166,22 +163,17 @@ func main() {
 		server,
 	)
 
-	reflection.Register(
-		grpcServer,
-	)
+	reflection.Register(grpcServer)
 
 	listener, err := net.Listen(
 		"tcp",
 		":50051",
 	)
-
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	fmt.Println(
-		"User gRPC server running on :50051",
-	)
+	fmt.Println("User gRPC server running on :50051")
 
 	if err := grpcServer.Serve(listener); err != nil {
 		log.Fatal(err)

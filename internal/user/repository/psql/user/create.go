@@ -19,31 +19,36 @@ func (r *Repository) Create(
 		QueryRowContext(
 			ctx,
 			`
-			INSERT INTO users(
+			INSERT INTO users (
 				tenant_id,
+				telegram_user_id,
 				role_id,
 				first_name,
 				last_name,
 				email,
 				phone_number,
-				password_hash,
-				is_staff,
-				status
+				password_hash
 			)
-			VALUES(
-				$1,$2,$3,$4,$5,$6,$7,$8,$9
+			VALUES (
+				$1,
+				$2,
+				$3,
+				$4,
+				$5,
+				$6,
+				$7,
+				$8
 			)
 			RETURNING id
 			`,
 			user.TenantID,
+			user.TelegramUserID,
 			user.RoleID,
 			user.FirstName,
 			user.LastName,
 			user.Email,
 			user.PhoneNumber,
 			user.PasswordHash,
-			user.IsStaff,
-			user.Status,
 		).
 		Scan(&user.ID)
 

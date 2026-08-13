@@ -23,6 +23,7 @@ func (r *Repository) List(
 			tenant_id,
 			role_id,
 			first_name,
+			telegram_user_id,
 			last_name,
 			email,
 			phone_number,
@@ -53,6 +54,7 @@ func (r *Repository) List(
 		if err := rows.Scan(
 			&user.ID,
 			&user.TenantID,
+			&user.TelegramUserID,
 			&user.RoleID,
 			&user.FirstName,
 			&user.LastName,

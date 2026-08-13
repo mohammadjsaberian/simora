@@ -10,6 +10,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
+	common "simora/contract/proto/user/v1/common"
 	sync "sync"
 	unsafe "unsafe"
 )
@@ -20,55 +21,6 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
-
-type TenantType int32
-
-const (
-	TenantType_TENANT_TYPE_UNSPECIFIED TenantType = 0
-	TenantType_TENANT_TYPE_GAME        TenantType = 1
-	TenantType_TENANT_TYPE_APP         TenantType = 2
-)
-
-// Enum value maps for TenantType.
-var (
-	TenantType_name = map[int32]string{
-		0: "TENANT_TYPE_UNSPECIFIED",
-		1: "TENANT_TYPE_GAME",
-		2: "TENANT_TYPE_APP",
-	}
-	TenantType_value = map[string]int32{
-		"TENANT_TYPE_UNSPECIFIED": 0,
-		"TENANT_TYPE_GAME":        1,
-		"TENANT_TYPE_APP":         2,
-	}
-)
-
-func (x TenantType) Enum() *TenantType {
-	p := new(TenantType)
-	*p = x
-	return p
-}
-
-func (x TenantType) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (TenantType) Descriptor() protoreflect.EnumDescriptor {
-	return file_user_v1_getme_getme_proto_enumTypes[0].Descriptor()
-}
-
-func (TenantType) Type() protoreflect.EnumType {
-	return &file_user_v1_getme_getme_proto_enumTypes[0]
-}
-
-func (x TenantType) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use TenantType.Descriptor instead.
-func (TenantType) EnumDescriptor() ([]byte, []int) {
-	return file_user_v1_getme_getme_proto_rawDescGZIP(), []int{0}
-}
 
 type GetMeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -117,12 +69,12 @@ func (x *GetMeRequest) GetUserId() uint64 {
 type GetMeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
-	FirstName     string                 `protobuf:"bytes,3,opt,name=first_name,json=firstName,proto3" json:"first_name,omitempty"`
-	LastName      string                 `protobuf:"bytes,4,opt,name=last_name,json=lastName,proto3" json:"last_name,omitempty"`
-	PhoneNumber   string                 `protobuf:"bytes,5,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
-	Tenant        *Tenant                `protobuf:"bytes,6,opt,name=tenant,proto3" json:"tenant,omitempty"`
-	Role          *Role                  `protobuf:"bytes,7,opt,name=role,proto3" json:"role,omitempty"`
+	Email         *string                `protobuf:"bytes,2,opt,name=email,proto3,oneof" json:"email,omitempty"`
+	FirstName     *string                `protobuf:"bytes,3,opt,name=first_name,json=firstName,proto3,oneof" json:"first_name,omitempty"`
+	LastName      *string                `protobuf:"bytes,4,opt,name=last_name,json=lastName,proto3,oneof" json:"last_name,omitempty"`
+	PhoneNumber   *string                `protobuf:"bytes,5,opt,name=phone_number,json=phoneNumber,proto3,oneof" json:"phone_number,omitempty"`
+	Tenant        *common.Tenant         `protobuf:"bytes,6,opt,name=tenant,proto3" json:"tenant,omitempty"`
+	Role          *common.Role           `protobuf:"bytes,7,opt,name=role,proto3" json:"role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -165,188 +117,68 @@ func (x *GetMeResponse) GetId() uint64 {
 }
 
 func (x *GetMeResponse) GetEmail() string {
-	if x != nil {
-		return x.Email
+	if x != nil && x.Email != nil {
+		return *x.Email
 	}
 	return ""
 }
 
 func (x *GetMeResponse) GetFirstName() string {
-	if x != nil {
-		return x.FirstName
+	if x != nil && x.FirstName != nil {
+		return *x.FirstName
 	}
 	return ""
 }
 
 func (x *GetMeResponse) GetLastName() string {
-	if x != nil {
-		return x.LastName
+	if x != nil && x.LastName != nil {
+		return *x.LastName
 	}
 	return ""
 }
 
 func (x *GetMeResponse) GetPhoneNumber() string {
-	if x != nil {
-		return x.PhoneNumber
+	if x != nil && x.PhoneNumber != nil {
+		return *x.PhoneNumber
 	}
 	return ""
 }
 
-func (x *GetMeResponse) GetTenant() *Tenant {
+func (x *GetMeResponse) GetTenant() *common.Tenant {
 	if x != nil {
 		return x.Tenant
 	}
 	return nil
 }
 
-func (x *GetMeResponse) GetRole() *Role {
+func (x *GetMeResponse) GetRole() *common.Role {
 	if x != nil {
 		return x.Role
 	}
 	return nil
 }
 
-type Tenant struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	TenantType    TenantType             `protobuf:"varint,3,opt,name=tenant_type,json=tenantType,proto3,enum=user.v1.getme.TenantType" json:"tenant_type,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Tenant) Reset() {
-	*x = Tenant{}
-	mi := &file_user_v1_getme_getme_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Tenant) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Tenant) ProtoMessage() {}
-
-func (x *Tenant) ProtoReflect() protoreflect.Message {
-	mi := &file_user_v1_getme_getme_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Tenant.ProtoReflect.Descriptor instead.
-func (*Tenant) Descriptor() ([]byte, []int) {
-	return file_user_v1_getme_getme_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *Tenant) GetId() uint64 {
-	if x != nil {
-		return x.Id
-	}
-	return 0
-}
-
-func (x *Tenant) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *Tenant) GetTenantType() TenantType {
-	if x != nil {
-		return x.TenantType
-	}
-	return TenantType_TENANT_TYPE_UNSPECIFIED
-}
-
-type Role struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Role) Reset() {
-	*x = Role{}
-	mi := &file_user_v1_getme_getme_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Role) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Role) ProtoMessage() {}
-
-func (x *Role) ProtoReflect() protoreflect.Message {
-	mi := &file_user_v1_getme_getme_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Role.ProtoReflect.Descriptor instead.
-func (*Role) Descriptor() ([]byte, []int) {
-	return file_user_v1_getme_getme_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *Role) GetId() uint64 {
-	if x != nil {
-		return x.Id
-	}
-	return 0
-}
-
-func (x *Role) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 var File_user_v1_getme_getme_proto protoreflect.FileDescriptor
 
 const file_user_v1_getme_getme_proto_rawDesc = "" +
 	"\n" +
-	"\x19user/v1/getme/getme.proto\x12\ruser.v1.getme\"'\n" +
+	"\x19user/v1/getme/getme.proto\x12\ruser.v1.getme\x1a\x1buser/v1/common/common.proto\"'\n" +
 	"\fGetMeRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\x04R\x06userId\"\xec\x01\n" +
+	"\auser_id\x18\x01 \x01(\x04R\x06userId\"\xba\x02\n" +
 	"\rGetMeResponse\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x14\n" +
-	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1d\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
+	"\x05email\x18\x02 \x01(\tH\x00R\x05email\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"first_name\x18\x03 \x01(\tR\tfirstName\x12\x1b\n" +
-	"\tlast_name\x18\x04 \x01(\tR\blastName\x12!\n" +
-	"\fphone_number\x18\x05 \x01(\tR\vphoneNumber\x12-\n" +
-	"\x06tenant\x18\x06 \x01(\v2\x15.user.v1.getme.TenantR\x06tenant\x12'\n" +
-	"\x04role\x18\a \x01(\v2\x13.user.v1.getme.RoleR\x04role\"h\n" +
-	"\x06Tenant\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12:\n" +
-	"\vtenant_type\x18\x03 \x01(\x0e2\x19.user.v1.getme.TenantTypeR\n" +
-	"tenantType\"*\n" +
-	"\x04Role\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name*T\n" +
+	"first_name\x18\x03 \x01(\tH\x01R\tfirstName\x88\x01\x01\x12 \n" +
+	"\tlast_name\x18\x04 \x01(\tH\x02R\blastName\x88\x01\x01\x12&\n" +
+	"\fphone_number\x18\x05 \x01(\tH\x03R\vphoneNumber\x88\x01\x01\x12.\n" +
+	"\x06tenant\x18\x06 \x01(\v2\x16.user.v1.common.TenantR\x06tenant\x12(\n" +
+	"\x04role\x18\a \x01(\v2\x14.user.v1.common.RoleR\x04roleB\b\n" +
+	"\x06_emailB\r\n" +
+	"\v_first_nameB\f\n" +
 	"\n" +
-	"TenantType\x12\x1b\n" +
-	"\x17TENANT_TYPE_UNSPECIFIED\x10\x00\x12\x14\n" +
-	"\x10TENANT_TYPE_GAME\x10\x01\x12\x13\n" +
-	"\x0fTENANT_TYPE_APP\x10\x022R\n" +
+	"_last_nameB\x0f\n" +
+	"\r_phone_number2R\n" +
 	"\fGetMeService\x12B\n" +
 	"\x05GetMe\x12\x1b.user.v1.getme.GetMeRequest\x1a\x1c.user.v1.getme.GetMeResponseB-Z+simora/contract/proto/user/v1/getme;getmev1b\x06proto3"
 
@@ -362,26 +194,23 @@ func file_user_v1_getme_getme_proto_rawDescGZIP() []byte {
 	return file_user_v1_getme_getme_proto_rawDescData
 }
 
-var file_user_v1_getme_getme_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_user_v1_getme_getme_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_user_v1_getme_getme_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_user_v1_getme_getme_proto_goTypes = []any{
-	(TenantType)(0),       // 0: user.v1.getme.TenantType
-	(*GetMeRequest)(nil),  // 1: user.v1.getme.GetMeRequest
-	(*GetMeResponse)(nil), // 2: user.v1.getme.GetMeResponse
-	(*Tenant)(nil),        // 3: user.v1.getme.Tenant
-	(*Role)(nil),          // 4: user.v1.getme.Role
+	(*GetMeRequest)(nil),  // 0: user.v1.getme.GetMeRequest
+	(*GetMeResponse)(nil), // 1: user.v1.getme.GetMeResponse
+	(*common.Tenant)(nil), // 2: user.v1.common.Tenant
+	(*common.Role)(nil),   // 3: user.v1.common.Role
 }
 var file_user_v1_getme_getme_proto_depIdxs = []int32{
-	3, // 0: user.v1.getme.GetMeResponse.tenant:type_name -> user.v1.getme.Tenant
-	4, // 1: user.v1.getme.GetMeResponse.role:type_name -> user.v1.getme.Role
-	0, // 2: user.v1.getme.Tenant.tenant_type:type_name -> user.v1.getme.TenantType
-	1, // 3: user.v1.getme.GetMeService.GetMe:input_type -> user.v1.getme.GetMeRequest
-	2, // 4: user.v1.getme.GetMeService.GetMe:output_type -> user.v1.getme.GetMeResponse
-	4, // [4:5] is the sub-list for method output_type
-	3, // [3:4] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 0: user.v1.getme.GetMeResponse.tenant:type_name -> user.v1.common.Tenant
+	3, // 1: user.v1.getme.GetMeResponse.role:type_name -> user.v1.common.Role
+	0, // 2: user.v1.getme.GetMeService.GetMe:input_type -> user.v1.getme.GetMeRequest
+	1, // 3: user.v1.getme.GetMeService.GetMe:output_type -> user.v1.getme.GetMeResponse
+	3, // [3:4] is the sub-list for method output_type
+	2, // [2:3] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_user_v1_getme_getme_proto_init() }
@@ -389,19 +218,19 @@ func file_user_v1_getme_getme_proto_init() {
 	if File_user_v1_getme_getme_proto != nil {
 		return
 	}
+	file_user_v1_getme_getme_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_v1_getme_getme_proto_rawDesc), len(file_user_v1_getme_getme_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   4,
+			NumEnums:      0,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_user_v1_getme_getme_proto_goTypes,
 		DependencyIndexes: file_user_v1_getme_getme_proto_depIdxs,
-		EnumInfos:         file_user_v1_getme_getme_proto_enumTypes,
 		MessageInfos:      file_user_v1_getme_getme_proto_msgTypes,
 	}.Build()
 	File_user_v1_getme_getme_proto = out.File

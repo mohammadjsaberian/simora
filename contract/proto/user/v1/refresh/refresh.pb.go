@@ -4,7 +4,7 @@
 // 	protoc        v5.26.1
 // source: user/v1/refresh/refresh.proto
 
-package refresh
+package refreshv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -128,7 +128,7 @@ const file_user_v1_refresh_refresh_proto_rawDesc = "" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken2^\n" +
 	"\x0eRefreshService\x12L\n" +
-	"\aRefresh\x12\x1f.user.v1.refresh.RefreshRequest\x1a .user.v1.refresh.RefreshResponseB'Z%simora/contract/proto/user/v1/refreshb\x06proto3"
+	"\aRefresh\x12\x1f.user.v1.refresh.RefreshRequest\x1a .user.v1.refresh.RefreshResponseB1Z/simora/contract/proto/user/v1/refresh;refreshv1b\x06proto3"
 
 var (
 	file_user_v1_refresh_refresh_proto_rawDescOnce sync.Once

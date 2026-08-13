@@ -12,7 +12,6 @@ func (r *Repository) Create(
 	ctx context.Context,
 	t entity.Tenant,
 ) (entity.Tenant, error) {
-
 	const op richerror.Op = "TenantRepo.Create"
 
 	err := r.conn.Connection(ctx).
@@ -21,7 +20,7 @@ func (r *Repository) Create(
 			`
 			INSERT INTO tenants (
 				name,
-				type
+				business_type
 			)
 			VALUES (
 				$1,
@@ -33,7 +32,7 @@ func (r *Repository) Create(
 				created_at
 			`,
 			t.Name,
-			t.Type,
+			t.BusinessType,
 		).
 		Scan(
 			&t.ID,

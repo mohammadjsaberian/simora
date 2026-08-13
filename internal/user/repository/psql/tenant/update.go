@@ -12,7 +12,6 @@ func (r *Repository) Update(
 	ctx context.Context,
 	t entity.Tenant,
 ) error {
-
 	const op richerror.Op = "TenantRepo.Update"
 
 	result, err := r.conn.Connection(ctx).
@@ -22,12 +21,12 @@ func (r *Repository) Update(
 			UPDATE tenants
 			SET
 				name = $1,
-				type = $2,
+				business_type = $2,
 				status = $3
 			WHERE id = $4
 			`,
 			t.Name,
-			t.Type,
+			t.BusinessType,
 			t.Status,
 			t.ID,
 		)

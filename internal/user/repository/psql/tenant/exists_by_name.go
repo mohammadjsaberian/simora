@@ -2,8 +2,6 @@ package tenant
 
 import (
 	"context"
-	"log"
-
 	"simora/pkg/richerror"
 	"simora/pkg/richerror/constant"
 )
@@ -31,8 +29,6 @@ func (r *Repository) ExistsByName(
 		).
 		Scan(&exists)
 
-	log.Println("after query", err)
-
 	if err != nil {
 		return false, richerror.New(op).
 			WithErr(err).
@@ -40,6 +36,5 @@ func (r *Repository) ExistsByName(
 			WithMessage(constant.ErrCheckTenantExists)
 	}
 
-	log.Println("exists:", exists)
 	return exists, nil
 }

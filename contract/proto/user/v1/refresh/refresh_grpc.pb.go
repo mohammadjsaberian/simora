@@ -4,7 +4,7 @@
 // - protoc             v5.26.1
 // source: user/v1/refresh/refresh.proto
 
-package refresh
+package refreshv1
 
 import (
 	context "context"

@@ -1,10 +1,11 @@
 package login
 
 import (
-	"simora/pkg/validator"
 	"strings"
 
 	"simora/pkg/richerror"
+	"simora/pkg/richerror/constant"
+	"simora/pkg/validator"
 )
 
 const opLoginValidate richerror.Op = "LoginRequest.Validate"
@@ -15,25 +16,24 @@ type LoginRequest struct {
 }
 
 func (r *LoginRequest) Validate() error {
-
 	r.normalize()
 
 	if r.Email == "" {
 		return richerror.New(opLoginValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage("email is required")
+			WithMessage(constant.ErrEmailRequired)
 	}
 
 	if !validator.EmailRegex.MatchString(r.Email) {
 		return richerror.New(opLoginValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage("invalid email format")
+			WithMessage(constant.ErrInvalidEmailFormat)
 	}
 
 	if r.Password == "" {
 		return richerror.New(opLoginValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage("password is required")
+			WithMessage(constant.ErrPasswordRequired)
 	}
 
 	return nil
@@ -45,6 +45,11 @@ func (r *LoginRequest) normalize() {
 	)
 }
 
+type LoginResponse struct {
+	Auth Auth
+	User User
+}
+
 type Auth struct {
 	AccessToken  string
 	RefreshToken string
@@ -53,8 +58,4 @@ type Auth struct {
 type User struct {
 	ID    uint64
 	Email string
-}
-type LoginResponse struct {
-	Auth Auth
-	User User
 }

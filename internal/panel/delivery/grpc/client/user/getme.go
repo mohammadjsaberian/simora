@@ -2,11 +2,11 @@ package user
 
 import (
 	"context"
-	"simora/pkg/grpc"
 
 	getmev1 "simora/contract/proto/user/v1/getme"
 
 	"simora/internal/panel/param"
+	grpcmapper "simora/pkg/grpc"
 )
 
 func (c *Client) GetMe(
@@ -15,12 +15,17 @@ func (c *Client) GetMe(
 	param.GetMeResponse,
 	error,
 ) {
-
 	resp, err := c.getMeClient.GetMe(
 		ctx,
 		&getmev1.GetMeRequest{},
 	)
+	if err != nil {
+		return param.GetMeResponse{}, err
+	}
 
+	businessType, err := grpcmapper.MapTenantBusinessTypeFromProto(
+		resp.GetTenant().GetBusinessType(),
+	)
 	if err != nil {
 		return param.GetMeResponse{}, err
 	}
@@ -33,11 +38,9 @@ func (c *Client) GetMe(
 		PhoneNumber: resp.GetPhoneNumber(),
 
 		Tenant: param.Tenant{
-			ID:   resp.GetTenant().GetId(),
-			Name: resp.GetTenant().GetName(),
-			Type: grpc.MapTenantTypeFromGetMeProto(
-				resp.GetTenant().GetTenantType(),
-			),
+			ID:           resp.GetTenant().GetId(),
+			Name:         resp.GetTenant().GetName(),
+			BusinessType: string(businessType),
 		},
 
 		Role: param.Role{

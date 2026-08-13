@@ -15,7 +15,7 @@ func (r *Repository) GetByID(
 	id uint64,
 ) (entity.User, error) {
 
-	const op richerror.Op = "UserRepo.Get"
+	const op richerror.Op = "UserRepo.GetByID"
 
 	var user entity.User
 
@@ -27,12 +27,14 @@ func (r *Repository) GetByID(
 				id,
 				tenant_id,
 				role_id,
+				telegram_user_id,
 				first_name,
 				last_name,
 				email,
 				phone_number,
 				password_hash,
 				is_staff,
+				is_verified,
 				status
 			FROM users
 			WHERE id = $1
@@ -43,12 +45,14 @@ func (r *Repository) GetByID(
 			&user.ID,
 			&user.TenantID,
 			&user.RoleID,
+			&user.TelegramUserID,
 			&user.FirstName,
 			&user.LastName,
 			&user.Email,
 			&user.PhoneNumber,
 			&user.PasswordHash,
 			&user.IsStaff,
+			&user.IsVerified,
 			&user.Status,
 		)
 

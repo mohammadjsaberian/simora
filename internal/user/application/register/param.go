@@ -1,64 +1,73 @@
 package register
 
 import (
-	"simora/pkg/validator"
 	"strings"
 
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
+	"simora/pkg/richerror/constant"
+	"simora/pkg/validator"
 )
 
 const opValidate richerror.Op = "RegisterRequest.Validate"
 
 type RegisterRequest struct {
-	TenantName string
-	TenantType entity.TenantType
+	TenantName   string
+	BusinessType entity.TenantBusinessType
 
 	Email    string
 	Password string
 }
 
 func (r *RegisterRequest) Validate() error {
-
 	r.normalize()
+
+	if r.TenantName == "" {
+		return richerror.New(opValidate).
+			WithKind(richerror.KindInvalid).
+			WithMessage(constant.ErrTenantNameRequired)
+	}
 
 	if len(r.TenantName) < 5 {
 		return richerror.New(opValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage("tenant name must be at least 5 characters")
+			WithMessage(constant.ErrTenantNameTooShort)
 	}
 
-	if !r.TenantType.IsValid() {
+	if !r.BusinessType.IsValid() {
 		return richerror.New(opValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage("invalid tenant type")
+			WithMessage(constant.ErrInvalidTenantBusinessType)
 	}
 
 	if r.Email == "" {
 		return richerror.New(opValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage("email is required")
+			WithMessage(constant.ErrEmailRequired)
 	}
 
 	if !validator.EmailRegex.MatchString(r.Email) {
 		return richerror.New(opValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage("invalid email format")
+			WithMessage(constant.ErrInvalidEmailFormat)
+	}
+
+	if r.Password == "" {
+		return richerror.New(opValidate).
+			WithKind(richerror.KindInvalid).
+			WithMessage(constant.ErrPasswordRequired)
 	}
 
 	if !validator.ValidatePassword(r.Password) {
 		return richerror.New(opValidate).
 			WithKind(richerror.KindInvalid).
-			WithMessage(
-				"password must contain uppercase, lowercase, number and special character",
-			)
+			WithMessage(constant.ErrPasswordRequirements)
 	}
 
 	return nil
 }
 
 func (r *RegisterRequest) normalize() {
-
 	r.TenantName = strings.TrimSpace(r.TenantName)
 
 	r.Email = strings.TrimSpace(
@@ -83,7 +92,7 @@ type User struct {
 }
 
 type Tenant struct {
-	ID   uint64
-	Name string
-	Type entity.TenantType
+	ID           uint64
+	Name         string
+	BusinessType entity.TenantBusinessType
 }

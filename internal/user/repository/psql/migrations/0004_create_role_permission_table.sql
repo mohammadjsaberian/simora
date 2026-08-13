@@ -1,22 +1,23 @@
 -- +migrate Up
 
 CREATE TABLE role_permissions (
-
                                   role_id BIGINT NOT NULL,
 
                                   permission_id BIGINT NOT NULL,
 
                                   PRIMARY KEY (role_id, permission_id),
 
-                                  FOREIGN KEY (role_id)
-                                      REFERENCES roles(id)
-                                      ON DELETE CASCADE,
+                                  CONSTRAINT fk_role_permissions_role
+                                      FOREIGN KEY (role_id)
+                                          REFERENCES roles(id)
+                                          ON DELETE CASCADE,
 
-                                  FOREIGN KEY (permission_id)
-                                      REFERENCES permissions(id)
-                                      ON DELETE CASCADE
+                                  CONSTRAINT fk_role_permissions_permission
+                                      FOREIGN KEY (permission_id)
+                                          REFERENCES permissions(id)
+                                          ON DELETE CASCADE
 );
 
 -- +migrate Down
 
-DROP TABLE role_permissions;
+DROP TABLE IF EXISTS role_permissions;
