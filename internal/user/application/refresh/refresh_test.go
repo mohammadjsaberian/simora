@@ -120,10 +120,10 @@ func TestRefreshToken_Success(t *testing.T) {
 	registerResp, err := registerUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "company-one",
-			TenantType: entity.GameTenant,
-			Email:      "owner@test.com",
-			Password:   "Password@123",
+			TenantName:   "company-one",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "owner@test.com",
+			Password:     "Password@123",
 		},
 	)
 
@@ -186,10 +186,10 @@ func TestRefreshToken_AccessTokenInsteadOfRefresh(t *testing.T) {
 	registerResp, err := registerUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "company-one",
-			TenantType: entity.GameTenant,
-			Email:      "owner@test.com",
-			Password:   "Password@123",
+			TenantName:   "company-one",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "owner@test.com",
+			Password:     "Password@123",
 		},
 	)
 

@@ -2,6 +2,7 @@ package login
 
 import (
 	"context"
+	"simora/pkg/convertor"
 )
 
 func (s *Service) Login(
@@ -17,7 +18,6 @@ func (s *Service) Login(
 		ctx,
 		req.Email,
 	)
-
 	if err != nil {
 		return LoginResponse{}, err
 	}
@@ -34,13 +34,11 @@ func (s *Service) Login(
 		user.TenantID,
 		user.RoleID,
 	)
-
 	if err != nil {
 		return LoginResponse{}, err
 	}
 
 	return LoginResponse{
-
 		Auth: Auth{
 			AccessToken:  tokens.AccessToken,
 			RefreshToken: tokens.RefreshToken,
@@ -48,7 +46,7 @@ func (s *Service) Login(
 
 		User: User{
 			ID:    user.ID,
-			Email: user.Email,
+			Email: convertor.StringValue(user.Email),
 		},
 	}, nil
 }

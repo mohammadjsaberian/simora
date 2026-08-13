@@ -10,6 +10,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
+	common "simora/contract/proto/user/v1/common"
 	sync "sync"
 	unsafe "unsafe"
 )
@@ -21,61 +22,12 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type TenantType int32
-
-const (
-	TenantType_TENANT_TYPE_UNSPECIFIED TenantType = 0
-	TenantType_TENANT_TYPE_GAME        TenantType = 1
-	TenantType_TENANT_TYPE_APP         TenantType = 2
-)
-
-// Enum value maps for TenantType.
-var (
-	TenantType_name = map[int32]string{
-		0: "TENANT_TYPE_UNSPECIFIED",
-		1: "TENANT_TYPE_GAME",
-		2: "TENANT_TYPE_APP",
-	}
-	TenantType_value = map[string]int32{
-		"TENANT_TYPE_UNSPECIFIED": 0,
-		"TENANT_TYPE_GAME":        1,
-		"TENANT_TYPE_APP":         2,
-	}
-)
-
-func (x TenantType) Enum() *TenantType {
-	p := new(TenantType)
-	*p = x
-	return p
-}
-
-func (x TenantType) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (TenantType) Descriptor() protoreflect.EnumDescriptor {
-	return file_user_v1_register_register_proto_enumTypes[0].Descriptor()
-}
-
-func (TenantType) Type() protoreflect.EnumType {
-	return &file_user_v1_register_register_proto_enumTypes[0]
-}
-
-func (x TenantType) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use TenantType.Descriptor instead.
-func (TenantType) EnumDescriptor() ([]byte, []int) {
-	return file_user_v1_register_register_proto_rawDescGZIP(), []int{0}
-}
-
 type RegisterRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TenantName    string                 `protobuf:"bytes,1,opt,name=tenant_name,json=tenantName,proto3" json:"tenant_name,omitempty"`
-	TenantType    TenantType             `protobuf:"varint,2,opt,name=tenant_type,json=tenantType,proto3,enum=user.v1.register.TenantType" json:"tenant_type,omitempty"`
-	Email         string                 `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	Password      string                 `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	TenantName    string                    `protobuf:"bytes,1,opt,name=tenant_name,json=tenantName,proto3" json:"tenant_name,omitempty"`
+	BusinessType  common.TenantBusinessType `protobuf:"varint,2,opt,name=business_type,json=businessType,proto3,enum=user.v1.common.TenantBusinessType" json:"business_type,omitempty"`
+	Email         string                    `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                    `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -117,11 +69,11 @@ func (x *RegisterRequest) GetTenantName() string {
 	return ""
 }
 
-func (x *RegisterRequest) GetTenantType() TenantType {
+func (x *RegisterRequest) GetBusinessType() common.TenantBusinessType {
 	if x != nil {
-		return x.TenantType
+		return x.BusinessType
 	}
-	return TenantType_TENANT_TYPE_UNSPECIFIED
+	return common.TenantBusinessType(0)
 }
 
 func (x *RegisterRequest) GetEmail() string {
@@ -142,7 +94,7 @@ type RegisterResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Auth          *Auth                  `protobuf:"bytes,1,opt,name=auth,proto3" json:"auth,omitempty"`
 	User          *User                  `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
-	Tenant        *Tenant                `protobuf:"bytes,3,opt,name=tenant,proto3" json:"tenant,omitempty"`
+	Tenant        *common.Tenant         `protobuf:"bytes,3,opt,name=tenant,proto3" json:"tenant,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -191,7 +143,7 @@ func (x *RegisterResponse) GetUser() *User {
 	return nil
 }
 
-func (x *RegisterResponse) GetTenant() *Tenant {
+func (x *RegisterResponse) GetTenant() *common.Tenant {
 	if x != nil {
 		return x.Tenant
 	}
@@ -253,7 +205,7 @@ func (x *Auth) GetRefreshToken() string {
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	Email         *string                `protobuf:"bytes,2,opt,name=email,proto3,oneof" json:"email,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -296,103 +248,34 @@ func (x *User) GetId() uint64 {
 }
 
 func (x *User) GetEmail() string {
-	if x != nil {
-		return x.Email
+	if x != nil && x.Email != nil {
+		return *x.Email
 	}
 	return ""
-}
-
-type Tenant struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Type          TenantType             `protobuf:"varint,3,opt,name=type,proto3,enum=user.v1.register.TenantType" json:"type,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Tenant) Reset() {
-	*x = Tenant{}
-	mi := &file_user_v1_register_register_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Tenant) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Tenant) ProtoMessage() {}
-
-func (x *Tenant) ProtoReflect() protoreflect.Message {
-	mi := &file_user_v1_register_register_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Tenant.ProtoReflect.Descriptor instead.
-func (*Tenant) Descriptor() ([]byte, []int) {
-	return file_user_v1_register_register_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *Tenant) GetId() uint64 {
-	if x != nil {
-		return x.Id
-	}
-	return 0
-}
-
-func (x *Tenant) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *Tenant) GetType() TenantType {
-	if x != nil {
-		return x.Type
-	}
-	return TenantType_TENANT_TYPE_UNSPECIFIED
 }
 
 var File_user_v1_register_register_proto protoreflect.FileDescriptor
 
 const file_user_v1_register_register_proto_rawDesc = "" +
 	"\n" +
-	"\x1fuser/v1/register/register.proto\x12\x10user.v1.register\"\xa3\x01\n" +
+	"\x1fuser/v1/register/register.proto\x12\x10user.v1.register\x1a\x1buser/v1/common/common.proto\"\xad\x01\n" +
 	"\x0fRegisterRequest\x12\x1f\n" +
 	"\vtenant_name\x18\x01 \x01(\tR\n" +
-	"tenantName\x12=\n" +
-	"\vtenant_type\x18\x02 \x01(\x0e2\x1c.user.v1.register.TenantTypeR\n" +
-	"tenantType\x12\x14\n" +
+	"tenantName\x12G\n" +
+	"\rbusiness_type\x18\x02 \x01(\x0e2\".user.v1.common.TenantBusinessTypeR\fbusinessType\x12\x14\n" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x04 \x01(\tR\bpassword\"\x9c\x01\n" +
+	"\bpassword\x18\x04 \x01(\tR\bpassword\"\x9a\x01\n" +
 	"\x10RegisterResponse\x12*\n" +
 	"\x04auth\x18\x01 \x01(\v2\x16.user.v1.register.AuthR\x04auth\x12*\n" +
-	"\x04user\x18\x02 \x01(\v2\x16.user.v1.register.UserR\x04user\x120\n" +
-	"\x06tenant\x18\x03 \x01(\v2\x18.user.v1.register.TenantR\x06tenant\"N\n" +
+	"\x04user\x18\x02 \x01(\v2\x16.user.v1.register.UserR\x04user\x12.\n" +
+	"\x06tenant\x18\x03 \x01(\v2\x16.user.v1.common.TenantR\x06tenant\"N\n" +
 	"\x04Auth\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
-	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\",\n" +
+	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\";\n" +
 	"\x04User\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x14\n" +
-	"\x05email\x18\x02 \x01(\tR\x05email\"^\n" +
-	"\x06Tenant\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x120\n" +
-	"\x04type\x18\x03 \x01(\x0e2\x1c.user.v1.register.TenantTypeR\x04type*T\n" +
-	"\n" +
-	"TenantType\x12\x1b\n" +
-	"\x17TENANT_TYPE_UNSPECIFIED\x10\x00\x12\x14\n" +
-	"\x10TENANT_TYPE_GAME\x10\x01\x12\x13\n" +
-	"\x0fTENANT_TYPE_APP\x10\x022d\n" +
+	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
+	"\x05email\x18\x02 \x01(\tH\x00R\x05email\x88\x01\x01B\b\n" +
+	"\x06_email2d\n" +
 	"\x0fRegisterService\x12Q\n" +
 	"\bRegister\x12!.user.v1.register.RegisterRequest\x1a\".user.v1.register.RegisterResponseB3Z1simora/contract/proto/user/v1/register;registerv1b\x06proto3"
 
@@ -408,29 +291,27 @@ func file_user_v1_register_register_proto_rawDescGZIP() []byte {
 	return file_user_v1_register_register_proto_rawDescData
 }
 
-var file_user_v1_register_register_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_user_v1_register_register_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_user_v1_register_register_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_user_v1_register_register_proto_goTypes = []any{
-	(TenantType)(0),          // 0: user.v1.register.TenantType
-	(*RegisterRequest)(nil),  // 1: user.v1.register.RegisterRequest
-	(*RegisterResponse)(nil), // 2: user.v1.register.RegisterResponse
-	(*Auth)(nil),             // 3: user.v1.register.Auth
-	(*User)(nil),             // 4: user.v1.register.User
-	(*Tenant)(nil),           // 5: user.v1.register.Tenant
+	(*RegisterRequest)(nil),        // 0: user.v1.register.RegisterRequest
+	(*RegisterResponse)(nil),       // 1: user.v1.register.RegisterResponse
+	(*Auth)(nil),                   // 2: user.v1.register.Auth
+	(*User)(nil),                   // 3: user.v1.register.User
+	(common.TenantBusinessType)(0), // 4: user.v1.common.TenantBusinessType
+	(*common.Tenant)(nil),          // 5: user.v1.common.Tenant
 }
 var file_user_v1_register_register_proto_depIdxs = []int32{
-	0, // 0: user.v1.register.RegisterRequest.tenant_type:type_name -> user.v1.register.TenantType
-	3, // 1: user.v1.register.RegisterResponse.auth:type_name -> user.v1.register.Auth
-	4, // 2: user.v1.register.RegisterResponse.user:type_name -> user.v1.register.User
-	5, // 3: user.v1.register.RegisterResponse.tenant:type_name -> user.v1.register.Tenant
-	0, // 4: user.v1.register.Tenant.type:type_name -> user.v1.register.TenantType
-	1, // 5: user.v1.register.RegisterService.Register:input_type -> user.v1.register.RegisterRequest
-	2, // 6: user.v1.register.RegisterService.Register:output_type -> user.v1.register.RegisterResponse
-	6, // [6:7] is the sub-list for method output_type
-	5, // [5:6] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	4, // 0: user.v1.register.RegisterRequest.business_type:type_name -> user.v1.common.TenantBusinessType
+	2, // 1: user.v1.register.RegisterResponse.auth:type_name -> user.v1.register.Auth
+	3, // 2: user.v1.register.RegisterResponse.user:type_name -> user.v1.register.User
+	5, // 3: user.v1.register.RegisterResponse.tenant:type_name -> user.v1.common.Tenant
+	0, // 4: user.v1.register.RegisterService.Register:input_type -> user.v1.register.RegisterRequest
+	1, // 5: user.v1.register.RegisterService.Register:output_type -> user.v1.register.RegisterResponse
+	5, // [5:6] is the sub-list for method output_type
+	4, // [4:5] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_user_v1_register_register_proto_init() }
@@ -438,19 +319,19 @@ func file_user_v1_register_register_proto_init() {
 	if File_user_v1_register_register_proto != nil {
 		return
 	}
+	file_user_v1_register_register_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_v1_register_register_proto_rawDesc), len(file_user_v1_register_register_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   5,
+			NumEnums:      0,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_user_v1_register_register_proto_goTypes,
 		DependencyIndexes: file_user_v1_register_register_proto_depIdxs,
-		EnumInfos:         file_user_v1_register_register_proto_enumTypes,
 		MessageInfos:      file_user_v1_register_register_proto_msgTypes,
 	}.Build()
 	File_user_v1_register_register_proto = out.File

@@ -30,7 +30,7 @@ type TenantService interface {
 	Create(
 		ctx context.Context,
 		name string,
-		tenantType entity.TenantType,
+		tenantType entity.TenantBusinessType,
 	) (entity.Tenant, error)
 }
 

@@ -11,7 +11,6 @@ import (
 func (r *Repository) List(
 	ctx context.Context,
 ) ([]entity.Tenant, error) {
-
 	const op richerror.Op = "TenantRepo.List"
 
 	rows, err := r.conn.Connection(ctx).QueryContext(
@@ -20,7 +19,7 @@ func (r *Repository) List(
 		SELECT
 			id,
 			name,
-			type,
+			business_type,
 			status,
 			created_at
 		FROM tenants
@@ -38,13 +37,12 @@ func (r *Repository) List(
 	tenants := make([]entity.Tenant, 0)
 
 	for rows.Next() {
-
 		var t entity.Tenant
 
 		if err := rows.Scan(
 			&t.ID,
 			&t.Name,
-			&t.Type,
+			&t.BusinessType,
 			&t.Status,
 			&t.CreatedAt,
 		); err != nil {

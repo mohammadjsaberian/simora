@@ -2,6 +2,7 @@ package register
 
 import (
 	"context"
+	"simora/pkg/convertor"
 
 	"simora/internal/user/entity"
 )
@@ -30,9 +31,8 @@ func (s *Service) Register(
 			tenant, err = s.tenantService.Create(
 				ctx,
 				req.TenantName,
-				req.TenantType,
+				req.BusinessType,
 			)
-
 			if err != nil {
 				return err
 			}
@@ -41,7 +41,6 @@ func (s *Service) Register(
 				ctx,
 				entity.RoleOwner,
 			)
-
 			if err != nil {
 				return err
 			}
@@ -51,11 +50,10 @@ func (s *Service) Register(
 				entity.User{
 					TenantID: tenant.ID,
 					RoleID:   role.ID,
-					Email:    req.Email,
+					Email:    &req.Email,
 				},
 				req.Password,
 			)
-
 			if err != nil {
 				return err
 			}
@@ -73,13 +71,11 @@ func (s *Service) Register(
 		user.TenantID,
 		user.RoleID,
 	)
-
 	if err != nil {
 		return RegisterResponse{}, err
 	}
 
 	return RegisterResponse{
-
 		Auth: Auth{
 			AccessToken:  tokens.AccessToken,
 			RefreshToken: tokens.RefreshToken,
@@ -87,13 +83,13 @@ func (s *Service) Register(
 
 		User: User{
 			ID:    user.ID,
-			Email: user.Email,
+			Email: convertor.StringValue(user.Email),
 		},
 
 		Tenant: Tenant{
-			ID:   tenant.ID,
-			Name: tenant.Name,
-			Type: tenant.Type,
+			ID:           tenant.ID,
+			Name:         tenant.Name,
+			BusinessType: tenant.BusinessType,
 		},
 	}, nil
 }

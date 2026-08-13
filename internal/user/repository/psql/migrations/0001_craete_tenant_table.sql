@@ -1,8 +1,18 @@
 -- +migrate Up
 
-CREATE TYPE tenant_type AS ENUM (
-    'game',
-    'app'
+CREATE TYPE tenant_business_type AS ENUM (
+    'ecommerce',
+    'retail',
+    'restaurant',
+    'service',
+    'finance',
+    'insurance',
+    'education',
+    'healthcare',
+    'gaming',
+    'media',
+    'saas',
+    'other'
 );
 
 CREATE TYPE tenant_status AS ENUM (
@@ -11,12 +21,11 @@ CREATE TYPE tenant_status AS ENUM (
 );
 
 CREATE TABLE tenants (
-
                          id BIGSERIAL PRIMARY KEY,
 
                          name VARCHAR(191) NOT NULL,
 
-                         type tenant_type NOT NULL,
+                         business_type tenant_business_type NOT NULL,
 
                          status tenant_status NOT NULL DEFAULT 'active',
 
@@ -32,4 +41,4 @@ DROP TABLE IF EXISTS tenants;
 
 DROP TYPE IF EXISTS tenant_status;
 
-DROP TYPE IF EXISTS tenant_type;
+DROP TYPE IF EXISTS tenant_business_type;

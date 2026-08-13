@@ -24,7 +24,7 @@ type User struct {
 }
 
 type Tenant struct {
-	ID   uint64 `json:"id"`
-	Name string `json:"name"`
-	Type string `json:"type"`
+	ID           uint64 `json:"id"`
+	Name         string `json:"name"`
+	BusinessType string `json:"businessType"`
 }

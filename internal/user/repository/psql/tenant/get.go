@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"log"
 
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
@@ -15,7 +16,7 @@ func (r *Repository) GetByID(
 	id uint64,
 ) (entity.Tenant, error) {
 
-	const op richerror.Op = "TenantRepo.Get"
+	const op richerror.Op = "TenantRepo.GetByID"
 
 	var t entity.Tenant
 
@@ -26,7 +27,7 @@ func (r *Repository) GetByID(
 			SELECT
 				id,
 				name,
-				type,
+				business_type,
 				status,
 				created_at
 			FROM tenants
@@ -37,7 +38,7 @@ func (r *Repository) GetByID(
 		Scan(
 			&t.ID,
 			&t.Name,
-			&t.Type,
+			&t.BusinessType,
 			&t.Status,
 			&t.CreatedAt,
 		)
@@ -50,6 +51,12 @@ func (r *Repository) GetByID(
 	}
 
 	if err != nil {
+		log.Printf(
+			"TenantRepo.GetByID failed: id=%d error=%v",
+			id,
+			err,
+		)
+
 		return entity.Tenant{}, richerror.New(op).
 			WithErr(err).
 			WithKind(richerror.KindUnexpected).
