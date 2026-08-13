@@ -47,7 +47,6 @@ services:
       - simora_net
     restart: on-failure
 
-
   # ======================
   # REDIS (shared cache)
   # ======================
