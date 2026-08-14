@@ -24,7 +24,6 @@ const (
 
 type GetMeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        uint64                 `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -57,13 +56,6 @@ func (x *GetMeRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetMeRequest.ProtoReflect.Descriptor instead.
 func (*GetMeRequest) Descriptor() ([]byte, []int) {
 	return file_user_v1_getme_getme_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *GetMeRequest) GetUserId() uint64 {
-	if x != nil {
-		return x.UserId
-	}
-	return 0
 }
 
 type GetMeResponse struct {
@@ -162,9 +154,8 @@ var File_user_v1_getme_getme_proto protoreflect.FileDescriptor
 
 const file_user_v1_getme_getme_proto_rawDesc = "" +
 	"\n" +
-	"\x19user/v1/getme/getme.proto\x12\ruser.v1.getme\x1a\x1buser/v1/common/common.proto\"'\n" +
-	"\fGetMeRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\x04R\x06userId\"\xba\x02\n" +
+	"\x19user/v1/getme/getme.proto\x12\ruser.v1.getme\x1a\x1buser/v1/common/common.proto\"\x0e\n" +
+	"\fGetMeRequest\"\xba\x02\n" +
 	"\rGetMeResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
 	"\x05email\x18\x02 \x01(\tH\x00R\x05email\x88\x01\x01\x12\"\n" +

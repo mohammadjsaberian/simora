@@ -2,10 +2,13 @@ package tenant
 
 import (
 	"context"
+	"errors"
 
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
 	"simora/pkg/richerror/constant"
+
+	"github.com/lib/pq"
 )
 
 func (r *Repository) Create(
@@ -41,6 +44,14 @@ func (r *Repository) Create(
 		)
 
 	if err != nil {
+		var pgErr *pq.Error
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return entity.Tenant{}, richerror.New(op).
+				WithErr(err).
+				WithKind(richerror.KindAlreadyExists).
+				WithMessage(constant.ErrTenantAlreadyExists)
+		}
+
 		return entity.Tenant{}, richerror.New(op).
 			WithErr(err).
 			WithKind(richerror.KindUnexpected).

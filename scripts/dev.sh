@@ -4,22 +4,73 @@ set -e
 
 
 ROOT_DIR=$(pwd)
-
 function proto_generate() {
+	local python="gateway/telegram/venv/bin/python"
+	local python_out="gateway/telegram/contract/proto"
+	local python_stage
+	local proto_files
 
-	echo "Generating protobuf..."
+	if [[ ! -x "$python" ]]; then
+		echo "Telegram virtual environment is missing: $python" >&2
+		exit 1
+	fi
 
-	mkdir -p contract/protobuf
+	proto_files=()
+	while IFS= read -r proto_file; do
+		proto_files+=("$proto_file")
+	done < <(find contract/proto -type f -name '*.proto' | sort)
+	if [[ ${#proto_files[@]} -eq 0 ]]; then
+		echo "No protobuf sources found under contract/proto" >&2
+		exit 1
+	fi
 
+	echo "Generating Go protobuf contracts..."
 	protoc \
-		--proto_path=contract/proto \
-		--go_out=contract/proto \
-		--go_opt=paths=source_relative \
-		--go-grpc_out=contract/proto \
-		--go-grpc_opt=paths=source_relative \
-		$(find contract/proto -name "*.proto")
+		-I contract/proto \
+		--go_out=paths=source_relative:contract/proto \
+		--go-grpc_out=paths=source_relative:contract/proto \
+		"${proto_files[@]}"
 
-	echo "Proto generated successfully"
+	echo "Generating Python protobuf contracts for Telegram Gateway..."
+	rm -rf "$python_out"
+	mkdir -p "$python_out"
+	python_stage=$(mktemp -d)
+	trap 'rm -rf "$python_stage"' RETURN
+
+	# Python's grpc generator derives module imports from source paths. Stage
+	# symlinks under a collision-free Python namespace while retaining
+	# contract/proto as the only source of .proto definitions. In particular,
+	# `telegram` cannot be a top-level generated package because it belongs to
+	# python-telegram-bot.
+	while IFS= read -r proto_file; do
+		relative_path=${proto_file#contract/proto/user/}
+		mkdir -p "$python_stage/user/$(dirname "$relative_path")"
+		ln -s "$ROOT_DIR/$proto_file" "$python_stage/user/$relative_path"
+	done < <(find contract/proto/user -type f -name '*.proto' | sort)
+	while IFS= read -r proto_file; do
+		relative_path=${proto_file#contract/proto/telegram/}
+		mkdir -p "$python_stage/simora_telegram/$(dirname "$relative_path")"
+		ln -s "$ROOT_DIR/$proto_file" "$python_stage/simora_telegram/$relative_path"
+	done < <(find contract/proto/telegram -type f -name '*.proto' | sort)
+
+	python_proto_files=()
+	while IFS= read -r proto_file; do
+		python_proto_files+=("${proto_file#$python_stage/}")
+	done < <(find "$python_stage" -type l -name '*.proto' | sort)
+
+	"$python" -m grpc_tools.protoc \
+		-I "$python_stage" \
+		--python_out="$python_out" \
+		--grpc_python_out="$python_out" \
+		"${python_proto_files[@]}"
+	find "$python_out" -type d -exec touch '{}/__init__.py' \;
+
+	# Install generated logical packages (user.v1 and simora_telegram.v1) into the
+	# gateway venv. This is standard Python packaging, not a PYTHONPATH shim.
+	"$python" -m pip install --quiet --no-build-isolation --force-reinstall gateway/telegram
+	find "$python_out" -maxdepth 1 -type d -name '*.egg-info' -exec rm -rf '{}' +
+
+	echo "Protobuf generation completed."
 }
 
 function test_all() {
@@ -29,7 +80,9 @@ function test_all() {
 	"")
 		echo "Running all tests..."
 
-		go test ./...
+		# The integration packages share a PostgreSQL schema and intentionally
+		# truncate it between cases, so they must not run concurrently.
+		go test -p 1 ./...
 		;;
 
 

@@ -10,9 +10,7 @@ service GetMeService {
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
 }
 
-message GetMeRequest {
-  uint64 user_id = 1;
-}
+message GetMeRequest {}
 
 message GetMeResponse {
   uint64 id = 1;
@@ -23,8 +21,5 @@ message GetMeResponse {
   optional string phone_number = 5;
 
   user.v1.common.Tenant tenant = 6;
-
-
   user.v1.common.Role role = 7;
 }
-

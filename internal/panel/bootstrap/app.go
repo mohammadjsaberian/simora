@@ -35,7 +35,7 @@ func New() (*App, error) {
 		authService,
 	)
 
-	server := NewHTTPServer(container)
+	server := NewHTTPServer(container, authService)
 
 	return &App{
 		httpServer: server,

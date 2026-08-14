@@ -1,54 +1,37 @@
 package server
 
 import (
-	apikeyv1 "simora/contract/proto/user/v1/apikey"
-	getmev1 "simora/contract/proto/user/v1/getme"
-	loginv1 "simora/contract/proto/user/v1/login"
-	refreshv1 "simora/contract/proto/user/v1/refresh"
-	registerv1 "simora/contract/proto/user/v1/register"
-	refreshapp "simora/internal/user/application/refresh"
-
-	getmeapp "simora/internal/user/application/getme"
-	loginapp "simora/internal/user/application/login"
-	registerapp "simora/internal/user/application/register"
-
-	apikeyapp "simora/internal/user/application/apikey"
+	"simora/internal/user/delivery/grpc/server/apikey"
+	"simora/internal/user/delivery/grpc/server/getme"
+	"simora/internal/user/delivery/grpc/server/login"
+	"simora/internal/user/delivery/grpc/server/refresh"
+	"simora/internal/user/delivery/grpc/server/register"
+	"simora/internal/user/delivery/grpc/server/telegram"
 )
 
 type Server struct {
-	registerv1.UnimplementedRegisterServiceServer
-
-	loginv1.UnimplementedLoginServiceServer
-
-	getmev1.UnimplementedGetMeServiceServer
-	refreshv1.UnimplementedRefreshServiceServer
-	apikeyv1.UnimplementedAPIKeyServiceServer
-
-	registerUC *registerapp.Service
-
-	loginUC *loginapp.Service
-
-	getMeUC *getmeapp.Service
-
-	refreshUC *refreshapp.Service
-	apiKeyUC  *apikeyapp.Service
+	Register *register.Handler
+	Login    *login.Handler
+	GetMe    *getme.Handler
+	Refresh  *refresh.Handler
+	APIKey   *apikey.Handler
+	Telegram *telegram.Handler
 }
 
 func New(
-	registerUC *registerapp.Service,
-	loginUC *loginapp.Service,
-	getMeUC *getmeapp.Service,
-	refreshUC *refreshapp.Service,
-	apiKeyUC *apikeyapp.Service,
+	registerHandler *register.Handler,
+	loginHandler *login.Handler,
+	getMeHandler *getme.Handler,
+	refreshHandler *refresh.Handler,
+	apiKeyHandler *apikey.Handler,
+	telegramHandler *telegram.Handler,
 ) *Server {
-
 	return &Server{
-
-		registerUC: registerUC,
-		loginUC:    loginUC,
-		getMeUC:    getMeUC,
-		refreshUC:  refreshUC,
-
-		apiKeyUC: apiKeyUC,
+		Register: registerHandler,
+		Login:    loginHandler,
+		GetMe:    getMeHandler,
+		Refresh:  refreshHandler,
+		APIKey:   apiKeyHandler,
+		Telegram: telegramHandler,
 	}
 }

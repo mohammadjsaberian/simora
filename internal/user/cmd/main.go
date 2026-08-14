@@ -5,6 +5,7 @@ import (
 	"log"
 	"net"
 
+	telegramv1 "simora/contract/proto/telegram/v1/user"
 	apikeyv1 "simora/contract/proto/user/v1/apikey"
 	getmev1 "simora/contract/proto/user/v1/getme"
 	loginv1 "simora/contract/proto/user/v1/login"
@@ -16,10 +17,16 @@ import (
 	loginapp "simora/internal/user/application/login"
 	refreshapp "simora/internal/user/application/refresh"
 	registerapp "simora/internal/user/application/register"
+	telegramauth "simora/internal/user/application/telegram/auth"
 
 	"simora/internal/user/config"
 
-	grpcserver "simora/internal/user/delivery/grpc/server"
+	apikeyhandler "simora/internal/user/delivery/grpc/server/apikey"
+	getmehandler "simora/internal/user/delivery/grpc/server/getme"
+	loginhandler "simora/internal/user/delivery/grpc/server/login"
+	refreshhandler "simora/internal/user/delivery/grpc/server/refresh"
+	registerhandler "simora/internal/user/delivery/grpc/server/register"
+	telegramhandler "simora/internal/user/delivery/grpc/server/telegram"
 
 	"simora/internal/user/repository/psql"
 	apikeyrepo "simora/internal/user/repository/psql/apikey"
@@ -33,6 +40,7 @@ import (
 	userservice "simora/internal/user/service/user"
 
 	"simora/pkg/auth"
+	grpcpkg "simora/pkg/grpc"
 	"simora/pkg/hasher"
 
 	"google.golang.org/grpc"
@@ -120,50 +128,90 @@ func main() {
 		apiKeyService,
 	)
 
+	telegramUC := telegramauth.New(
+		userService,
+		tenantService,
+		roleService,
+		txManager,
+	)
+
+	// =====================
+	// Handlers
+	// =====================
+
+	registerHandler := registerhandler.NewHandler(
+		registerUC,
+	)
+
+	loginHandler := loginhandler.NewHandler(
+		loginUC,
+	)
+
+	getMeHandler := getmehandler.NewHandler(
+		getMeUC,
+	)
+
+	refreshHandler := refreshhandler.NewHandler(
+		refreshUC,
+	)
+
+	apiKeyHandler := apikeyhandler.NewHandler(
+		apiKeyUC,
+	)
+
+	telegramHandler := telegramhandler.NewHandler(
+		telegramUC,
+	)
+
 	// =====================
 	// gRPC Server
 	// =====================
 
-	server := grpcserver.New(
-		registerUC,
-		loginUC,
-		getMeUC,
-		refreshUC,
-		apiKeyUC,
-	)
-
 	grpcServer := grpc.NewServer(
 		grpc.UnaryInterceptor(
-			grpcserver.AuthInterceptor(authService),
+			grpcpkg.AuthInterceptor(authService),
 		),
 	)
 
+	// =====================
+	// Register Handlers
+	// =====================
+
 	registerv1.RegisterRegisterServiceServer(
 		grpcServer,
-		server,
+		registerHandler,
 	)
 
 	loginv1.RegisterLoginServiceServer(
 		grpcServer,
-		server,
+		loginHandler,
 	)
 
 	getmev1.RegisterGetMeServiceServer(
 		grpcServer,
-		server,
+		getMeHandler,
 	)
 
 	refreshv1.RegisterRefreshServiceServer(
 		grpcServer,
-		server,
+		refreshHandler,
 	)
 
 	apikeyv1.RegisterAPIKeyServiceServer(
 		grpcServer,
-		server,
+		apiKeyHandler,
+	)
+
+	telegramv1.RegisterTelegramIdentityServiceServer(
+		grpcServer,
+		telegramHandler,
 	)
 
 	reflection.Register(grpcServer)
+
+	// =====================
+	// Listen
+	// =====================
 
 	listener, err := net.Listen(
 		"tcp",
