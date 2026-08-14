@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-package user.apikey;
+package user.v1.apikey;
 
-option go_package = "simora/contract/proto/user/v1/apikey";
+option go_package = "simora/contract/proto/user/v1/apikey;apikeyv1";
 
 import "google/protobuf/timestamp.proto";
 

@@ -2,10 +2,13 @@ package user
 
 import (
 	"context"
+	"errors"
 
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
 	"simora/pkg/richerror/constant"
+
+	"github.com/lib/pq"
 )
 
 func (r *Repository) Create(
@@ -53,6 +56,19 @@ func (r *Repository) Create(
 		Scan(&user.ID)
 
 	if err != nil {
+		var pgErr *pq.Error
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			message := constant.ErrEmailAlreadyExists
+			if user.TelegramUserID != nil {
+				message = constant.ErrTelegramIdentityAlreadyExists
+			}
+
+			return entity.User{}, richerror.New(op).
+				WithErr(err).
+				WithKind(richerror.KindAlreadyExists).
+				WithMessage(message)
+		}
+
 		return entity.User{}, richerror.New(op).
 			WithErr(err).
 			WithKind(richerror.KindUnexpected).

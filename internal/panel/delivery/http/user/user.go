@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	_ "simora/internal/panel/swagger"
 	"github.com/labstack/echo/v4"
+	_ "simora/internal/panel/swagger"
 
 	"simora/internal/panel/param"
 	helper "simora/pkg/http"
@@ -86,18 +86,6 @@ func (h *Handler) Login(
 	return result, nil
 }
 
-// GetMe godoc
-//
-// @Summary Get current user
-// @Description Get current authenticated user
-// @Tags User
-// @Security BearerAuth
-// @Accept json
-// @Produce json
-// @Success 200 {object} swagger.GetMeResponse
-// @Failure 401 {object} swagger.ErrorResponse
-// @Failure 500 {object} swagger.ErrorResponse
-// @Router /api/v1/panel/users/me [get]
 // GetMe godoc
 //
 // @Summary Get current user

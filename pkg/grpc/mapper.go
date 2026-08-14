@@ -26,7 +26,7 @@ func Map(err error) HTTPError {
 
 		return HTTPError{
 			Status:  http.StatusInternalServerError,
-			Message: err.Error(),
+			Message: "internal server error",
 		}
 	}
 

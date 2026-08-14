@@ -4,7 +4,7 @@
 // 	protoc        v5.26.1
 // source: user/v1/apikey/apikey.proto
 
-package apikey
+package apikeyv1
 
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -670,7 +670,7 @@ var File_user_v1_apikey_apikey_proto protoreflect.FileDescriptor
 
 const file_user_v1_apikey_apikey_proto_rawDesc = "" +
 	"\n" +
-	"\x1buser/v1/apikey/apikey.proto\x12\vuser.apikey\x1a\x1fgoogle/protobuf/timestamp.proto\"d\n" +
+	"\x1buser/v1/apikey/apikey.proto\x12\x0euser.v1.apikey\x1a\x1fgoogle/protobuf/timestamp.proto\"d\n" +
 	"\x13CreateAPIKeyRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
@@ -713,19 +713,19 @@ const file_user_v1_apikey_apikey_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\tR\x06status\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"D\n" +
-	"\x13ListAPIKeysResponse\x12-\n" +
-	"\x05items\x18\x01 \x03(\v2\x17.user.apikey.APIKeyItemR\x05items\"%\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"G\n" +
+	"\x13ListAPIKeysResponse\x120\n" +
+	"\x05items\x18\x01 \x03(\v2\x1a.user.v1.apikey.APIKeyItemR\x05items\"%\n" +
 	"\x13RevokeAPIKeyRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\"0\n" +
 	"\x14RevokeAPIKeyResponse\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage2\x8d\x03\n" +
-	"\rAPIKeyService\x12M\n" +
-	"\x06Create\x12 .user.apikey.CreateAPIKeyRequest\x1a!.user.apikey.CreateAPIKeyResponse\x12M\n" +
-	"\x06Update\x12 .user.apikey.UpdateAPIKeyRequest\x1a!.user.apikey.UpdateAPIKeyResponse\x12D\n" +
-	"\x03Get\x12\x1d.user.apikey.GetAPIKeyRequest\x1a\x1e.user.apikey.GetAPIKeyResponse\x12I\n" +
-	"\x04List\x12\x1f.user.apikey.ListAPIKeysRequest\x1a .user.apikey.ListAPIKeysResponse\x12M\n" +
-	"\x06Revoke\x12 .user.apikey.RevokeAPIKeyRequest\x1a!.user.apikey.RevokeAPIKeyResponseB&Z$simora/contract/proto/user/v1/apikeyb\x06proto3"
+	"\amessage\x18\x01 \x01(\tR\amessage2\xab\x03\n" +
+	"\rAPIKeyService\x12S\n" +
+	"\x06Create\x12#.user.v1.apikey.CreateAPIKeyRequest\x1a$.user.v1.apikey.CreateAPIKeyResponse\x12S\n" +
+	"\x06Update\x12#.user.v1.apikey.UpdateAPIKeyRequest\x1a$.user.v1.apikey.UpdateAPIKeyResponse\x12J\n" +
+	"\x03Get\x12 .user.v1.apikey.GetAPIKeyRequest\x1a!.user.v1.apikey.GetAPIKeyResponse\x12O\n" +
+	"\x04List\x12\".user.v1.apikey.ListAPIKeysRequest\x1a#.user.v1.apikey.ListAPIKeysResponse\x12S\n" +
+	"\x06Revoke\x12#.user.v1.apikey.RevokeAPIKeyRequest\x1a$.user.v1.apikey.RevokeAPIKeyResponseB/Z-simora/contract/proto/user/v1/apikey;apikeyv1b\x06proto3"
 
 var (
 	file_user_v1_apikey_apikey_proto_rawDescOnce sync.Once
@@ -741,37 +741,37 @@ func file_user_v1_apikey_apikey_proto_rawDescGZIP() []byte {
 
 var file_user_v1_apikey_apikey_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_user_v1_apikey_apikey_proto_goTypes = []any{
-	(*CreateAPIKeyRequest)(nil),   // 0: user.apikey.CreateAPIKeyRequest
-	(*CreateAPIKeyResponse)(nil),  // 1: user.apikey.CreateAPIKeyResponse
-	(*UpdateAPIKeyRequest)(nil),   // 2: user.apikey.UpdateAPIKeyRequest
-	(*UpdateAPIKeyResponse)(nil),  // 3: user.apikey.UpdateAPIKeyResponse
-	(*GetAPIKeyRequest)(nil),      // 4: user.apikey.GetAPIKeyRequest
-	(*GetAPIKeyResponse)(nil),     // 5: user.apikey.GetAPIKeyResponse
-	(*ListAPIKeysRequest)(nil),    // 6: user.apikey.ListAPIKeysRequest
-	(*APIKeyItem)(nil),            // 7: user.apikey.APIKeyItem
-	(*ListAPIKeysResponse)(nil),   // 8: user.apikey.ListAPIKeysResponse
-	(*RevokeAPIKeyRequest)(nil),   // 9: user.apikey.RevokeAPIKeyRequest
-	(*RevokeAPIKeyResponse)(nil),  // 10: user.apikey.RevokeAPIKeyResponse
+	(*CreateAPIKeyRequest)(nil),   // 0: user.v1.apikey.CreateAPIKeyRequest
+	(*CreateAPIKeyResponse)(nil),  // 1: user.v1.apikey.CreateAPIKeyResponse
+	(*UpdateAPIKeyRequest)(nil),   // 2: user.v1.apikey.UpdateAPIKeyRequest
+	(*UpdateAPIKeyResponse)(nil),  // 3: user.v1.apikey.UpdateAPIKeyResponse
+	(*GetAPIKeyRequest)(nil),      // 4: user.v1.apikey.GetAPIKeyRequest
+	(*GetAPIKeyResponse)(nil),     // 5: user.v1.apikey.GetAPIKeyResponse
+	(*ListAPIKeysRequest)(nil),    // 6: user.v1.apikey.ListAPIKeysRequest
+	(*APIKeyItem)(nil),            // 7: user.v1.apikey.APIKeyItem
+	(*ListAPIKeysResponse)(nil),   // 8: user.v1.apikey.ListAPIKeysResponse
+	(*RevokeAPIKeyRequest)(nil),   // 9: user.v1.apikey.RevokeAPIKeyRequest
+	(*RevokeAPIKeyResponse)(nil),  // 10: user.v1.apikey.RevokeAPIKeyResponse
 	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
 }
 var file_user_v1_apikey_apikey_proto_depIdxs = []int32{
-	11, // 0: user.apikey.CreateAPIKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 1: user.apikey.CreateAPIKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 2: user.apikey.UpdateAPIKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 3: user.apikey.UpdateAPIKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 4: user.apikey.GetAPIKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 5: user.apikey.APIKeyItem.expires_at:type_name -> google.protobuf.Timestamp
-	7,  // 6: user.apikey.ListAPIKeysResponse.items:type_name -> user.apikey.APIKeyItem
-	0,  // 7: user.apikey.APIKeyService.Create:input_type -> user.apikey.CreateAPIKeyRequest
-	2,  // 8: user.apikey.APIKeyService.Update:input_type -> user.apikey.UpdateAPIKeyRequest
-	4,  // 9: user.apikey.APIKeyService.Get:input_type -> user.apikey.GetAPIKeyRequest
-	6,  // 10: user.apikey.APIKeyService.List:input_type -> user.apikey.ListAPIKeysRequest
-	9,  // 11: user.apikey.APIKeyService.Revoke:input_type -> user.apikey.RevokeAPIKeyRequest
-	1,  // 12: user.apikey.APIKeyService.Create:output_type -> user.apikey.CreateAPIKeyResponse
-	3,  // 13: user.apikey.APIKeyService.Update:output_type -> user.apikey.UpdateAPIKeyResponse
-	5,  // 14: user.apikey.APIKeyService.Get:output_type -> user.apikey.GetAPIKeyResponse
-	8,  // 15: user.apikey.APIKeyService.List:output_type -> user.apikey.ListAPIKeysResponse
-	10, // 16: user.apikey.APIKeyService.Revoke:output_type -> user.apikey.RevokeAPIKeyResponse
+	11, // 0: user.v1.apikey.CreateAPIKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 1: user.v1.apikey.CreateAPIKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 2: user.v1.apikey.UpdateAPIKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 3: user.v1.apikey.UpdateAPIKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 4: user.v1.apikey.GetAPIKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 5: user.v1.apikey.APIKeyItem.expires_at:type_name -> google.protobuf.Timestamp
+	7,  // 6: user.v1.apikey.ListAPIKeysResponse.items:type_name -> user.v1.apikey.APIKeyItem
+	0,  // 7: user.v1.apikey.APIKeyService.Create:input_type -> user.v1.apikey.CreateAPIKeyRequest
+	2,  // 8: user.v1.apikey.APIKeyService.Update:input_type -> user.v1.apikey.UpdateAPIKeyRequest
+	4,  // 9: user.v1.apikey.APIKeyService.Get:input_type -> user.v1.apikey.GetAPIKeyRequest
+	6,  // 10: user.v1.apikey.APIKeyService.List:input_type -> user.v1.apikey.ListAPIKeysRequest
+	9,  // 11: user.v1.apikey.APIKeyService.Revoke:input_type -> user.v1.apikey.RevokeAPIKeyRequest
+	1,  // 12: user.v1.apikey.APIKeyService.Create:output_type -> user.v1.apikey.CreateAPIKeyResponse
+	3,  // 13: user.v1.apikey.APIKeyService.Update:output_type -> user.v1.apikey.UpdateAPIKeyResponse
+	5,  // 14: user.v1.apikey.APIKeyService.Get:output_type -> user.v1.apikey.GetAPIKeyResponse
+	8,  // 15: user.v1.apikey.APIKeyService.List:output_type -> user.v1.apikey.ListAPIKeysResponse
+	10, // 16: user.v1.apikey.APIKeyService.Revoke:output_type -> user.v1.apikey.RevokeAPIKeyResponse
 	12, // [12:17] is the sub-list for method output_type
 	7,  // [7:12] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name

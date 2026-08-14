@@ -2,6 +2,8 @@ package user
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
@@ -10,9 +12,9 @@ import (
 
 func (r *Repository) GetByTelegramUserID(
 	ctx context.Context,
-	tenantID uint64,
 	telegramUserID int64,
 ) (entity.User, error) {
+
 	const op richerror.Op = "UserRepo.GetByTelegramUserID"
 
 	var user entity.User
@@ -36,10 +38,8 @@ func (r *Repository) GetByTelegramUserID(
 				status,
 				created_at
 			FROM users
-			WHERE tenant_id = $1
-			  AND telegram_user_id = $2
+			WHERE telegram_user_id = $1
 			`,
-			tenantID,
 			telegramUserID,
 		).
 		Scan(
@@ -57,6 +57,13 @@ func (r *Repository) GetByTelegramUserID(
 			&user.Status,
 			&user.CreatedAt,
 		)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return entity.User{}, richerror.New(op).
+			WithErr(err).
+			WithKind(richerror.KindNotFound).
+			WithMessage(constant.ErrUserNotFound)
+	}
 
 	if err != nil {
 		return entity.User{}, richerror.New(op).

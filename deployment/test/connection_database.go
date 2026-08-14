@@ -1,3 +1,6 @@
+//go:build ignore
+
+// Deprecated: this wiring example is intentionally excluded from normal builds.
 package main
 
 import (

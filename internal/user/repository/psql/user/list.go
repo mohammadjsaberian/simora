@@ -54,9 +54,9 @@ func (r *Repository) List(
 		if err := rows.Scan(
 			&user.ID,
 			&user.TenantID,
-			&user.TelegramUserID,
 			&user.RoleID,
 			&user.FirstName,
+			&user.TelegramUserID,
 			&user.LastName,
 			&user.Email,
 			&user.PhoneNumber,

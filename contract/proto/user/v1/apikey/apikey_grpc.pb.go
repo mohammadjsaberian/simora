@@ -4,7 +4,7 @@
 // - protoc             v5.26.1
 // source: user/v1/apikey/apikey.proto
 
-package apikey
+package apikeyv1
 
 import (
 	context "context"
@@ -19,11 +19,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	APIKeyService_Create_FullMethodName = "/user.apikey.APIKeyService/Create"
-	APIKeyService_Update_FullMethodName = "/user.apikey.APIKeyService/Update"
-	APIKeyService_Get_FullMethodName    = "/user.apikey.APIKeyService/Get"
-	APIKeyService_List_FullMethodName   = "/user.apikey.APIKeyService/List"
-	APIKeyService_Revoke_FullMethodName = "/user.apikey.APIKeyService/Revoke"
+	APIKeyService_Create_FullMethodName = "/user.v1.apikey.APIKeyService/Create"
+	APIKeyService_Update_FullMethodName = "/user.v1.apikey.APIKeyService/Update"
+	APIKeyService_Get_FullMethodName    = "/user.v1.apikey.APIKeyService/Get"
+	APIKeyService_List_FullMethodName   = "/user.v1.apikey.APIKeyService/List"
+	APIKeyService_Revoke_FullMethodName = "/user.v1.apikey.APIKeyService/Revoke"
 )
 
 // APIKeyServiceClient is the client API for APIKeyService service.
@@ -244,7 +244,7 @@ func _APIKeyService_Revoke_Handler(srv interface{}, ctx context.Context, dec fun
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var APIKeyService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "user.apikey.APIKeyService",
+	ServiceName: "user.v1.apikey.APIKeyService",
 	HandlerType: (*APIKeyServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
