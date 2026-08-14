@@ -1,24 +1,33 @@
 package user
 
 import (
-	"errors"
-	"simora/pkg/richerror/constant"
+	"simora/pkg/richerror"
 
 	"simora/internal/user/entity"
+	"simora/pkg/richerror/constant"
 )
-
-var ErrInvalidEmailOrPassword = errors.New(constant.ErrInvalidEmailOrPassword)
 
 func (s *Service) ComparePassword(
 	user entity.User,
 	password string,
 ) error {
 
+	const op richerror.Op = "UserService.ComparePassword"
+
+	if user.PasswordHash == nil {
+		return richerror.New(op).
+			WithKind(richerror.KindInvalid).
+			WithMessage(constant.ErrInvalidEmailOrPassword)
+	}
+
 	if err := s.hasher.ComparePassword(
-		user.PasswordHash,
+		*user.PasswordHash,
 		password,
 	); err != nil {
-		return ErrInvalidEmailOrPassword
+		return richerror.New(op).
+			WithErr(err).
+			WithKind(richerror.KindInvalid).
+			WithMessage(constant.ErrInvalidEmailOrPassword)
 	}
 
 	return nil

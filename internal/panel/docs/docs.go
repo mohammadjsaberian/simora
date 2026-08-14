@@ -534,13 +534,13 @@ const docTemplate = `{
         "simora_internal_panel_param.Tenant": {
             "type": "object",
             "properties": {
+                "businessType": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "integer"
                 },
                 "name": {
-                    "type": "string"
-                },
-                "type": {
                     "type": "string"
                 }
             }
@@ -549,6 +549,9 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "expiresAt": {
+                    "type": "string"
+                },
+                "key": {
                     "type": "string"
                 },
                 "name": {

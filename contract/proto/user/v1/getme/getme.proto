@@ -4,68 +4,22 @@ package user.v1.getme;
 
 option go_package = "simora/contract/proto/user/v1/getme;getmev1";
 
+import "user/v1/common/common.proto";
 
 service GetMeService {
-
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
-
 }
 
-
-message GetMeRequest {
-
-  uint64 user_id = 1;
-
-}
-
+message GetMeRequest {}
 
 message GetMeResponse {
-
   uint64 id = 1;
 
-  string email = 2;
+  optional string email = 2;
+  optional string first_name = 3;
+  optional string last_name = 4;
+  optional string phone_number = 5;
 
-  string first_name = 3;
-
-  string last_name = 4;
-
-  string phone_number = 5;
-
-
-  Tenant tenant = 6;
-
-  Role role = 7;
-
-}
-
-
-
-message Tenant {
-
-  uint64 id = 1;
-
-  string name = 2;
-  
-  TenantType tenant_type = 3;
-
-}
-
-
-
-message Role {
-
-  uint64 id = 1;
-
-  string name = 2;
-
-}
-
-enum TenantType {
-
-  TENANT_TYPE_UNSPECIFIED = 0;
-
-  TENANT_TYPE_GAME = 1;
-
-  TENANT_TYPE_APP = 2;
-
+  user.v1.common.Tenant tenant = 6;
+  user.v1.common.Role role = 7;
 }

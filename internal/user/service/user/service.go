@@ -26,6 +26,11 @@ type Repository interface {
 		ctx context.Context,
 		id uint64,
 	) (entity.User, error)
+
+	GetByTelegramUserID(
+		ctx context.Context,
+		telegramUserID int64,
+	) (entity.User, error)
 }
 
 type PasswordHasher interface {

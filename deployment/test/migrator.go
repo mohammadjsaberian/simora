@@ -1,3 +1,6 @@
+//go:build ignore
+
+// Deprecated: use deployment/cmd/migrate instead.
 package main
 
 import (

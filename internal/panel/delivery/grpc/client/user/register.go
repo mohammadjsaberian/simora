@@ -3,10 +3,12 @@ package user
 import (
 	"context"
 	"log"
+	"simora/internal/user/entity"
 
 	registerv1 "simora/contract/proto/user/v1/register"
 
 	"simora/internal/panel/param"
+	grpcmapper "simora/pkg/grpc"
 )
 
 func (c *Client) Register(
@@ -16,14 +18,17 @@ func (c *Client) Register(
 	param.RegisterResponse,
 	error,
 ) {
+	businessType := entity.TenantBusinessType(req.TenantType)
 
 	resp, err := c.registerClient.Register(
 		ctx,
 		&registerv1.RegisterRequest{
 			TenantName: req.TenantName,
-			TenantType: mapTenantType(req.TenantType),
-			Email:      req.Email,
-			Password:   req.Password,
+			BusinessType: grpcmapper.MapTenantBusinessTypeToProto(
+				businessType,
+			),
+			Email:    req.Email,
+			Password: req.Password,
 		},
 	)
 
@@ -33,8 +38,14 @@ func (c *Client) Register(
 		return param.RegisterResponse{}, err
 	}
 
-	return param.RegisterResponse{
+	tenantType, err := grpcmapper.MapTenantBusinessTypeFromProto(
+		resp.GetTenant().GetBusinessType(),
+	)
+	if err != nil {
+		return param.RegisterResponse{}, err
+	}
 
+	return param.RegisterResponse{
 		Auth: param.Auth{
 			AccessToken:  resp.GetAuth().GetAccessToken(),
 			RefreshToken: resp.GetAuth().GetRefreshToken(),
@@ -46,45 +57,9 @@ func (c *Client) Register(
 		},
 
 		Tenant: param.Tenant{
-			ID:   resp.GetTenant().GetId(),
-			Name: resp.GetTenant().GetName(),
-			Type: mapTenantTypeReverse(
-				resp.GetTenant().GetType(),
-			),
+			ID:           resp.GetTenant().GetId(),
+			Name:         resp.GetTenant().GetName(),
+			BusinessType: string(tenantType),
 		},
 	}, nil
-}
-
-func mapTenantType(
-	t string,
-) registerv1.TenantType {
-
-	switch t {
-
-	case "game":
-		return registerv1.TenantType_TENANT_TYPE_GAME
-
-	case "app":
-		return registerv1.TenantType_TENANT_TYPE_APP
-
-	default:
-		return registerv1.TenantType_TENANT_TYPE_UNSPECIFIED
-	}
-}
-
-func mapTenantTypeReverse(
-	t registerv1.TenantType,
-) string {
-
-	switch t {
-
-	case registerv1.TenantType_TENANT_TYPE_GAME:
-		return "game"
-
-	case registerv1.TenantType_TENANT_TYPE_APP:
-		return "app"
-
-	default:
-		return ""
-	}
 }

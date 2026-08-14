@@ -2,10 +2,10 @@ package user
 
 import (
 	"context"
-	"simora/pkg/richerror/constant"
 
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
+	"simora/pkg/richerror/constant"
 )
 
 func (s *Service) Create(
@@ -13,33 +13,39 @@ func (s *Service) Create(
 	user entity.User,
 	password string,
 ) (entity.User, error) {
-	const opCreate richerror.Op = "UserService.Create"
 
-	exists, err := s.repo.ExistsByEmail(
-		ctx,
-		user.Email,
-	)
-	if err != nil {
-		return entity.User{}, err
-	}
+	const op richerror.Op = "UserService.Create"
 
-	if exists {
-		return entity.User{}, richerror.New(opCreate).
-			WithKind(richerror.KindConflict).
-			WithMessage(constant.ErrEmailAlreadyExists)
+	if user.Email != nil {
+		exists, err := s.repo.ExistsByEmail(
+			ctx,
+			*user.Email,
+		)
+		if err != nil {
+			return entity.User{}, err
+		}
+
+		if exists {
+			return entity.User{}, richerror.New(op).
+				WithKind(richerror.KindConflict).
+				WithMessage(constant.ErrEmailAlreadyExists)
+		}
 	}
 
 	passwordHash, err := s.hasher.HashPassword(password)
 	if err != nil {
-		return entity.User{}, richerror.New(opCreate).
+		return entity.User{}, richerror.New(op).
 			WithErr(err).
 			WithKind(richerror.KindUnexpected).
 			WithMessage(constant.ErrHashPassword)
 	}
 
-	user.PasswordHash = passwordHash
+	user.PasswordHash = &passwordHash
 
-	createdUser, err := s.repo.Create(ctx, user)
+	createdUser, err := s.repo.Create(
+		ctx,
+		user,
+	)
 	if err != nil {
 		return entity.User{}, err
 	}

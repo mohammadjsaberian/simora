@@ -7,16 +7,16 @@ type Response struct {
 	Email       string
 	FirstName   string
 	LastName    string
-	PhoneNumber *string
+	PhoneNumber string
 
 	Tenant Tenant
 	Role   Role
 }
 
 type Tenant struct {
-	ID   uint64
-	Name string
-	Type entity.TenantType
+	ID           uint64
+	Name         string
+	BusinessType entity.TenantBusinessType
 }
 
 type Role struct {

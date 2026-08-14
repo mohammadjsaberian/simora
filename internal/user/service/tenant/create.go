@@ -13,7 +13,7 @@ const opCreate richerror.Op = "TenantService.Create"
 func (s *Service) Create(
 	ctx context.Context,
 	name string,
-	tenantType entity.TenantType,
+	tenantType entity.TenantBusinessType,
 ) (entity.Tenant, error) {
 
 	exists, err := s.repo.ExistsByName(ctx, name)
@@ -27,8 +27,8 @@ func (s *Service) Create(
 	}
 
 	tenant := entity.Tenant{
-		Name: name,
-		Type: tenantType,
+		Name:         name,
+		BusinessType: tenantType,
 	}
 
 	createdTenant, err := s.repo.Create(ctx, tenant)

@@ -4,12 +4,12 @@ import (
 	"context"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
 	"simora/internal/user/application/getme"
 	"simora/internal/user/application/register"
-
 	"simora/internal/user/config"
 	"simora/internal/user/entity"
 	"simora/internal/user/repository/psql"
@@ -24,7 +24,6 @@ import (
 
 	"simora/pkg/auth"
 	"simora/pkg/hasher"
-	"time"
 )
 
 var (
@@ -32,6 +31,8 @@ var (
 
 	registerUC *register.Service
 	getMeUC    *getme.Service
+
+	userService *userservice.Service
 
 	ctx context.Context
 )
@@ -63,7 +64,7 @@ func setup() {
 
 	roleRepo := rolerepo.New(testDB)
 
-	userService := userservice.New(
+	userService = userservice.New(
 		userRepo,
 		hasher.New(),
 	)
@@ -125,28 +126,47 @@ func TestGetMe_Success(t *testing.T) {
 	registerResp, err := registerUC.Register(
 		ctx,
 		register.RegisterRequest{
-			TenantName: "company-one",
-			TenantType: entity.GameTenant,
-			Email:      "owner@test.com",
-			Password:   "Password@123",
+			TenantName:   "company-one",
+			BusinessType: entity.TenantBusinessEducation,
+			Email:        "owner@test.com",
+			Password:     "Password@123",
 		},
 	)
 
-	require.NoError(
+	require.NoError(t, err)
+
+	// Register must return a valid user ID.
+	require.NotZero(
 		t,
-		err,
+		registerResp.User.ID,
 	)
 
+	// Verify UserService.GetByID directly.
+	user, err := userService.GetByID(
+		ctx,
+		registerResp.User.ID,
+	)
+
+	require.NoError(t, err)
+
+	require.Equal(
+		t,
+		registerResp.User.ID,
+		user.ID,
+	)
+
+	// Verify GetMe use case.
 	result, err := getMeUC.GetMe(
 		ctx,
 		registerResp.User.ID,
 	)
 
-	require.NoError(
-		t,
-		err,
+	require.NoError(t, err)
+	t.Logf(
+		"register user id=%d, getme user id=%d",
+		registerResp.User.ID,
+		result.ID,
 	)
-
 	require.Equal(
 		t,
 		registerResp.User.ID,
@@ -168,7 +188,6 @@ func TestGetMe_Success(t *testing.T) {
 		t,
 		result.Role.Name,
 	)
-
 }
 
 func TestGetMe_UserNotFound(t *testing.T) {
@@ -180,9 +199,5 @@ func TestGetMe_UserNotFound(t *testing.T) {
 		999999,
 	)
 
-	require.Error(
-		t,
-		err,
-	)
-
+	require.Error(t, err)
 }
