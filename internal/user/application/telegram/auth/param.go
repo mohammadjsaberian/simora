@@ -62,5 +62,5 @@ func (r *GetOrCreateRequest) normalize() {
 }
 
 type GetOrCreateResponse struct {
-	OK bool
+	AccessToken string
 }

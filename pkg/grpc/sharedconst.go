@@ -17,10 +17,10 @@ func MapTenantBusinessTypeToProto(
 		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_ECOMMERCE
 	case entity.TenantBusinessRetail:
 		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_RETAIL
-	case entity.TenantBusinessRestaurant:
-		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_RESTAURANT
-	case entity.TenantBusinessService:
-		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_SERVICE
+	case entity.TenantBusinessFoodAndBeverage:
+		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE
+	case entity.TenantBusinessClothing:
+		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_CLOTHING
 	case entity.TenantBusinessFinance:
 		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_FINANCE
 	case entity.TenantBusinessInsurance:
@@ -33,8 +33,6 @@ func MapTenantBusinessTypeToProto(
 		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_GAMING
 	case entity.TenantBusinessMedia:
 		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_MEDIA
-	case entity.TenantBusinessSaaS:
-		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_SAAS
 	case entity.TenantBusinessOther:
 		return commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_OTHER
 	default:
@@ -50,10 +48,10 @@ func MapTenantBusinessTypeFromProto(
 		return entity.TenantBusinessEcommerce, nil
 	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_RETAIL:
 		return entity.TenantBusinessRetail, nil
-	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_RESTAURANT:
-		return entity.TenantBusinessRestaurant, nil
-	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_SERVICE:
-		return entity.TenantBusinessService, nil
+	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE:
+		return entity.TenantBusinessFoodAndBeverage, nil
+	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_CLOTHING:
+		return entity.TenantBusinessClothing, nil
 	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_FINANCE:
 		return entity.TenantBusinessFinance, nil
 	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_INSURANCE:
@@ -66,8 +64,6 @@ func MapTenantBusinessTypeFromProto(
 		return entity.TenantBusinessGaming, nil
 	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_MEDIA:
 		return entity.TenantBusinessMedia, nil
-	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_SAAS:
-		return entity.TenantBusinessSaaS, nil
 	case commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_OTHER:
 		return entity.TenantBusinessOther, nil
 	default:

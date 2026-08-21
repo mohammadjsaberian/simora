@@ -20,4 +20,6 @@ message GetOrCreateIdentityRequest {
   .user.v1.common.TenantBusinessType business_type = 3;
 }
 
-message GetOrCreateIdentityResponse {}
+message GetOrCreateIdentityResponse {
+  string access_token = 1;
+}

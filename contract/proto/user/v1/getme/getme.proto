@@ -21,5 +21,4 @@ message GetMeResponse {
   optional string phone_number = 5;
 
   user.v1.common.Tenant tenant = 6;
-  user.v1.common.Role role = 7;
 }

@@ -15,6 +15,17 @@ func (h *Handler) GetOrCreateIdentity(
 	req *telegramv1.GetOrCreateIdentityRequest,
 ) (*telegramv1.GetOrCreateIdentityResponse, error) {
 
+	if req.GetTenantName() == "" {
+		result, err := h.usecase.Resolve(ctx, req.GetTelegramUserId())
+		if err != nil {
+			return nil, grpcmapper.FromError(err)
+		}
+
+		return &telegramv1.GetOrCreateIdentityResponse{
+			AccessToken: result.AccessToken,
+		}, nil
+	}
+
 	businessType, err := grpcmapper.MapTenantBusinessTypeFromProto(
 		req.GetBusinessType(),
 	)
@@ -22,7 +33,7 @@ func (h *Handler) GetOrCreateIdentity(
 		return nil, grpcmapper.FromError(err)
 	}
 
-	err = h.usecase.GetOrCreate(
+	result, err := h.usecase.GetOrCreate(
 		ctx,
 		telegramauth.GetOrCreateRequest{
 			TelegramUserID: req.GetTelegramUserId(),
@@ -34,5 +45,7 @@ func (h *Handler) GetOrCreateIdentity(
 		return nil, grpcmapper.FromError(err)
 	}
 
-	return &telegramv1.GetOrCreateIdentityResponse{}, nil
+	return &telegramv1.GetOrCreateIdentityResponse{
+		AccessToken: result.AccessToken,
+	}, nil
 }

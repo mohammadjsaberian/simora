@@ -1,0 +1,1 @@
+TENANT_NAME, BUSINESS_TYPE = range(2)

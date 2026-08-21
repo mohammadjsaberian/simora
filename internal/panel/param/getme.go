@@ -8,10 +8,4 @@ type GetMeResponse struct {
 	PhoneNumber string `json:"phone_number"`
 
 	Tenant Tenant `json:"tenant"`
-	Role   Role   `json:"role"`
-}
-
-type Role struct {
-	ID   uint64 `json:"id"`
-	Name string `json:"name"`
 }

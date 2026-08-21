@@ -28,7 +28,7 @@ func (r *RegisterRequest) Validate() error {
 			WithMessage(constant.ErrTenantNameRequired)
 	}
 
-	if len(r.TenantName) < 5 {
+	if len(r.TenantName) < 3 {
 		return richerror.New(opValidate).
 			WithKind(richerror.KindInvalid).
 			WithMessage(constant.ErrTenantNameTooShort)

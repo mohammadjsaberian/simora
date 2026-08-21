@@ -9,6 +9,9 @@ function proto_generate() {
 	local python_out="gateway/telegram/contract/proto"
 	local python_stage
 	local proto_files
+	local python_common_proto="contract/proto/user/v1/common/common.proto"
+	local python_getme_proto="contract/proto/user/v1/getme/getme.proto"
+	local python_identity_proto="contract/proto/telegram/v1/user/identity.proto"
 
 	if [[ ! -x "$python" ]]; then
 		echo "Telegram virtual environment is missing: $python" >&2
@@ -42,33 +45,31 @@ function proto_generate() {
 	# contract/proto as the only source of .proto definitions. In particular,
 	# `telegram` cannot be a top-level generated package because it belongs to
 	# python-telegram-bot.
-	while IFS= read -r proto_file; do
-		relative_path=${proto_file#contract/proto/user/}
-		mkdir -p "$python_stage/user/$(dirname "$relative_path")"
-		ln -s "$ROOT_DIR/$proto_file" "$python_stage/user/$relative_path"
-	done < <(find contract/proto/user -type f -name '*.proto' | sort)
-	while IFS= read -r proto_file; do
-		relative_path=${proto_file#contract/proto/telegram/}
-		mkdir -p "$python_stage/simora_telegram/$(dirname "$relative_path")"
-		ln -s "$ROOT_DIR/$proto_file" "$python_stage/simora_telegram/$relative_path"
-	done < <(find contract/proto/telegram -type f -name '*.proto' | sort)
-
-	python_proto_files=()
-	while IFS= read -r proto_file; do
-		python_proto_files+=("${proto_file#$python_stage/}")
-	done < <(find "$python_stage" -type l -name '*.proto' | sort)
+	mkdir -p "$python_stage/user/v1/common"
+	ln -s "$ROOT_DIR/$python_common_proto" \
+		"$python_stage/user/v1/common/common.proto"
+	mkdir -p "$python_stage/user/v1/getme"
+	ln -s "$ROOT_DIR/$python_getme_proto" \
+		"$python_stage/user/v1/getme/getme.proto"
+	mkdir -p "$python_stage/simora_telegram/v1/user"
+	ln -s "$ROOT_DIR/$python_identity_proto" \
+		"$python_stage/simora_telegram/v1/user/identity.proto"
 
 	"$python" -m grpc_tools.protoc \
 		-I "$python_stage" \
 		--python_out="$python_out" \
+		user/v1/common/common.proto
+	"$python" -m grpc_tools.protoc \
+		-I "$python_stage" \
+		--python_out="$python_out" \
 		--grpc_python_out="$python_out" \
-		"${python_proto_files[@]}"
+		user/v1/getme/getme.proto
+	"$python" -m grpc_tools.protoc \
+		-I "$python_stage" \
+		--python_out="$python_out" \
+		--grpc_python_out="$python_out" \
+		simora_telegram/v1/user/identity.proto
 	find "$python_out" -type d -exec touch '{}/__init__.py' \;
-
-	# Install generated logical packages (user.v1 and simora_telegram.v1) into the
-	# gateway venv. This is standard Python packaging, not a PYTHONPATH shim.
-	"$python" -m pip install --quiet --no-build-isolation --force-reinstall gateway/telegram
-	find "$python_out" -maxdepth 1 -type d -name '*.egg-info' -exec rm -rf '{}' +
 
 	echo "Protobuf generation completed."
 }

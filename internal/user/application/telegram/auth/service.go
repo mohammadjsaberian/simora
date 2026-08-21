@@ -36,12 +36,17 @@ type RoleService interface {
 	) (entity.Role, error)
 }
 
+type AuthService interface {
+	GenerateAccessToken(userID, tenantID, roleID uint64) (string, error)
+}
+
 type Service struct {
 	tx transaction.Manager
 
 	userService   UserService
 	tenantService TenantService
 	roleService   RoleService
+	authService   AuthService
 
 	validator *validator.Validator
 }
@@ -50,6 +55,7 @@ func New(
 	userService UserService,
 	tenantService TenantService,
 	roleService RoleService,
+	authService AuthService,
 	tx transaction.Manager,
 ) *Service {
 
@@ -57,6 +63,7 @@ func New(
 		userService:   userService,
 		tenantService: tenantService,
 		roleService:   roleService,
+		authService:   authService,
 
 		validator: validator.New(),
 

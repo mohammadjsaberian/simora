@@ -84,6 +84,7 @@ func (x *GetOrCreateIdentityRequest) GetBusinessType() common.TenantBusinessType
 
 type GetOrCreateIdentityResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -118,6 +119,13 @@ func (*GetOrCreateIdentityResponse) Descriptor() ([]byte, []int) {
 	return file_telegram_v1_user_identity_proto_rawDescGZIP(), []int{1}
 }
 
+func (x *GetOrCreateIdentityResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
 var File_telegram_v1_user_identity_proto protoreflect.FileDescriptor
 
 const file_telegram_v1_user_identity_proto_rawDesc = "" +
@@ -127,8 +135,9 @@ const file_telegram_v1_user_identity_proto_rawDesc = "" +
 	"\x10telegram_user_id\x18\x01 \x01(\x03R\x0etelegramUserId\x12\x1f\n" +
 	"\vtenant_name\x18\x02 \x01(\tR\n" +
 	"tenantName\x12G\n" +
-	"\rbusiness_type\x18\x03 \x01(\x0e2\".user.v1.common.TenantBusinessTypeR\fbusinessType\"\x1d\n" +
-	"\x1bGetOrCreateIdentityResponse2\x8d\x01\n" +
+	"\rbusiness_type\x18\x03 \x01(\x0e2\".user.v1.common.TenantBusinessTypeR\fbusinessType\"@\n" +
+	"\x1bGetOrCreateIdentityResponse\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken2\x8d\x01\n" +
 	"\x17TelegramIdentityService\x12r\n" +
 	"\x13GetOrCreateIdentity\x12,.telegram.v1.user.GetOrCreateIdentityRequest\x1a-.telegram.v1.user.GetOrCreateIdentityResponseB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3"
 

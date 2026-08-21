@@ -132,6 +132,7 @@ func main() {
 		userService,
 		tenantService,
 		roleService,
+		authService,
 		txManager,
 	)
 

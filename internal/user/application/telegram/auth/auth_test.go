@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -20,6 +21,7 @@ import (
 	roleservice "simora/internal/user/service/role"
 	tenantservice "simora/internal/user/service/tenant"
 	userservice "simora/internal/user/service/user"
+	"simora/pkg/auth"
 	"simora/pkg/hasher"
 )
 
@@ -76,6 +78,7 @@ func setup() {
 		userService,
 		tenantService,
 		roleService,
+		auth.New("test-secret", time.Hour, time.Hour),
 		txManager,
 	)
 
@@ -101,7 +104,7 @@ func TestGetOrCreate_Success(t *testing.T) {
 
 	cleanup()
 
-	err := testUC.GetOrCreate(
+	_, err := testUC.GetOrCreate(
 		ctx,
 		telegramauth.GetOrCreateRequest{
 			TelegramUserID: 123456789,
@@ -165,7 +168,7 @@ func TestGetOrCreate_ExistingUser(t *testing.T) {
 		BusinessType:   entity.TenantBusinessEducation,
 	}
 
-	err := testUC.GetOrCreate(
+	_, err := testUC.GetOrCreate(
 		ctx,
 		req,
 	)
@@ -175,7 +178,7 @@ func TestGetOrCreate_ExistingUser(t *testing.T) {
 		err,
 	)
 
-	err = testUC.GetOrCreate(
+	_, err = testUC.GetOrCreate(
 		ctx,
 		telegramauth.GetOrCreateRequest{
 			TelegramUserID: 123456789,
@@ -216,7 +219,7 @@ func TestGetOrCreate_ValidationError(t *testing.T) {
 
 	cleanup()
 
-	err := testUC.GetOrCreate(
+	_, err := testUC.GetOrCreate(
 		ctx,
 		telegramauth.GetOrCreateRequest{
 			TelegramUserID: 0,
@@ -235,7 +238,7 @@ func TestGetOrCreate_CreateValidationError(t *testing.T) {
 
 	cleanup()
 
-	err := testUC.GetOrCreate(
+	_, err := testUC.GetOrCreate(
 		ctx,
 		telegramauth.GetOrCreateRequest{
 			TelegramUserID: 123456789,

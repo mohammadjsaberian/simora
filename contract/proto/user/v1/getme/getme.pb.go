@@ -66,7 +66,6 @@ type GetMeResponse struct {
 	LastName      *string                `protobuf:"bytes,4,opt,name=last_name,json=lastName,proto3,oneof" json:"last_name,omitempty"`
 	PhoneNumber   *string                `protobuf:"bytes,5,opt,name=phone_number,json=phoneNumber,proto3,oneof" json:"phone_number,omitempty"`
 	Tenant        *common.Tenant         `protobuf:"bytes,6,opt,name=tenant,proto3" json:"tenant,omitempty"`
-	Role          *common.Role           `protobuf:"bytes,7,opt,name=role,proto3" json:"role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -143,19 +142,12 @@ func (x *GetMeResponse) GetTenant() *common.Tenant {
 	return nil
 }
 
-func (x *GetMeResponse) GetRole() *common.Role {
-	if x != nil {
-		return x.Role
-	}
-	return nil
-}
-
 var File_user_v1_getme_getme_proto protoreflect.FileDescriptor
 
 const file_user_v1_getme_getme_proto_rawDesc = "" +
 	"\n" +
 	"\x19user/v1/getme/getme.proto\x12\ruser.v1.getme\x1a\x1buser/v1/common/common.proto\"\x0e\n" +
-	"\fGetMeRequest\"\xba\x02\n" +
+	"\fGetMeRequest\"\x90\x02\n" +
 	"\rGetMeResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
 	"\x05email\x18\x02 \x01(\tH\x00R\x05email\x88\x01\x01\x12\"\n" +
@@ -163,8 +155,7 @@ const file_user_v1_getme_getme_proto_rawDesc = "" +
 	"first_name\x18\x03 \x01(\tH\x01R\tfirstName\x88\x01\x01\x12 \n" +
 	"\tlast_name\x18\x04 \x01(\tH\x02R\blastName\x88\x01\x01\x12&\n" +
 	"\fphone_number\x18\x05 \x01(\tH\x03R\vphoneNumber\x88\x01\x01\x12.\n" +
-	"\x06tenant\x18\x06 \x01(\v2\x16.user.v1.common.TenantR\x06tenant\x12(\n" +
-	"\x04role\x18\a \x01(\v2\x14.user.v1.common.RoleR\x04roleB\b\n" +
+	"\x06tenant\x18\x06 \x01(\v2\x16.user.v1.common.TenantR\x06tenantB\b\n" +
 	"\x06_emailB\r\n" +
 	"\v_first_nameB\f\n" +
 	"\n" +
@@ -190,18 +181,16 @@ var file_user_v1_getme_getme_proto_goTypes = []any{
 	(*GetMeRequest)(nil),  // 0: user.v1.getme.GetMeRequest
 	(*GetMeResponse)(nil), // 1: user.v1.getme.GetMeResponse
 	(*common.Tenant)(nil), // 2: user.v1.common.Tenant
-	(*common.Role)(nil),   // 3: user.v1.common.Role
 }
 var file_user_v1_getme_getme_proto_depIdxs = []int32{
 	2, // 0: user.v1.getme.GetMeResponse.tenant:type_name -> user.v1.common.Tenant
-	3, // 1: user.v1.getme.GetMeResponse.role:type_name -> user.v1.common.Role
-	0, // 2: user.v1.getme.GetMeService.GetMe:input_type -> user.v1.getme.GetMeRequest
-	1, // 3: user.v1.getme.GetMeService.GetMe:output_type -> user.v1.getme.GetMeResponse
-	3, // [3:4] is the sub-list for method output_type
-	2, // [2:3] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0, // 1: user.v1.getme.GetMeService.GetMe:input_type -> user.v1.getme.GetMeRequest
+	1, // 2: user.v1.getme.GetMeService.GetMe:output_type -> user.v1.getme.GetMeResponse
+	2, // [2:3] is the sub-list for method output_type
+	1, // [1:2] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_user_v1_getme_getme_proto_init() }

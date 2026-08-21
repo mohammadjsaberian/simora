@@ -10,48 +10,70 @@ import (
 func (s *Service) GetOrCreate(
 	ctx context.Context,
 	req GetOrCreateRequest,
-) error {
+) (GetOrCreateResponse, error) {
 
 	if err := req.ValidateTelegramUser(); err != nil {
-		return err
+		return GetOrCreateResponse{}, err
 	}
 
-	_, err := s.userService.GetByTelegramUserID(
+	user, err := s.userService.GetByTelegramUserID(
 		ctx,
 		req.TelegramUserID,
 	)
 
 	if err == nil {
-		return nil
+		return s.responseForUser(user)
 	}
 
 	if !richerror.IsNotFound(err) {
-		return err
+		return GetOrCreateResponse{}, err
 	}
 
 	if err := req.ValidateCreate(); err != nil {
-		return err
+		return GetOrCreateResponse{}, err
 	}
 
-	err = s.create(ctx, req)
+	user, err = s.create(ctx, req)
 	if richerror.IsAlreadyExists(err) {
 		// A competing request may have created this external identity after our
 		// initial lookup. The unique database constraint is the arbiter.
 		_, lookupErr := s.userService.GetByTelegramUserID(ctx, req.TelegramUserID)
 		if lookupErr == nil {
-			return nil
+			return s.Resolve(ctx, req.TelegramUserID)
 		}
 	}
 
-	return err
+	if err != nil {
+		return GetOrCreateResponse{}, err
+	}
+
+	return s.responseForUser(user)
+}
+
+func (s *Service) Resolve(
+	ctx context.Context,
+	telegramUserID int64,
+) (GetOrCreateResponse, error) {
+	req := GetOrCreateRequest{TelegramUserID: telegramUserID}
+	if err := req.ValidateTelegramUser(); err != nil {
+		return GetOrCreateResponse{}, err
+	}
+
+	user, err := s.userService.GetByTelegramUserID(ctx, telegramUserID)
+	if err != nil {
+		return GetOrCreateResponse{}, err
+	}
+
+	return s.responseForUser(user)
 }
 
 func (s *Service) create(
 	ctx context.Context,
 	req GetOrCreateRequest,
-) error {
+) (entity.User, error) {
+	var created entity.User
 
-	return s.tx.WithinTransaction(
+	err := s.tx.WithinTransaction(
 		ctx,
 		func(ctx context.Context) error {
 
@@ -72,7 +94,7 @@ func (s *Service) create(
 				return err
 			}
 
-			_, err = s.userService.CreateWithoutPassword(
+			created, err = s.userService.CreateWithoutPassword(
 				ctx,
 				entity.User{
 					TenantID:       tenant.ID,
@@ -87,4 +109,21 @@ func (s *Service) create(
 			return nil
 		},
 	)
+
+	return created, err
+}
+
+func (s *Service) responseForUser(
+	user entity.User,
+) (GetOrCreateResponse, error) {
+	accessToken, err := s.authService.GenerateAccessToken(
+		user.ID,
+		user.TenantID,
+		user.RoleID,
+	)
+	if err != nil {
+		return GetOrCreateResponse{}, err
+	}
+
+	return GetOrCreateResponse{AccessToken: accessToken}, nil
 }
