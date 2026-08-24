@@ -37,13 +37,12 @@ env/
 .env
 .env.*
 gateway/telegram/venv/
+
 # Telegram Gateway
-gateway/telegram/venv/
 # ======================
 # Environment & Secrets
 # ======================
-.env
-.env.*
+
 !.env.example
 
 *.key
