@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package telegram.v1.user;
+
+option go_package = "simora/contract/proto/telegram/v1/user;telegramuserv1";
+
+
+message Tenant {
+  string name = 1;
+  TenantBusinessType business_type = 2;
+}
+
+
+enum TenantBusinessType {
+  TENANT_BUSINESS_TYPE_UNSPECIFIED = 0;
+
+  TENANT_BUSINESS_TYPE_ECOMMERCE = 1;
+  TENANT_BUSINESS_TYPE_RETAIL = 2;
+  TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE = 3;
+  TENANT_BUSINESS_TYPE_FINANCE = 5;
+  TENANT_BUSINESS_TYPE_INSURANCE = 6;
+  TENANT_BUSINESS_TYPE_EDUCATION = 7;
+  TENANT_BUSINESS_TYPE_HEALTHCARE = 8;
+  TENANT_BUSINESS_TYPE_GAMING = 9;
+  TENANT_BUSINESS_TYPE_MEDIA = 10;
+  TENANT_BUSINESS_TYPE_OTHER = 12;
+  TENANT_BUSINESS_TYPE_CLOTHING = 13;
+
+  reserved 4, 11;
+}

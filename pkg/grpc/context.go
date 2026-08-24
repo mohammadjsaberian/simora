@@ -43,12 +43,12 @@ func UserIDFromContext(
 	value := ctx.Value(userIDKey)
 
 	if value == nil {
-		return 0, errors.New("user id missing")
+		return 0, errors.New("user id missing grpc")
 	}
 
 	id, ok := value.(uint64)
 	if !ok {
-		return 0, errors.New("invalid user id")
+		return 0, errors.New("invalid user id grpc")
 	}
 
 	return id, nil
@@ -61,12 +61,12 @@ func RoleIDFromContext(
 	value := ctx.Value(roleIDKey)
 
 	if value == nil {
-		return 0, errors.New("role id missing")
+		return 0, errors.New("role id missing grpc")
 	}
 
 	id, ok := value.(uint64)
 	if !ok {
-		return 0, errors.New("invalid role id")
+		return 0, errors.New("invalid role id grpc")
 	}
 
 	return id, nil
@@ -105,8 +105,11 @@ func WithRoleID(
 	)
 }
 
+// AuthInterceptor enforces service authentication first, then user JWT auth
+// for user-scoped RPCs.
 func AuthInterceptor(
 	authService *auth.Service,
+	serviceAPIKeys map[string]string,
 ) grpc.UnaryServerInterceptor {
 
 	return func(
@@ -116,12 +119,18 @@ func AuthInterceptor(
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
 
+		// Service-to-service authentication lives at the transport boundary.
+		if err := VerifyServiceAPIKey(ctx, serviceAPIKeys); err != nil {
+			return nil, Unauthenticated("service authentication required grpc")
+		}
+
 		switch info.FullMethod {
 
 		case "/user.v1.register.RegisterService/Register",
 			"/user.v1.login.LoginService/Login",
 			"/user.v1.refresh.RefreshService/Refresh",
-			"/telegram.v1.user.TelegramIdentityService/GetOrCreateIdentity":
+			"/telegram.v1.user.TelegramIdentityService/GetOrCreateIdentity",
+			"/telegram.v1.user.TelegramGetMeService/GetMe":
 			return handler(ctx, req)
 		}
 
@@ -136,9 +145,10 @@ func AuthInterceptor(
 			return nil, Unauthenticated("authentication required")
 		}
 
+		// User authentication remains a separate concern from service trust.
 		claims, err := authService.VerifyAccessBearerToken(values[0])
 		if err != nil {
-			return nil, Unauthenticated("authentication required")
+			return nil, Unauthenticated("authInterceptor required in grpc")
 		}
 
 		ctx = WithTenantID(ctx, claims.TenantID)

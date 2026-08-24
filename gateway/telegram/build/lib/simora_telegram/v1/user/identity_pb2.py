@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from user.v1.common import common_pb2 as user_dot_v1_dot_common_dot_common__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&simora_telegram/v1/user/identity.proto\x12\x10telegram.v1.user\x1a\x1buser/v1/common/common.proto\"\x86\x01\n\x1aGetOrCreateIdentityRequest\x12\x18\n\x10telegram_user_id\x18\x01 \x01(\x03\x12\x13\n\x0btenant_name\x18\x02 \x01(\t\x12\x39\n\rbusiness_type\x18\x03 \x01(\x0e\x32\".user.v1.common.TenantBusinessType\"\x1d\n\x1bGetOrCreateIdentityResponse2\x8d\x01\n\x17TelegramIdentityService\x12r\n\x13GetOrCreateIdentity\x12,.telegram.v1.user.GetOrCreateIdentityRequest\x1a-.telegram.v1.user.GetOrCreateIdentityResponseB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&simora_telegram/v1/user/identity.proto\x12\x10telegram.v1.user\x1a\x1buser/v1/common/common.proto\"\x86\x01\n\x1aGetOrCreateIdentityRequest\x12\x18\n\x10telegram_user_id\x18\x01 \x01(\x03\x12\x13\n\x0btenant_name\x18\x02 \x01(\t\x12\x39\n\rbusiness_type\x18\x03 \x01(\x0e\x32\".user.v1.common.TenantBusinessType\"3\n\x1bGetOrCreateIdentityResponse\x12\x14\n\x0c\x61\x63\x63\x65ss_token\x18\x01 \x01(\t2\x8d\x01\n\x17TelegramIdentityService\x12r\n\x13GetOrCreateIdentity\x12,.telegram.v1.user.GetOrCreateIdentityRequest\x1a-.telegram.v1.user.GetOrCreateIdentityResponseB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,7 +36,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_GETORCREATEIDENTITYREQUEST']._serialized_start=90
   _globals['_GETORCREATEIDENTITYREQUEST']._serialized_end=224
   _globals['_GETORCREATEIDENTITYRESPONSE']._serialized_start=226
-  _globals['_GETORCREATEIDENTITYRESPONSE']._serialized_end=255
-  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_start=258
-  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_end=399
+  _globals['_GETORCREATEIDENTITYRESPONSE']._serialized_end=277
+  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_start=280
+  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_end=421
 # @@protoc_insertion_point(module_scope)

@@ -10,3 +10,6 @@ panel:
     secret: your-super-secret-key
     access_ttl: 15m
     refresh_ttl: 720h
+
+  service_auth:
+    api_key: panel-service-api-key

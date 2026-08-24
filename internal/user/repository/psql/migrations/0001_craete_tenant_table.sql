@@ -3,15 +3,14 @@
 CREATE TYPE tenant_business_type AS ENUM (
     'ecommerce',
     'retail',
-    'restaurant',
-    'service',
+    'food_and_beverage',
+    'clothing',
     'finance',
     'insurance',
     'education',
     'healthcare',
     'gaming',
     'media',
-    'saas',
     'other'
 );
 

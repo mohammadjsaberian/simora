@@ -17,7 +17,8 @@ import (
 	loginapp "simora/internal/user/application/login"
 	refreshapp "simora/internal/user/application/refresh"
 	registerapp "simora/internal/user/application/register"
-	telegramauth "simora/internal/user/application/telegram/auth"
+	telegramgetmeapp "simora/internal/user/application/telegram/getme"
+	telegramauth "simora/internal/user/application/telegram/identity"
 
 	"simora/internal/user/config"
 
@@ -26,7 +27,8 @@ import (
 	loginhandler "simora/internal/user/delivery/grpc/server/login"
 	refreshhandler "simora/internal/user/delivery/grpc/server/refresh"
 	registerhandler "simora/internal/user/delivery/grpc/server/register"
-	telegramhandler "simora/internal/user/delivery/grpc/server/telegram"
+	telegramgetmehandler "simora/internal/user/delivery/grpc/server/telegram/getme"
+	telegramidentityhandler "simora/internal/user/delivery/grpc/server/telegram/identity"
 
 	"simora/internal/user/repository/psql"
 	apikeyrepo "simora/internal/user/repository/psql/apikey"
@@ -94,6 +96,12 @@ func main() {
 		cfg.User.JWT.RefreshTTL,
 	)
 
+	if len(cfg.User.ServiceAuth.APIKeys) == 0 {
+		log.Fatal(
+			"user service auth api_keys are not configured",
+		)
+	}
+
 	txManager := psql.NewTxManager(db)
 
 	// =====================
@@ -132,7 +140,13 @@ func main() {
 		userService,
 		tenantService,
 		roleService,
+		authService,
 		txManager,
+	)
+
+	telegramGetMeUC := telegramgetmeapp.New(
+		userService,
+		tenantService,
 	)
 
 	// =====================
@@ -159,8 +173,12 @@ func main() {
 		apiKeyUC,
 	)
 
-	telegramHandler := telegramhandler.NewHandler(
+	telegramIdentityHandler := telegramidentityhandler.NewHandler(
 		telegramUC,
+	)
+
+	telegramGetMeHandler := telegramgetmehandler.New(
+		telegramGetMeUC,
 	)
 
 	// =====================
@@ -169,7 +187,10 @@ func main() {
 
 	grpcServer := grpc.NewServer(
 		grpc.UnaryInterceptor(
-			grpcpkg.AuthInterceptor(authService),
+			grpcpkg.AuthInterceptor(
+				authService,
+				cfg.User.ServiceAuth.APIKeys,
+			),
 		),
 	)
 
@@ -204,7 +225,12 @@ func main() {
 
 	telegramv1.RegisterTelegramIdentityServiceServer(
 		grpcServer,
-		telegramHandler,
+		telegramIdentityHandler,
+	)
+
+	telegramv1.RegisterTelegramGetMeServiceServer(
+		grpcServer,
+		telegramGetMeHandler,
 	)
 
 	reflection.Register(grpcServer)

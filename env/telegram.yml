@@ -1,0 +1,4 @@
+telegram:
+  bot_token: 8960217324:AAFFwcaSeOdXq9s21ppWcXegr6FYHajbGpU
+  user_grpc_address: 127.0.0.1:50051
+  service_api_key: telegram-service-api-key

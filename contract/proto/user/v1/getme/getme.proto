@@ -10,7 +10,8 @@ service GetMeService {
   rpc GetMe(GetMeRequest) returns (GetMeResponse);
 }
 
-message GetMeRequest {}
+message GetMeRequest {
+}
 
 message GetMeResponse {
   uint64 id = 1;
