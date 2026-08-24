@@ -42,5 +42,10 @@ func (c *Client) GetMe(
 			Name:         resp.GetTenant().GetName(),
 			BusinessType: string(businessType),
 		},
+
+		Role: param.Role{
+			ID:   resp.GetRole().GetId(),
+			Name: resp.GetRole().GetName(),
+		},
 	}, nil
 }

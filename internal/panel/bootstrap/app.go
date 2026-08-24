@@ -19,6 +19,7 @@ func New() (*App, error) {
 
 	userConn, err := newUserGRPC(
 		cfg.Panel.GRPC.UserService.Address,
+		cfg.Panel.ServiceAuth.APIKey,
 	)
 	if err != nil {
 		return nil, err

@@ -50,59 +50,38 @@ class IdentityHandler:
     ):
         self.service = service
 
-
     async def start(
         self,
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ):
-
         message = update.effective_message
         user = update.effective_user
 
         if message is None or user is None:
             return ConversationHandler.END
 
-
         context.user_data.clear()
 
-
         try:
-
-            session = self.service.resolve(
+            self.service.resolve(
                 TelegramIdentityLookup(
                     telegram_user_id=user.id,
                 )
             )
 
-
-            if not session.access_token:
-
-                await message.reply_text(
-                    "Unable to authenticate. Please try again."
-                )
-
-                return ConversationHandler.END
-
-
-            context.user_data["access_token"] = (
-                session.access_token
-            )
-
+            context.user_data["telegram_user_id"] = user.id
 
             await message.reply_text(
                 "👋 Welcome back to Simora!",
                 reply_markup=main_panel(),
             )
 
-
             return ConversationHandler.END
 
-
-
         except grpc.RpcError as error:
-
             if error.code() == grpc.StatusCode.NOT_FOUND:
+                context.user_data["telegram_user_id"] = user.id
 
                 await message.reply_text(
                     "👋 Welcome to Simora!\n\n"
@@ -111,46 +90,35 @@ class IdentityHandler:
 
                 return TENANT_NAME
 
-
             await message.reply_text(
                 "Something went wrong. Please use /start again."
             )
 
             return ConversationHandler.END
 
-
-
     async def tenant_name(
         self,
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ):
-
         message = update.effective_message
 
         if message is None:
             return ConversationHandler.END
 
-
         try:
-
             tenant_name = BusinessNameInput(
                 tenant_name=message.text or "",
             ).tenant_name
 
-
         except ValidationError:
-
             await message.reply_text(
                 "Please enter a valid business name."
             )
 
             return TENANT_NAME
 
-
-
         context.user_data["tenant_name"] = tenant_name
-
 
         await message.reply_text(
             "Great 👍\n\n"
@@ -158,32 +126,24 @@ class IdentityHandler:
             reply_markup=business_type_panel(),
         )
 
-
         return BUSINESS_TYPE
-
-
 
     async def business_type(
         self,
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ):
-
         message = update.effective_message
         user = update.effective_user
 
-
         if message is None or user is None:
             return ConversationHandler.END
-
 
         business_type = BUSINESS_TYPE_BY_TEXT.get(
             message.text
         )
 
-
         if business_type is None:
-
             await message.reply_text(
                 "Please select a valid business type.",
                 reply_markup=business_type_panel(),
@@ -191,15 +151,11 @@ class IdentityHandler:
 
             return BUSINESS_TYPE
 
-
-
         tenant_name = context.user_data.get(
             "tenant_name"
         )
 
-
         if not tenant_name:
-
             await message.reply_text(
                 "Session expired. Please use /start again."
             )
@@ -208,11 +164,8 @@ class IdentityHandler:
 
             return ConversationHandler.END
 
-
-
         try:
-
-            session = self.service.get_or_create(
+            self.service.get_or_create(
                 TelegramIdentityRegistration(
                     telegram_user_id=user.id,
                     tenant_name=tenant_name,
@@ -220,9 +173,7 @@ class IdentityHandler:
                 )
             )
 
-
         except grpc.RpcError as error:
-
             await message.reply_text(
                 self._grpc_error_message(error)
             )
@@ -235,43 +186,21 @@ class IdentityHandler:
 
             return ConversationHandler.END
 
-
-
-        if not session.access_token:
-
-            await message.reply_text(
-                "Unable to authenticate. Please use /start again."
-            )
-
-            context.user_data.clear()
-
-            return ConversationHandler.END
-
-
-
         context.user_data.clear()
-
-        context.user_data["access_token"] = (
-            session.access_token
-        )
-
+        context.user_data["telegram_user_id"] = user.id
 
         await message.reply_text(
             "🎉 Your business has been created successfully.",
             reply_markup=main_panel(),
         )
 
-
         return ConversationHandler.END
-
-
 
     async def cancel(
         self,
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ):
-
         message = update.effective_message
 
         if message is not None:
@@ -279,18 +208,14 @@ class IdentityHandler:
                 "❌ Operation cancelled."
             )
 
-
         context.user_data.clear()
 
         return ConversationHandler.END
-
-
 
     @staticmethod
     def _grpc_error_message(
         error: grpc.RpcError,
     ) -> str:
-
         messages = {
             grpc.StatusCode.ALREADY_EXISTS:
                 "This business already exists.",
@@ -301,7 +226,6 @@ class IdentityHandler:
             grpc.StatusCode.UNAVAILABLE:
                 "Service unavailable.",
         }
-
 
         return messages.get(
             error.code(),

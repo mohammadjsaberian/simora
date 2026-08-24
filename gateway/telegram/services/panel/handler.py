@@ -1,24 +1,24 @@
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from .reply import main_panel
+from ..getme.models import TelegramGetMeRequest
+from ..getme.service import GetMeService
 
+from .reply import main_panel
 
 class PanelHandler:
 
     def __init__(
         self,
-        user_client,
+        getme_handler,
     ):
-        self.user_client = user_client
-
+        self.getme_handler = getme_handler
 
     async def handle(
         self,
         update: Update,
         context: ContextTypes.DEFAULT_TYPE,
     ) -> None:
-
 
         message = update.effective_message
 
@@ -27,13 +27,12 @@ class PanelHandler:
 
         text = message.text
 
-
         if text == "🏢 Business":
-            await self._business_menu(
-                message,
+            await self.getme_handler.handle(
+                update,
+                context,
             )
             return
-
 
         if text == "📦 Products":
             await message.reply_text(
@@ -42,14 +41,12 @@ class PanelHandler:
             )
             return
 
-
         if text == "💰 Costs":
             await message.reply_text(
                 "💰 Costs are not available yet.",
                 reply_markup=main_panel(),
             )
             return
-
 
         if text == "🧪 Simulation":
             await message.reply_text(
@@ -58,7 +55,6 @@ class PanelHandler:
             )
             return
 
-
         if text == "💬 Support":
             await message.reply_text(
                 "💬 Support",
@@ -66,22 +62,9 @@ class PanelHandler:
             )
             return
 
-
         if text == "📰 News":
             await message.reply_text(
                 "📰 News",
                 reply_markup=main_panel(),
             )
             return
-
-
-    async def _business_menu(
-        self,
-        message,
-    ) -> None:
-
-        await message.reply_text(
-            "🏢 Business\n\n"
-            "Choose an option:",
-            reply_markup=main_panel(),
-        )

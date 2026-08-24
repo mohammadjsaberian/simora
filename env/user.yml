@@ -15,3 +15,9 @@ user:
     secret: your-super-secret-key
     access_ttl: 72h
     refresh_ttl: 720h
+
+  service_auth:
+    api_keys:
+      telegram: telegram-service-api-key
+      panel: panel-service-api-key
+      simulation: simulation-service-api-key

@@ -6,7 +6,8 @@ from telegram.ext import (
     filters,
 )
 
-from ..delivery.grpc.user import UserClient
+from ..delivery.grpc.identity import IdentityClient
+from ..delivery.grpc.getme import GetMeClient
 
 from ..services.identity.handler import IdentityHandler
 from ..services.identity.service import IdentityService
@@ -15,19 +16,22 @@ from ..services.identity.state import (
     BUSINESS_TYPE,
 )
 
+from ..services.getme.handler import GetMeHandler
+from ..services.getme.service import GetMeService
+
 from ..services.panel.handler import PanelHandler
 
 
 def create_bot(
     token: str,
-    user_client: UserClient,
+    identity_client: IdentityClient,
+    getme_client: GetMeClient,
 ) -> Application:
 
     if not token:
         raise ValueError(
             "TELEGRAM_BOT_TOKEN is not configured"
         )
-
 
     application = (
         Application
@@ -36,21 +40,25 @@ def create_bot(
         .build()
     )
 
-
     identity_service = IdentityService(
-        user_client=user_client,
+        identity_client=identity_client,
     )
-
 
     identity_handler = IdentityHandler(
         service=identity_service,
     )
 
-
-    panel_handler = PanelHandler(
-        user_client=user_client,
+    getme_service = GetMeService(
+        getme_client=getme_client,
     )
 
+    getme_handler = GetMeHandler(
+        service=getme_service,
+    )
+
+    panel_handler = PanelHandler(
+        getme_handler=getme_handler,
+    )
 
     identity_conversation = ConversationHandler(
         entry_points=[
@@ -61,14 +69,12 @@ def create_bot(
         ],
 
         states={
-
             TENANT_NAME: [
                 MessageHandler(
                     filters.TEXT & ~filters.COMMAND,
                     identity_handler.tenant_name,
                 ),
             ],
-
 
             BUSINESS_TYPE: [
                 MessageHandler(
@@ -78,7 +84,6 @@ def create_bot(
             ],
         },
 
-
         fallbacks=[
             CommandHandler(
                 "cancel",
@@ -86,15 +91,12 @@ def create_bot(
             ),
         ],
 
-
         allow_reentry=True,
     )
-
 
     application.add_handler(
         identity_conversation
     )
-
 
     application.add_handler(
         MessageHandler(
@@ -102,6 +104,5 @@ def create_bot(
             panel_handler.handle,
         )
     )
-
 
     return application

@@ -38,5 +38,9 @@ func (h *Handler) GetMe(
 			Name:         result.Tenant.Name,
 			BusinessType: grpcpkg.MapTenantBusinessTypeToProto(result.Tenant.BusinessType),
 		},
+		Role: &commonv1.Role{
+			Id:   result.Role.ID,
+			Name: result.Role.Name,
+		},
 	}, nil
 }

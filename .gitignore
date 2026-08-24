@@ -25,8 +25,20 @@ vendor/
 # Build output
 /bin/
 /build/
+# ======================
+# python
+# ======================
+# Python virtual environments
+venv/
+.venv/
 
-
+# Environment/config directories
+env/
+.env
+.env.*
+gateway/telegram/venv/
+# Telegram Gateway
+gateway/telegram/venv/
 # ======================
 # Environment & Secrets
 # ======================

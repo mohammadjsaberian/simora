@@ -1,4 +1,4 @@
-from ...delivery.grpc.user import UserClient
+from ...delivery.grpc.identity import IdentityClient
 
 from .models import (
     TelegramIdentityLookup,
@@ -10,33 +10,22 @@ class IdentityService:
 
     def __init__(
         self,
-        user_client: UserClient,
+        identity_client: IdentityClient,
     ):
-        self.user_client = user_client
-
+        self.identity_client = identity_client
 
     def resolve(
         self,
         identity: TelegramIdentityLookup,
     ):
-        return self.user_client.resolve_identity(
+        return self.identity_client.resolve(
             identity
         )
-
 
     def get_or_create(
         self,
         identity: TelegramIdentityRegistration,
     ):
-        return self.user_client.get_or_create_identity(
+        return self.identity_client.get_or_create(
             identity
-        )
-
-
-    def get_me(
-        self,
-        token: str,
-    ):
-        return self.user_client.get_me(
-            token
         )
