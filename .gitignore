@@ -26,17 +26,31 @@ vendor/
 /bin/
 /build/
 # ======================
-# python
+# Python
 # ======================
-# Python virtual environments
+
+# Virtual environments
 venv/
 .venv/
+**/venv/
+**/.venv/
 
-# Environment/config directories
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment / config
 env/
 .env
 .env.*
-gateway/telegram/venv/
 
 # Telegram Gateway
 # ======================
