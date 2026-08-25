@@ -31,13 +31,9 @@ BUSINESS_TYPE_BY_TEXT = {
     "🛒 E-commerce": BusinessType.ECOMMERCE,
     "🛍 Retail": BusinessType.RETAIL,
     "🍽 Food & Beverage": BusinessType.FOOD_AND_BEVERAGE,
-    "👕 Clothing": BusinessType.CLOTHING,
-    "💰 Finance": BusinessType.FINANCE,
-    "🛡 Insurance": BusinessType.INSURANCE,
-    "🎓 Education": BusinessType.EDUCATION,
     "🏥 Healthcare": BusinessType.HEALTHCARE,
-    "🎮 Gaming": BusinessType.GAMING,
-    "🎬 Media": BusinessType.MEDIA,
+    "🎓 Education": BusinessType.EDUCATION,
+    ""
     "📦 Other": BusinessType.OTHER,
 }
 

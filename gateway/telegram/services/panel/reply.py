@@ -30,24 +30,12 @@ def business_type_panel():
     return ReplyKeyboardMarkup(
         [
             [
-                KeyboardButton("🛒 E-commerce"),
                 KeyboardButton("🛍 Retail"),
-            ],
-            [
                 KeyboardButton("🍽 Food & Beverage"),
-                KeyboardButton("👕 Clothing"),
-            ],
-            [
-                KeyboardButton("💰 Finance"),
-                KeyboardButton("🛡 Insurance"),
             ],
             [
                 KeyboardButton("🎓 Education"),
                 KeyboardButton("🏥 Healthcare"),
-            ],
-            [
-                KeyboardButton("🎮 Gaming"),
-                KeyboardButton("🎬 Media"),
             ],
             [
                 KeyboardButton("📦 Other"),

@@ -25,48 +25,30 @@ type TenantBusinessType int32
 
 const (
 	TenantBusinessType_TENANT_BUSINESS_TYPE_UNSPECIFIED       TenantBusinessType = 0
-	TenantBusinessType_TENANT_BUSINESS_TYPE_ECOMMERCE         TenantBusinessType = 1
-	TenantBusinessType_TENANT_BUSINESS_TYPE_RETAIL            TenantBusinessType = 2
-	TenantBusinessType_TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE TenantBusinessType = 3
-	TenantBusinessType_TENANT_BUSINESS_TYPE_FINANCE           TenantBusinessType = 5
-	TenantBusinessType_TENANT_BUSINESS_TYPE_INSURANCE         TenantBusinessType = 6
-	TenantBusinessType_TENANT_BUSINESS_TYPE_EDUCATION         TenantBusinessType = 7
-	TenantBusinessType_TENANT_BUSINESS_TYPE_HEALTHCARE        TenantBusinessType = 8
-	TenantBusinessType_TENANT_BUSINESS_TYPE_GAMING            TenantBusinessType = 9
-	TenantBusinessType_TENANT_BUSINESS_TYPE_MEDIA             TenantBusinessType = 10
-	TenantBusinessType_TENANT_BUSINESS_TYPE_OTHER             TenantBusinessType = 12
-	TenantBusinessType_TENANT_BUSINESS_TYPE_CLOTHING          TenantBusinessType = 13
+	TenantBusinessType_TENANT_BUSINESS_TYPE_RETAIL            TenantBusinessType = 1
+	TenantBusinessType_TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE TenantBusinessType = 2
+	TenantBusinessType_TENANT_BUSINESS_TYPE_EDUCATION         TenantBusinessType = 3
+	TenantBusinessType_TENANT_BUSINESS_TYPE_HEALTHCARE        TenantBusinessType = 4
+	TenantBusinessType_TENANT_BUSINESS_TYPE_OTHER             TenantBusinessType = 5
 )
 
 // Enum value maps for TenantBusinessType.
 var (
 	TenantBusinessType_name = map[int32]string{
-		0:  "TENANT_BUSINESS_TYPE_UNSPECIFIED",
-		1:  "TENANT_BUSINESS_TYPE_ECOMMERCE",
-		2:  "TENANT_BUSINESS_TYPE_RETAIL",
-		3:  "TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE",
-		5:  "TENANT_BUSINESS_TYPE_FINANCE",
-		6:  "TENANT_BUSINESS_TYPE_INSURANCE",
-		7:  "TENANT_BUSINESS_TYPE_EDUCATION",
-		8:  "TENANT_BUSINESS_TYPE_HEALTHCARE",
-		9:  "TENANT_BUSINESS_TYPE_GAMING",
-		10: "TENANT_BUSINESS_TYPE_MEDIA",
-		12: "TENANT_BUSINESS_TYPE_OTHER",
-		13: "TENANT_BUSINESS_TYPE_CLOTHING",
+		0: "TENANT_BUSINESS_TYPE_UNSPECIFIED",
+		1: "TENANT_BUSINESS_TYPE_RETAIL",
+		2: "TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE",
+		3: "TENANT_BUSINESS_TYPE_EDUCATION",
+		4: "TENANT_BUSINESS_TYPE_HEALTHCARE",
+		5: "TENANT_BUSINESS_TYPE_OTHER",
 	}
 	TenantBusinessType_value = map[string]int32{
 		"TENANT_BUSINESS_TYPE_UNSPECIFIED":       0,
-		"TENANT_BUSINESS_TYPE_ECOMMERCE":         1,
-		"TENANT_BUSINESS_TYPE_RETAIL":            2,
-		"TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE": 3,
-		"TENANT_BUSINESS_TYPE_FINANCE":           5,
-		"TENANT_BUSINESS_TYPE_INSURANCE":         6,
-		"TENANT_BUSINESS_TYPE_EDUCATION":         7,
-		"TENANT_BUSINESS_TYPE_HEALTHCARE":        8,
-		"TENANT_BUSINESS_TYPE_GAMING":            9,
-		"TENANT_BUSINESS_TYPE_MEDIA":             10,
-		"TENANT_BUSINESS_TYPE_OTHER":             12,
-		"TENANT_BUSINESS_TYPE_CLOTHING":          13,
+		"TENANT_BUSINESS_TYPE_RETAIL":            1,
+		"TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE": 2,
+		"TENANT_BUSINESS_TYPE_EDUCATION":         3,
+		"TENANT_BUSINESS_TYPE_HEALTHCARE":        4,
+		"TENANT_BUSINESS_TYPE_OTHER":             5,
 	}
 )
 
@@ -156,21 +138,14 @@ const file_telegram_v1_user_common_proto_rawDesc = "" +
 	"\x1dtelegram/v1/user/common.proto\x12\x10telegram.v1.user\"g\n" +
 	"\x06Tenant\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12I\n" +
-	"\rbusiness_type\x18\x02 \x01(\x0e2$.telegram.v1.user.TenantBusinessTypeR\fbusinessType*\xca\x03\n" +
+	"\rbusiness_type\x18\x02 \x01(\x0e2$.telegram.v1.user.TenantBusinessTypeR\fbusinessType*\xf0\x01\n" +
 	"\x12TenantBusinessType\x12$\n" +
-	" TENANT_BUSINESS_TYPE_UNSPECIFIED\x10\x00\x12\"\n" +
-	"\x1eTENANT_BUSINESS_TYPE_ECOMMERCE\x10\x01\x12\x1f\n" +
-	"\x1bTENANT_BUSINESS_TYPE_RETAIL\x10\x02\x12*\n" +
-	"&TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE\x10\x03\x12 \n" +
-	"\x1cTENANT_BUSINESS_TYPE_FINANCE\x10\x05\x12\"\n" +
-	"\x1eTENANT_BUSINESS_TYPE_INSURANCE\x10\x06\x12\"\n" +
-	"\x1eTENANT_BUSINESS_TYPE_EDUCATION\x10\a\x12#\n" +
-	"\x1fTENANT_BUSINESS_TYPE_HEALTHCARE\x10\b\x12\x1f\n" +
-	"\x1bTENANT_BUSINESS_TYPE_GAMING\x10\t\x12\x1e\n" +
-	"\x1aTENANT_BUSINESS_TYPE_MEDIA\x10\n" +
-	"\x12\x1e\n" +
-	"\x1aTENANT_BUSINESS_TYPE_OTHER\x10\f\x12!\n" +
-	"\x1dTENANT_BUSINESS_TYPE_CLOTHING\x10\r\"\x04\b\x04\x10\x04\"\x04\b\v\x10\vB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3"
+	" TENANT_BUSINESS_TYPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bTENANT_BUSINESS_TYPE_RETAIL\x10\x01\x12*\n" +
+	"&TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE\x10\x02\x12\"\n" +
+	"\x1eTENANT_BUSINESS_TYPE_EDUCATION\x10\x03\x12#\n" +
+	"\x1fTENANT_BUSINESS_TYPE_HEALTHCARE\x10\x04\x12\x1e\n" +
+	"\x1aTENANT_BUSINESS_TYPE_OTHER\x10\x05B7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3"
 
 var (
 	file_telegram_v1_user_common_proto_rawDescOnce sync.Once

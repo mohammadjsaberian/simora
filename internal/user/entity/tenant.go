@@ -13,31 +13,19 @@ type Tenant struct {
 type TenantBusinessType string
 
 const (
-	TenantBusinessEcommerce       TenantBusinessType = "ecommerce"
 	TenantBusinessRetail          TenantBusinessType = "retail"
 	TenantBusinessFoodAndBeverage TenantBusinessType = "food_and_beverage"
-	TenantBusinessClothing        TenantBusinessType = "clothing"
-	TenantBusinessFinance         TenantBusinessType = "finance"
-	TenantBusinessInsurance       TenantBusinessType = "insurance"
 	TenantBusinessEducation       TenantBusinessType = "education"
 	TenantBusinessHealthcare      TenantBusinessType = "healthcare"
-	TenantBusinessGaming          TenantBusinessType = "gaming"
-	TenantBusinessMedia           TenantBusinessType = "media"
 	TenantBusinessOther           TenantBusinessType = "other"
 )
 
 func (t TenantBusinessType) IsValid() bool {
 	switch t {
-	case TenantBusinessEcommerce,
-		TenantBusinessRetail,
+	case TenantBusinessRetail,
 		TenantBusinessFoodAndBeverage,
-		TenantBusinessClothing,
-		TenantBusinessFinance,
-		TenantBusinessInsurance,
 		TenantBusinessEducation,
 		TenantBusinessHealthcare,
-		TenantBusinessGaming,
-		TenantBusinessMedia,
 		TenantBusinessOther:
 		return true
 	default:
