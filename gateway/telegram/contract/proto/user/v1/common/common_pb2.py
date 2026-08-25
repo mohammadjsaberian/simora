@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1buser/v1/common/common.proto\x12\x0euser.v1.common\"]\n\x06Tenant\x12\n\n\x02id\x18\x01 \x01(\x04\x12\x0c\n\x04name\x18\x02 \x01(\t\x12\x39\n\rbusiness_type\x18\x03 \x01(\x0e\x32\".user.v1.common.TenantBusinessType\" \n\x04Role\x12\n\n\x02id\x18\x01 \x01(\x04\x12\x0c\n\x04name\x18\x02 \x01(\t*\xca\x03\n\x12TenantBusinessType\x12$\n TENANT_BUSINESS_TYPE_UNSPECIFIED\x10\x00\x12\"\n\x1eTENANT_BUSINESS_TYPE_ECOMMERCE\x10\x01\x12\x1f\n\x1bTENANT_BUSINESS_TYPE_RETAIL\x10\x02\x12*\n&TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE\x10\x03\x12 \n\x1cTENANT_BUSINESS_TYPE_FINANCE\x10\x05\x12\"\n\x1eTENANT_BUSINESS_TYPE_INSURANCE\x10\x06\x12\"\n\x1eTENANT_BUSINESS_TYPE_EDUCATION\x10\x07\x12#\n\x1fTENANT_BUSINESS_TYPE_HEALTHCARE\x10\x08\x12\x1f\n\x1bTENANT_BUSINESS_TYPE_GAMING\x10\t\x12\x1e\n\x1aTENANT_BUSINESS_TYPE_MEDIA\x10\n\x12\x1e\n\x1aTENANT_BUSINESS_TYPE_OTHER\x10\x0c\x12!\n\x1dTENANT_BUSINESS_TYPE_CLOTHING\x10\r\"\x04\x08\x04\x10\x04\"\x04\x08\x0b\x10\x0b\x42/Z-simora/contract/proto/user/v1/common;commonv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1buser/v1/common/common.proto\x12\x0euser.v1.common\"]\n\x06Tenant\x12\n\n\x02id\x18\x01 \x01(\x04\x12\x0c\n\x04name\x18\x02 \x01(\t\x12\x39\n\rbusiness_type\x18\x03 \x01(\x0e\x32\".user.v1.common.TenantBusinessType\" \n\x04Role\x12\n\n\x02id\x18\x01 \x01(\x04\x12\x0c\n\x04name\x18\x02 \x01(\t*\xf0\x01\n\x12TenantBusinessType\x12$\n TENANT_BUSINESS_TYPE_UNSPECIFIED\x10\x00\x12\x1f\n\x1bTENANT_BUSINESS_TYPE_RETAIL\x10\x01\x12*\n&TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE\x10\x02\x12\"\n\x1eTENANT_BUSINESS_TYPE_EDUCATION\x10\x03\x12#\n\x1fTENANT_BUSINESS_TYPE_HEALTHCARE\x10\x04\x12\x1e\n\x1aTENANT_BUSINESS_TYPE_OTHER\x10\x05\x42/Z-simora/contract/proto/user/v1/common;commonv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,7 +33,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z-simora/contract/proto/user/v1/common;commonv1'
   _globals['_TENANTBUSINESSTYPE']._serialized_start=177
-  _globals['_TENANTBUSINESSTYPE']._serialized_end=635
+  _globals['_TENANTBUSINESSTYPE']._serialized_end=417
   _globals['_TENANT']._serialized_start=47
   _globals['_TENANT']._serialized_end=140
   _globals['_ROLE']._serialized_start=142

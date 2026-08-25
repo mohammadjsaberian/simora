@@ -7,28 +7,18 @@ class BusinessType(str, Enum):
     ECOMMERCE = "ecommerce"
     RETAIL = "retail"
     FOOD_AND_BEVERAGE = "food_and_beverage"
-    CLOTHING = "clothing"
-    FINANCE = "finance"
-    INSURANCE = "insurance"
-    EDUCATION = "education"
     HEALTHCARE = "healthcare"
-    GAMING = "gaming"
-    MEDIA = "media"
+    EDUCATION = "education"
+
     OTHER = "other"
 
 
 BUSINESS_TYPE_OPTIONS = (
-    (BusinessType.ECOMMERCE, 1, "🛒 E-commerce"),
-    (BusinessType.RETAIL, 2, "🛍 Retail"),
-    (BusinessType.FOOD_AND_BEVERAGE, 3, "🍽 Food & Beverage"),
-    (BusinessType.CLOTHING, 13, "👕 Clothing"),
-    (BusinessType.FINANCE, 5, "💰 Finance"),
-    (BusinessType.INSURANCE, 6, "🛡 Insurance"),
-    (BusinessType.EDUCATION, 7, "🎓 Education"),
-    (BusinessType.HEALTHCARE, 8, "🏥 Healthcare"),
-    (BusinessType.GAMING, 9, "🎮 Gaming"),
-    (BusinessType.MEDIA, 10, "🎬 Media"),
-    (BusinessType.OTHER, 12, "📦 Other"),
+    (BusinessType.RETAIL, 1, "🛍 Retail"),
+    (BusinessType.FOOD_AND_BEVERAGE, 2, "🍽 Food & Beverage"),
+    (BusinessType.EDUCATION, 3, "🎓 Education"),
+    (BusinessType.HEALTHCARE, 4, "🏥 Healthcare"),
+    (BusinessType.OTHER, 5, "📦 Other"),
 )
 
 
