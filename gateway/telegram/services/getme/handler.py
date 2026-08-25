@@ -42,7 +42,7 @@ class GetMeHandler:
                 "Unable to get your business information.",
                 reply_markup=main_panel(),
             )
-
+#TODO-> share function _format_business
     @staticmethod
     def _format_business(result) -> str:
 
