@@ -42,6 +42,7 @@ import (
 	userservice "simora/internal/user/service/user"
 
 	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	grpcpkg "simora/pkg/grpc"
 	"simora/pkg/hasher"
 
@@ -50,8 +51,12 @@ import (
 )
 
 func main() {
-	cfg := config.Load("env/user.yml")
 
+	var cfg config.Config
+
+	if err := configloader.Load("env/user.yml", &cfg); err != nil {
+		log.Fatal(err)
+	}
 	// =====================
 	// Database
 	// =====================

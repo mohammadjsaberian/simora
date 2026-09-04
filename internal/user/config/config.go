@@ -5,8 +5,6 @@ import (
 	"time"
 )
 
-//import psql "simora/internal/user/repository/postgresql"
-
 type Config struct {
 	User       UserConfig `koanf:"user"`
 	HttpServer HttpServer `koanf:"http_server"`
