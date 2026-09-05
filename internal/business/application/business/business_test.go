@@ -2,20 +2,20 @@ package business_test
 
 import (
 	"context"
+	"log"
 	"os"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
+	"simora/internal/business/adapter/psql"
 	"simora/internal/business/application/business"
 	"simora/internal/business/config"
 	"simora/internal/business/entity"
-
-	"simora/internal/business/repository/psql"
 	businessrepo "simora/internal/business/repository/psql/business"
-
 	businessservice "simora/internal/business/service/business"
 
+	configloader "simora/pkg/config"
 	"simora/pkg/richerror"
 )
 
@@ -28,7 +28,17 @@ var (
 
 func TestMain(m *testing.M) {
 
-	cfg := config.Load("../../../../env/business.yml")
+	var cfg config.Config
+
+	if err := configloader.Load(
+		"../../../../env/business.yml",
+		&cfg,
+	); err != nil {
+		log.Fatalf(
+			"failed to load config: %v",
+			err,
+		)
+	}
 
 	testDB = psql.New(
 		cfg.Business.DB.PostgreSQL,
@@ -46,7 +56,6 @@ func TestMain(m *testing.M) {
 }
 
 func setup() {
-
 	businessRepo := businessrepo.New(testDB)
 
 	businessService := businessservice.New(
@@ -376,7 +385,10 @@ func TestBusiness_Update_Success(t *testing.T) {
 		result.BusinessType,
 	)
 
-	require.NotNil(t, result.BusinessSubtype)
+	require.NotNil(
+		t,
+		result.BusinessSubtype,
+	)
 
 	require.Equal(
 		t,
@@ -384,7 +396,10 @@ func TestBusiness_Update_Success(t *testing.T) {
 		*result.BusinessSubtype,
 	)
 
-	require.NotNil(t, result.Description)
+	require.NotNil(
+		t,
+		result.Description,
+	)
 
 	require.Equal(
 		t,

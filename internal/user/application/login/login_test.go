@@ -2,6 +2,7 @@ package login_test
 
 import (
 	"context"
+	"log"
 	"os"
 	"testing"
 	"time"
@@ -10,7 +11,6 @@ import (
 
 	"simora/internal/user/application/login"
 	"simora/internal/user/application/register"
-
 	"simora/internal/user/config"
 	"simora/internal/user/entity"
 	"simora/internal/user/repository/psql"
@@ -24,6 +24,7 @@ import (
 	userservice "simora/internal/user/service/user"
 
 	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
 )
 
@@ -37,8 +38,14 @@ var (
 )
 
 func TestMain(m *testing.M) {
+	var cfg config.Config
 
-	cfg := config.Load("../../../../env/user.yml")
+	if err := configloader.Load(
+		"../../../../env/user.yml",
+		&cfg,
+	); err != nil {
+		log.Fatalf("failed to load config: %v", err)
+	}
 
 	testDB = psql.New(
 		cfg.User.DB.PostgreSQL,
@@ -54,7 +61,6 @@ func TestMain(m *testing.M) {
 }
 
 func setup() {
-
 	tenantRepo := tenantrepo.New(testDB)
 	roleRepo := rolerepo.New(testDB)
 	userRepo := userrepo.New(testDB)
@@ -99,7 +105,6 @@ func setup() {
 }
 
 func cleanup() {
-
 	_, err := testDB.Conn().Exec(`
 		TRUNCATE
 			users,
@@ -114,7 +119,6 @@ func cleanup() {
 }
 
 func TestLogin_Success(t *testing.T) {
-
 	cleanup()
 
 	_, err := registerUC.Register(
@@ -138,6 +142,7 @@ func TestLogin_Success(t *testing.T) {
 	)
 
 	require.NoError(t, err)
+	require.NotNil(t, resp)
 
 	require.Equal(
 		t,
@@ -162,7 +167,6 @@ func TestLogin_Success(t *testing.T) {
 }
 
 func TestLogin_UserNotFound(t *testing.T) {
-
 	cleanup()
 
 	_, err := loginUC.Login(
@@ -177,7 +181,6 @@ func TestLogin_UserNotFound(t *testing.T) {
 }
 
 func TestLogin_WrongPassword(t *testing.T) {
-
 	cleanup()
 
 	_, err := registerUC.Register(
@@ -204,7 +207,6 @@ func TestLogin_WrongPassword(t *testing.T) {
 }
 
 func TestLogin_ValidationError(t *testing.T) {
-
 	cleanup()
 
 	_, err := loginUC.Login(

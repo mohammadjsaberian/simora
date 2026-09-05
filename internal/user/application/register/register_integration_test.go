@@ -2,6 +2,7 @@ package register_test
 
 import (
 	"context"
+	"log"
 	"os"
 	"testing"
 	"time"
@@ -20,7 +21,9 @@ import (
 	roleservice "simora/internal/user/service/role"
 	tenantservice "simora/internal/user/service/tenant"
 	userservice "simora/internal/user/service/user"
+
 	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
 	"simora/pkg/richerror"
 )
@@ -33,16 +36,20 @@ var (
 )
 
 func TestMain(m *testing.M) {
+	var cfg config.Config
 
-	cfg := config.Load("../../../../env/user.yml")
+	if err := configloader.Load(
+		"../../../../env/user.yml",
+		&cfg,
+	); err != nil {
+		log.Fatalf("failed to load config: %v", err)
+	}
 
 	testDB = psql.New(
 		cfg.User.DB.PostgreSQL,
 	)
 
 	setup()
-
-	cleanup()
 
 	code := m.Run()
 
@@ -52,7 +59,6 @@ func TestMain(m *testing.M) {
 }
 
 func setup() {
-
 	tenantRepo := tenantrepo.New(testDB)
 	roleRepo := rolerepo.New(testDB)
 	userRepo := userrepo.New(testDB)
@@ -92,7 +98,6 @@ func setup() {
 }
 
 func cleanup() {
-
 	_, err := testDB.Conn().Exec(`
 		TRUNCATE
 			users,
@@ -107,7 +112,6 @@ func cleanup() {
 }
 
 func TestRegister_Success(t *testing.T) {
-
 	cleanup()
 
 	resp, err := testUC.Register(
@@ -120,10 +124,8 @@ func TestRegister_Success(t *testing.T) {
 		},
 	)
 
-	require.NoError(
-		t,
-		err,
-	)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
 
 	require.NotZero(
 		t,
@@ -159,7 +161,6 @@ func TestRegister_Success(t *testing.T) {
 }
 
 func TestRegister_DuplicateTenant(t *testing.T) {
-
 	cleanup()
 
 	_, err := testUC.Register(
@@ -172,10 +173,7 @@ func TestRegister_DuplicateTenant(t *testing.T) {
 		},
 	)
 
-	require.NoError(
-		t,
-		err,
-	)
+	require.NoError(t, err)
 
 	_, err = testUC.Register(
 		ctx,
@@ -187,18 +185,15 @@ func TestRegister_DuplicateTenant(t *testing.T) {
 		},
 	)
 
-	require.Error(
-		t,
-		err,
-	)
+	require.Error(t, err)
 
 	require.True(
 		t,
 		richerror.IsAlreadyExists(err),
 	)
 }
-func TestRegister_DuplicateEmail(t *testing.T) {
 
+func TestRegister_DuplicateEmail(t *testing.T) {
 	cleanup()
 
 	_, err := testUC.Register(
@@ -211,10 +206,7 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 		},
 	)
 
-	require.NoError(
-		t,
-		err,
-	)
+	require.NoError(t, err)
 
 	_, err = testUC.Register(
 		ctx,
@@ -225,10 +217,8 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 			Password:     "Password@123",
 		},
 	)
-	require.Error(
-		t,
-		err,
-	)
+
+	require.Error(t, err)
 
 	require.True(
 		t,
@@ -237,7 +227,6 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 }
 
 func TestRegister_ValidationError(t *testing.T) {
-
 	cleanup()
 
 	_, err := testUC.Register(
@@ -250,8 +239,5 @@ func TestRegister_ValidationError(t *testing.T) {
 		},
 	)
 
-	require.Error(
-		t,
-		err,
-	)
+	require.Error(t, err)
 }

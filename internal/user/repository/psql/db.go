@@ -8,7 +8,7 @@ import (
 	_ "github.com/lib/pq"
 )
 
-//TODO-> refactor-migrations and user db config like business service
+// TODO-> refactor-migrations and user db config like business service
 type Config struct {
 	Username string `koanf:"username"`
 	Password string `koanf:"password"`
