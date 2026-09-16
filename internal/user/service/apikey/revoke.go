@@ -2,9 +2,9 @@ package apikey
 
 import (
 	"context"
+	"fmt"
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
-	"fmt"
 )
 
 func (s *Service) Revoke(

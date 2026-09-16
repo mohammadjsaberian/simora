@@ -129,7 +129,8 @@ func AuthInterceptor(
 		case "/user.v1.register.RegisterService/Register",
 			"/user.v1.login.LoginService/Login",
 			"/user.v1.refresh.RefreshService/Refresh",
-			"/telegram.v1.user.TelegramIdentityService/GetOrCreateIdentity",
+			"/telegram.v1.user.TelegramIdentityService/ResolveIdentity",
+			"/telegram.v1.user.TelegramIdentityService/CreateIdentity",
 			"/telegram.v1.user.TelegramGetMeService/GetMe":
 
 			return handler(ctx, req)
