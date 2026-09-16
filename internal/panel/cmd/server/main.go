@@ -1,8 +1,8 @@
 package main
 
 import (
-	_ "simora/internal/panel/docs"
 	"log"
+	_ "simora/internal/panel/docs"
 
 	"simora/internal/panel/bootstrap"
 )

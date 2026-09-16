@@ -1,8 +1,8 @@
 package bootstrap
 
 import (
-	"simora/pkg/auth"
 	"google.golang.org/grpc"
+	"simora/pkg/auth"
 
 	userclient "simora/internal/panel/delivery/grpc/client/user"
 	userhandler "simora/internal/panel/delivery/http/user"
