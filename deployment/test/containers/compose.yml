@@ -32,6 +32,7 @@ services:
       placement:
         constraints:
           - node.role == manager
+
   # ======================
   # NATS (EVENT BUS)
   # ======================
@@ -83,10 +84,8 @@ services:
       - simora_net
     restart: on-failure
 
-
-
   # ======================
-  # REDIS (shared cache)
+  # REDIS (SHARED CACHE)
   # ======================
   redis:
     image: redis:7-alpine
