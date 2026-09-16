@@ -2,12 +2,14 @@ package register_test
 
 import (
 	"context"
+	"log"
 	"os"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
+	"simora/contract/events"
 	"simora/internal/user/application/register"
 	"simora/internal/user/config"
 	"simora/internal/user/entity"
@@ -20,7 +22,9 @@ import (
 	roleservice "simora/internal/user/service/role"
 	tenantservice "simora/internal/user/service/tenant"
 	userservice "simora/internal/user/service/user"
+
 	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
 	"simora/pkg/richerror"
 )
@@ -29,20 +33,34 @@ var (
 	testDB *psql.PsqlDB
 	testUC *register.Service
 
-	ctx context.Context
+	ctx       context.Context
+	publisher *recordingPublisher
 )
 
-func TestMain(m *testing.M) {
+type recordingPublisher struct {
+	events []events.TenantCreated
+}
 
-	cfg := config.Load("../../../../env/user.yml")
+func (p *recordingPublisher) PublishTenantCreated(_ context.Context, event events.TenantCreated) error {
+	p.events = append(p.events, event)
+	return nil
+}
+
+func TestMain(m *testing.M) {
+	var cfg config.Config
+
+	if err := configloader.Load(
+		"../../../../env/user.yml",
+		&cfg,
+	); err != nil {
+		log.Fatalf("failed to load config: %v", err)
+	}
 
 	testDB = psql.New(
 		cfg.User.DB.PostgreSQL,
 	)
 
 	setup()
-
-	cleanup()
 
 	code := m.Run()
 
@@ -52,7 +70,6 @@ func TestMain(m *testing.M) {
 }
 
 func setup() {
-
 	tenantRepo := tenantrepo.New(testDB)
 	roleRepo := rolerepo.New(testDB)
 	userRepo := userrepo.New(testDB)
@@ -79,12 +96,18 @@ func setup() {
 	txManager := psql.NewTxManager(
 		testDB,
 	)
+	publisher = &recordingPublisher{}
 
 	testUC = register.New(
 		userService,
 		tenantService,
 		roleService,
 		tokenService,
+		publisher,
+		register.BusinessBootstrap{
+			Currency: "IRR",
+			Timezone: "Asia/Tehran",
+		},
 		txManager,
 	)
 
@@ -92,7 +115,7 @@ func setup() {
 }
 
 func cleanup() {
-
+	publisher.events = nil
 	_, err := testDB.Conn().Exec(`
 		TRUNCATE
 			users,
@@ -107,7 +130,6 @@ func cleanup() {
 }
 
 func TestRegister_Success(t *testing.T) {
-
 	cleanup()
 
 	resp, err := testUC.Register(
@@ -120,10 +142,8 @@ func TestRegister_Success(t *testing.T) {
 		},
 	)
 
-	require.NoError(
-		t,
-		err,
-	)
+	require.NoError(t, err)
+	require.NotNil(t, resp)
 
 	require.NotZero(
 		t,
@@ -156,10 +176,16 @@ func TestRegister_Success(t *testing.T) {
 		t,
 		resp.Auth.RefreshToken,
 	)
+	require.Equal(t, []events.TenantCreated{{
+		TenantID:     resp.Tenant.ID,
+		Name:         "test-company",
+		BusinessType: "education",
+		Currency:     "IRR",
+		Timezone:     "Asia/Tehran",
+	}}, publisher.events)
 }
 
 func TestRegister_DuplicateTenant(t *testing.T) {
-
 	cleanup()
 
 	_, err := testUC.Register(
@@ -172,10 +198,7 @@ func TestRegister_DuplicateTenant(t *testing.T) {
 		},
 	)
 
-	require.NoError(
-		t,
-		err,
-	)
+	require.NoError(t, err)
 
 	_, err = testUC.Register(
 		ctx,
@@ -187,18 +210,15 @@ func TestRegister_DuplicateTenant(t *testing.T) {
 		},
 	)
 
-	require.Error(
-		t,
-		err,
-	)
+	require.Error(t, err)
 
 	require.True(
 		t,
 		richerror.IsAlreadyExists(err),
 	)
 }
-func TestRegister_DuplicateEmail(t *testing.T) {
 
+func TestRegister_DuplicateEmail(t *testing.T) {
 	cleanup()
 
 	_, err := testUC.Register(
@@ -211,10 +231,7 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 		},
 	)
 
-	require.NoError(
-		t,
-		err,
-	)
+	require.NoError(t, err)
 
 	_, err = testUC.Register(
 		ctx,
@@ -225,10 +242,8 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 			Password:     "Password@123",
 		},
 	)
-	require.Error(
-		t,
-		err,
-	)
+
+	require.Error(t, err)
 
 	require.True(
 		t,
@@ -237,7 +252,6 @@ func TestRegister_DuplicateEmail(t *testing.T) {
 }
 
 func TestRegister_ValidationError(t *testing.T) {
-
 	cleanup()
 
 	_, err := testUC.Register(
@@ -250,8 +264,5 @@ func TestRegister_ValidationError(t *testing.T) {
 		},
 	)
 
-	require.Error(
-		t,
-		err,
-	)
+	require.Error(t, err)
 }

@@ -1,0 +1,100 @@
+version: "3.9"
+
+networks:
+  simora_net:
+    driver: bridge
+
+volumes:
+  user_db_data:
+  business_db_data:
+  redis_data:
+  nats_data:
+
+services:
+  # ======================
+  # TRAEFIK (API GATEWAY)
+  # ======================
+  traefik:
+    image: traefik:v3.0
+    command:
+      - --api.insecure=true
+      - --providers.swarm=true
+      - --providers.swarm.exposedbydefault=false
+      - --entrypoints.web.address=:80
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - simora_net
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+
+  # ======================
+  # NATS (EVENT BUS)
+  # ======================
+  nats:
+    image: nats:2.10-alpine
+    command:
+      - "--jetstream"
+      - "--store_dir=/data"
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats_data:/data
+    networks:
+      - simora_net
+    restart: on-failure
+
+  # ======================
+  # POSTGRES: USER DB
+  # ======================
+  user-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: simora_user_db
+    ports:
+      - "5456:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+    networks:
+      - simora_net
+    restart: on-failure
+
+  # ======================
+  # POSTGRES: BUSINESS DB
+  # ======================
+  business-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: simora_business_db
+    ports:
+      - "5457:5432"
+    volumes:
+      - business_db_data:/var/lib/postgresql/data
+    networks:
+      - simora_net
+    restart: on-failure
+
+  # ======================
+  # REDIS (SHARED CACHE)
+  # ======================
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - simora_net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure

@@ -1,0 +1,68 @@
+package business
+
+import (
+	"context"
+	"database/sql"
+
+	"simora/internal/business/constant"
+	"simora/internal/business/entity"
+	"simora/pkg/richerror"
+)
+
+func (r *Repository) GetByID(
+	ctx context.Context,
+	id uint64,
+) (*entity.Business, error) {
+	const op = "repository.psql.business.GetByID"
+
+	const query = `
+		SELECT
+			id,
+			tenant_id,
+			name,
+			business_type,
+			business_subtype,
+			description,
+			currency,
+			timezone,
+			created_at,
+			updated_at
+		FROM businesses
+		WHERE id = $1
+	`
+
+	var business entity.Business
+
+	err := r.conn.Conn().QueryRowContext(
+		ctx,
+		query,
+		id,
+	).Scan(
+		&business.ID,
+		&business.TenantID,
+		&business.Name,
+		&business.BusinessType,
+		&business.BusinessSubtype,
+		&business.Description,
+		&business.Currency,
+		&business.Timezone,
+		&business.CreatedAt,
+		&business.UpdatedAt,
+	)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, richerror.New(op).
+				WithErr(err).
+				WithKind(richerror.KindNotFound).
+				WithMessage(constant.ErrBusinessNotFound)
+		}
+
+		return nil, richerror.New(op).
+			WithErr(err).
+			WithKind(richerror.KindUnexpected).
+			WithMessage(constant.ErrGetBusiness)
+	}
+
+	return &business, nil
+}

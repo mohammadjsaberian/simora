@@ -4,7 +4,7 @@ from ..identity.models import BUSINESS_TYPE_LABELS
 class TelegramGetMeRequest(BaseModel):
     telegram_user_id: int = Field(gt=0)
 
-
+#TODO-> share function _format_business
     @staticmethod
     def _format_business(result) -> str:
 

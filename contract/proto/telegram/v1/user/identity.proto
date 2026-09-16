@@ -7,17 +7,20 @@ import "user/v1/common/common.proto";
 option go_package = "simora/contract/proto/telegram/v1/user;telegramuserv1";
 
 service TelegramIdentityService {
-  rpc GetOrCreateIdentity(
-    GetOrCreateIdentityRequest
-  ) returns (
-    GetOrCreateIdentityResponse
-  );
+  rpc ResolveIdentity(ResolveIdentityRequest) returns (ResolveIdentityResponse);
+  rpc CreateIdentity(CreateIdentityRequest) returns (CreateIdentityResponse);
 }
 
-message GetOrCreateIdentityRequest {
+message ResolveIdentityRequest {
+  int64 telegram_user_id = 1;
+}
+
+message ResolveIdentityResponse {}
+
+message CreateIdentityRequest {
   int64 telegram_user_id = 1;
   string tenant_name = 2;
   .user.v1.common.TenantBusinessType business_type = 3;
 }
 
-message GetOrCreateIdentityResponse {}
+message CreateIdentityResponse {}

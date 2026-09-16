@@ -49,19 +49,11 @@ class IdentityHandler:
         context.user_data.clear()
 
         try:
-            session = self.service.resolve(
+            self.service.resolve(
                 TelegramIdentityLookup(
                     telegram_user_id=user.id,
                 )
             )
-
-            if not session.access_token:
-                await message.reply_text(
-                    "Unable to authenticate. Please try again."
-                )
-                return ConversationHandler.END
-
-            context.user_data["access_token"] = session.access_token
 
             await message.reply_text(
                 "Welcome back 👋",
@@ -172,7 +164,7 @@ class IdentityHandler:
             return ConversationHandler.END
 
         try:
-            session = self.service.get_or_create(
+            self.service.get_or_create(
                 TelegramIdentityRegistration(
                     telegram_user_id=user.id,
                     tenant_name=tenant_name,
@@ -189,17 +181,7 @@ class IdentityHandler:
 
             return ConversationHandler.END
 
-        if not session.access_token:
-            await query.message.reply_text(
-                "Unable to authenticate. Please use /start again."
-            )
-
-            context.user_data.clear()
-
-            return ConversationHandler.END
-
         context.user_data.clear()
-        context.user_data["access_token"] = session.access_token
 
         await query.message.reply_text(
             "🎉 Business created",

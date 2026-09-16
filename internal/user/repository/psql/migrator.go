@@ -23,6 +23,17 @@ func NewMigrator(cfg Config) Migrator {
 	}
 }
 
+func MigrateUp(db *sql.DB, cfg Config) {
+	m := NewMigrator(cfg)
+	m.Up()
+	fmt.Println("Running up migrations...")
+}
+func MigrateDown(db *sql.DB, cfg Config) {
+	m := NewMigrator(cfg)
+	m.Down()
+	fmt.Println("Running down migrations...")
+}
+
 func (m Migrator) db() *sql.DB {
 	dsn := fmt.Sprintf(
 		"postgresql://%s:%s@%s:%d/%s?sslmode=disable",

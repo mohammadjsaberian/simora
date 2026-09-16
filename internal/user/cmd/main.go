@@ -30,6 +30,8 @@ import (
 	telegramgetmehandler "simora/internal/user/delivery/grpc/server/telegram/getme"
 	telegramidentityhandler "simora/internal/user/delivery/grpc/server/telegram/identity"
 
+	"simora/internal/user/event/publisher"
+
 	"simora/internal/user/repository/psql"
 	apikeyrepo "simora/internal/user/repository/psql/apikey"
 	rolerepo "simora/internal/user/repository/psql/role"
@@ -42,15 +44,21 @@ import (
 	userservice "simora/internal/user/service/user"
 
 	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	grpcpkg "simora/pkg/grpc"
 	"simora/pkg/hasher"
+	natsclient "simora/pkg/nats"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
 
 func main() {
-	cfg := config.Load("env/user.yml")
+	var cfg config.Config
+
+	if err := configloader.Load("env/user.yml", &cfg); err != nil {
+		log.Fatal(err)
+	}
 
 	// =====================
 	// Database
@@ -59,6 +67,7 @@ func main() {
 	db := psql.New(
 		cfg.User.DB.PostgreSQL,
 	)
+	defer db.Conn().Close()
 
 	// =====================
 	// Repositories
@@ -105,6 +114,41 @@ func main() {
 	txManager := psql.NewTxManager(db)
 
 	// =====================
+	// NATS
+	// =====================
+
+	nats, err := natsclient.New(natsclient.Config{
+		URL:            cfg.User.NATS.URL,
+		Name:           cfg.User.NATS.Name,
+		ConnectTimeout: cfg.User.NATS.ConnectTimeout,
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer nats.Close()
+
+	jetStream, err := natsclient.NewJetStream(nats)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	stream := natsclient.NewStream(
+		jetStream.Context(),
+	)
+
+	if err := stream.Ensure(); err != nil {
+		log.Fatal(err)
+	}
+
+	natsPublisher := natsclient.NewPublisher(
+		jetStream.Context(),
+	)
+
+	tenantCreatedPublisher := publisher.NewTenantCreatedPublisher(
+		natsPublisher,
+	)
+
+	// =====================
 	// UseCases
 	// =====================
 
@@ -113,6 +157,11 @@ func main() {
 		tenantService,
 		roleService,
 		authService,
+		tenantCreatedPublisher,
+		registerapp.BusinessBootstrap{
+			Currency: cfg.User.Bootstrap.Currency,
+			Timezone: cfg.User.Bootstrap.Timezone,
+		},
 		txManager,
 	)
 
@@ -140,7 +189,11 @@ func main() {
 		userService,
 		tenantService,
 		roleService,
-		authService,
+		tenantCreatedPublisher,
+		telegramauth.BusinessBootstrap{
+			Currency: cfg.User.Bootstrap.Currency,
+			Timezone: cfg.User.Bootstrap.Timezone,
+		},
 		txManager,
 	)
 

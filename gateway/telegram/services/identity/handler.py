@@ -28,12 +28,10 @@ from .state import (
 
 
 BUSINESS_TYPE_BY_TEXT = {
-    "🛒 E-commerce": BusinessType.ECOMMERCE,
     "🛍 Retail": BusinessType.RETAIL,
     "🍽 Food & Beverage": BusinessType.FOOD_AND_BEVERAGE,
     "🏥 Healthcare": BusinessType.HEALTHCARE,
     "🎓 Education": BusinessType.EDUCATION,
-    ""
     "📦 Other": BusinessType.OTHER,
 }
 
@@ -76,6 +74,9 @@ class IdentityHandler:
             return ConversationHandler.END
 
         except grpc.RpcError as error:
+            print("GRPC ERROR CODE:", error.code())
+            print("GRPC ERROR DETAILS:", error.details())
+
             if error.code() == grpc.StatusCode.NOT_FOUND:
                 context.user_data["telegram_user_id"] = user.id
 
@@ -208,6 +209,7 @@ class IdentityHandler:
 
         return ConversationHandler.END
 
+    #TODO-> share function _grpc_error_message
     @staticmethod
     def _grpc_error_message(
         error: grpc.RpcError,

@@ -1,0 +1,20 @@
+business:
+  db:
+    postgresql:
+      host: localhost
+      port: 5457
+      username: postgres
+      password: postgres
+      db_name: simora_business_db
+      sslmode: disable
+
+  service_auth:
+    api_keys:
+      telegram: telegram-service-api-key
+      panel: panel-service-api-key
+      simulation: simulation-service-api-key
+
+  nats:
+    url: nats://localhost:4222
+    name: business-service
+    connect_timeout: 5s

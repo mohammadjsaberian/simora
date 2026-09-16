@@ -3,8 +3,8 @@ package identity
 import (
 	"context"
 
+	"simora/contract/events"
 	"simora/internal/user/entity"
-	"simora/pkg/auth"
 
 	"simora/pkg/transaction"
 	"simora/pkg/validator"
@@ -37,21 +37,23 @@ type RoleService interface {
 	) (entity.Role, error)
 }
 
-type AuthService interface {
-	GeneratePair(
-		userID uint64,
-		tenantID uint64,
-		roleID uint64,
-	) (auth.Pair, error)
+type EventPublisher interface {
+	PublishTenantCreated(ctx context.Context, event events.TenantCreated) error
+}
+
+type BusinessBootstrap struct {
+	Currency string
+	Timezone string
 }
 
 type Service struct {
 	tx transaction.Manager
 
-	userService   UserService
-	tenantService TenantService
-	roleService   RoleService
-	authService   AuthService
+	userService    UserService
+	tenantService  TenantService
+	roleService    RoleService
+	eventPublisher EventPublisher
+	bootstrap      BusinessBootstrap
 
 	validator *validator.Validator
 }
@@ -60,15 +62,17 @@ func New(
 	userService UserService,
 	tenantService TenantService,
 	roleService RoleService,
-	authService AuthService,
+	eventPublisher EventPublisher,
+	bootstrap BusinessBootstrap,
 	tx transaction.Manager,
 ) *Service {
 
 	return &Service{
-		userService:   userService,
-		tenantService: tenantService,
-		roleService:   roleService,
-		authService:   authService,
+		userService:    userService,
+		tenantService:  tenantService,
+		roleService:    roleService,
+		eventPublisher: eventPublisher,
+		bootstrap:      bootstrap,
 
 		validator: validator.New(),
 

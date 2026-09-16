@@ -40,10 +40,7 @@ def business_type_panel():
             [
                 KeyboardButton("📦 Other"),
             ],
-            [
-                KeyboardButton("/start"),
-                KeyboardButton("/cancel"),
-            ],
+
         ],
         resize_keyboard=True,
     )

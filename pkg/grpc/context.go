@@ -131,6 +131,7 @@ func AuthInterceptor(
 			"/user.v1.refresh.RefreshService/Refresh",
 			"/telegram.v1.user.TelegramIdentityService/GetOrCreateIdentity",
 			"/telegram.v1.user.TelegramGetMeService/GetMe":
+
 			return handler(ctx, req)
 		}
 

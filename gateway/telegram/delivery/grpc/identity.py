@@ -41,12 +41,12 @@ class IdentityClient:
         identity: TelegramIdentityLookup,
     ):
         request = (
-            identity_pb2.GetOrCreateIdentityRequest(
+            identity_pb2.ResolveIdentityRequest(
                 telegram_user_id=identity.telegram_user_id,
             )
         )
 
-        return self.stub.GetOrCreateIdentity(
+        return self.stub.ResolveIdentity(
             request,
             metadata=self._service_auth_metadata(),
         )
@@ -68,14 +68,14 @@ class IdentityClient:
             )
 
         request = (
-            identity_pb2.GetOrCreateIdentityRequest(
+            identity_pb2.CreateIdentityRequest(
                 telegram_user_id=identity.telegram_user_id,
                 tenant_name=identity.tenant_name,
                 business_type=proto_business_type,
             )
         )
 
-        return self.stub.GetOrCreateIdentity(
+        return self.stub.CreateIdentity(
             request,
             metadata=self._service_auth_metadata(),
         )

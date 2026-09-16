@@ -61,6 +61,4 @@ func (r *GetOrCreateRequest) normalize() {
 	r.TenantName = strings.TrimSpace(r.TenantName)
 }
 
-type GetOrCreateResponse struct {
-	AccessToken string
-}
+type GetOrCreateResponse struct{}
