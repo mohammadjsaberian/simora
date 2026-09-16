@@ -34,17 +34,28 @@ class TelegramIdentityServiceStub:
         Args:
             channel: A grpc.Channel.
         """
-        self.GetOrCreateIdentity = channel.unary_unary(
-                '/telegram.v1.user.TelegramIdentityService/GetOrCreateIdentity',
-                request_serializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.GetOrCreateIdentityRequest.SerializeToString,
-                response_deserializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.GetOrCreateIdentityResponse.FromString,
+        self.ResolveIdentity = channel.unary_unary(
+                '/telegram.v1.user.TelegramIdentityService/ResolveIdentity',
+                request_serializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.ResolveIdentityRequest.SerializeToString,
+                response_deserializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.ResolveIdentityResponse.FromString,
+                _registered_method=True)
+        self.CreateIdentity = channel.unary_unary(
+                '/telegram.v1.user.TelegramIdentityService/CreateIdentity',
+                request_serializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.CreateIdentityRequest.SerializeToString,
+                response_deserializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.CreateIdentityResponse.FromString,
                 _registered_method=True)
 
 
 class TelegramIdentityServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
-    def GetOrCreateIdentity(self, request, context):
+    def ResolveIdentity(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CreateIdentity(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -53,10 +64,15 @@ class TelegramIdentityServiceServicer:
 
 def add_TelegramIdentityServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'GetOrCreateIdentity': grpc.unary_unary_rpc_method_handler(
-                    servicer.GetOrCreateIdentity,
-                    request_deserializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.GetOrCreateIdentityRequest.FromString,
-                    response_serializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.GetOrCreateIdentityResponse.SerializeToString,
+            'ResolveIdentity': grpc.unary_unary_rpc_method_handler(
+                    servicer.ResolveIdentity,
+                    request_deserializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.ResolveIdentityRequest.FromString,
+                    response_serializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.ResolveIdentityResponse.SerializeToString,
+            ),
+            'CreateIdentity': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateIdentity,
+                    request_deserializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.CreateIdentityRequest.FromString,
+                    response_serializer=simora__telegram_dot_v1_dot_user_dot_identity__pb2.CreateIdentityResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -70,7 +86,7 @@ class TelegramIdentityService:
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod
-    def GetOrCreateIdentity(request,
+    def ResolveIdentity(request,
             target,
             options=(),
             channel_credentials=None,
@@ -83,9 +99,36 @@ class TelegramIdentityService:
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/telegram.v1.user.TelegramIdentityService/GetOrCreateIdentity',
-            simora__telegram_dot_v1_dot_user_dot_identity__pb2.GetOrCreateIdentityRequest.SerializeToString,
-            simora__telegram_dot_v1_dot_user_dot_identity__pb2.GetOrCreateIdentityResponse.FromString,
+            '/telegram.v1.user.TelegramIdentityService/ResolveIdentity',
+            simora__telegram_dot_v1_dot_user_dot_identity__pb2.ResolveIdentityRequest.SerializeToString,
+            simora__telegram_dot_v1_dot_user_dot_identity__pb2.ResolveIdentityResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CreateIdentity(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/telegram.v1.user.TelegramIdentityService/CreateIdentity',
+            simora__telegram_dot_v1_dot_user_dot_identity__pb2.CreateIdentityRequest.SerializeToString,
+            simora__telegram_dot_v1_dot_user_dot_identity__pb2.CreateIdentityResponse.FromString,
             options,
             channel_credentials,
             insecure,

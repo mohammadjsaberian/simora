@@ -10,23 +10,21 @@ import (
 	grpcmapper "simora/pkg/grpc"
 )
 
-func (h *Handler) GetOrCreateIdentity(
+func (h *Handler) ResolveIdentity(
 	ctx context.Context,
-	req *telegramv1.GetOrCreateIdentityRequest,
-) (*telegramv1.GetOrCreateIdentityResponse, error) {
-
-	if req.GetTenantName() == "" {
-		_, err := h.usecase.Resolve(
-			ctx,
-			req.GetTelegramUserId(),
-		)
-		if err != nil {
-			return nil, grpcmapper.FromError(err)
-		}
-
-		return &telegramv1.GetOrCreateIdentityResponse{}, nil
+	req *telegramv1.ResolveIdentityRequest,
+) (*telegramv1.ResolveIdentityResponse, error) {
+	if _, err := h.usecase.Resolve(ctx, req.GetTelegramUserId()); err != nil {
+		return nil, grpcmapper.FromError(err)
 	}
 
+	return &telegramv1.ResolveIdentityResponse{}, nil
+}
+
+func (h *Handler) CreateIdentity(
+	ctx context.Context,
+	req *telegramv1.CreateIdentityRequest,
+) (*telegramv1.CreateIdentityResponse, error) {
 	businessType, err := grpcmapper.MapTenantBusinessTypeFromProto(
 		req.GetBusinessType(),
 	)
@@ -46,5 +44,5 @@ func (h *Handler) GetOrCreateIdentity(
 		return nil, grpcmapper.FromError(err)
 	}
 
-	return &telegramv1.GetOrCreateIdentityResponse{}, nil
+	return &telegramv1.CreateIdentityResponse{}, nil
 }

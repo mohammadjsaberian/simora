@@ -16,7 +16,10 @@ func TestTenantBusinessTypeProtoMappings(t *testing.T) {
 		proto  commonv1.TenantBusinessType
 	}{
 		{"food and beverage", entity.TenantBusinessFoodAndBeverage, commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_FOOD_AND_BEVERAGE},
-		{"clothing", entity.TenantBusinessClothing, commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_CLOTHING},
+		{"retail", entity.TenantBusinessRetail, commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_RETAIL},
+		{"education", entity.TenantBusinessEducation, commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_EDUCATION},
+		{"healthcare", entity.TenantBusinessHealthcare, commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_HEALTHCARE},
+		{"other", entity.TenantBusinessOther, commonv1.TenantBusinessType_TENANT_BUSINESS_TYPE_OTHER},
 	}
 
 	for _, tt := range tests {
@@ -37,7 +40,7 @@ func TestTenantBusinessTypeProtoMappings(t *testing.T) {
 func TestTenantBusinessTypeFromProtoRejectsRemovedValues(t *testing.T) {
 	t.Parallel()
 
-	for _, value := range []commonv1.TenantBusinessType{4, 11} {
+	for _, value := range []commonv1.TenantBusinessType{6, 11} {
 		if _, err := MapTenantBusinessTypeFromProto(value); err == nil {
 			t.Fatalf("MapTenantBusinessTypeFromProto(%d) unexpectedly succeeded", value)
 		}

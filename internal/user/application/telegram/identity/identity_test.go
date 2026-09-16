@@ -2,12 +2,13 @@ package identity_test
 
 import (
 	"context"
+	"log"
 	"os"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/require"
 
+	"simora/contract/events"
 	"simora/internal/user/config"
 	"simora/internal/user/entity"
 	"simora/internal/user/repository/psql"
@@ -21,7 +22,7 @@ import (
 	roleservice "simora/internal/user/service/role"
 	tenantservice "simora/internal/user/service/tenant"
 	userservice "simora/internal/user/service/user"
-	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
 )
 
@@ -29,12 +30,25 @@ var (
 	testDB *psql.PsqlDB
 	testUC *telegramauth.Service
 
-	ctx context.Context
+	ctx       context.Context
+	publisher *recordingPublisher
 )
+
+type recordingPublisher struct {
+	events []events.TenantCreated
+}
+
+func (p *recordingPublisher) PublishTenantCreated(_ context.Context, event events.TenantCreated) error {
+	p.events = append(p.events, event)
+	return nil
+}
 
 func TestMain(m *testing.M) {
 
-	cfg := config.Load("../../../../../env/user.yml")
+	var cfg config.Config
+	if err := configloader.Load("../../../../../env/user.yml", &cfg); err != nil {
+		log.Fatalf("failed to load config: %v", err)
+	}
 
 	testDB = psql.New(
 		cfg.User.DB.PostgreSQL,
@@ -73,12 +87,17 @@ func setup() {
 	txManager := psql.NewTxManager(
 		testDB,
 	)
+	publisher = &recordingPublisher{}
 
 	testUC = telegramauth.New(
 		userService,
 		tenantService,
 		roleService,
-		auth.New("test-secret", time.Hour, time.Hour),
+		publisher,
+		telegramauth.BusinessBootstrap{
+			Currency: "IRR",
+			Timezone: "Asia/Tehran",
+		},
 		txManager,
 	)
 
@@ -86,6 +105,7 @@ func setup() {
 }
 
 func cleanup() {
+	publisher.events = nil
 
 	_, err := testDB.Conn().Exec(`
 		TRUNCATE
@@ -156,6 +176,12 @@ func TestGetOrCreate_Success(t *testing.T) {
 		1,
 		tenantCount,
 	)
+
+	require.Len(t, publisher.events, 1)
+	require.Equal(t, "telegram-company", publisher.events[0].Name)
+	require.Equal(t, "education", publisher.events[0].BusinessType)
+	require.Equal(t, "IRR", publisher.events[0].Currency)
+	require.Equal(t, "Asia/Tehran", publisher.events[0].Timezone)
 }
 
 func TestGetOrCreate_ExistingUser(t *testing.T) {
@@ -213,6 +239,7 @@ func TestGetOrCreate_ExistingUser(t *testing.T) {
 		1,
 		userCount,
 	)
+	require.Len(t, publisher.events, 1)
 }
 
 func TestGetOrCreate_ValidationError(t *testing.T) {

@@ -3,6 +3,7 @@ package identity
 import (
 	"context"
 
+	"simora/contract/events"
 	"simora/internal/user/entity"
 	"simora/pkg/richerror"
 )
@@ -16,13 +17,13 @@ func (s *Service) GetOrCreate(
 		return GetOrCreateResponse{}, err
 	}
 
-	user, err := s.userService.GetByTelegramUserID(
+	_, err := s.userService.GetByTelegramUserID(
 		ctx,
 		req.TelegramUserID,
 	)
 
 	if err == nil {
-		return s.responseForUser(user)
+		return GetOrCreateResponse{}, nil
 	}
 
 	if !richerror.IsNotFound(err) {
@@ -33,7 +34,7 @@ func (s *Service) GetOrCreate(
 		return GetOrCreateResponse{}, err
 	}
 
-	user, err = s.create(ctx, req)
+	_, tenant, err := s.create(ctx, req)
 	if richerror.IsAlreadyExists(err) {
 		// A competing request may have created this external identity after our
 		// initial lookup. The unique database constraint is the arbiter.
@@ -47,7 +48,17 @@ func (s *Service) GetOrCreate(
 		return GetOrCreateResponse{}, err
 	}
 
-	return s.responseForUser(user)
+	if err := s.eventPublisher.PublishTenantCreated(ctx, events.TenantCreated{
+		TenantID:     tenant.ID,
+		Name:         tenant.Name,
+		BusinessType: string(tenant.BusinessType),
+		Currency:     s.bootstrap.Currency,
+		Timezone:     s.bootstrap.Timezone,
+	}); err != nil {
+		return GetOrCreateResponse{}, err
+	}
+
+	return GetOrCreateResponse{}, nil
 }
 
 func (s *Service) Resolve(
@@ -59,25 +70,27 @@ func (s *Service) Resolve(
 		return GetOrCreateResponse{}, err
 	}
 
-	user, err := s.userService.GetByTelegramUserID(ctx, telegramUserID)
+	_, err := s.userService.GetByTelegramUserID(ctx, telegramUserID)
 	if err != nil {
 		return GetOrCreateResponse{}, err
 	}
 
-	return s.responseForUser(user)
+	return GetOrCreateResponse{}, nil
 }
 
 func (s *Service) create(
 	ctx context.Context,
 	req GetOrCreateRequest,
-) (entity.User, error) {
+) (entity.User, entity.Tenant, error) {
 	var created entity.User
+	var tenant entity.Tenant
+	var err error
 
-	err := s.tx.WithinTransaction(
+	err = s.tx.WithinTransaction(
 		ctx,
 		func(ctx context.Context) error {
 
-			tenant, err := s.tenantService.Create(
+			tenant, err = s.tenantService.Create(
 				ctx,
 				req.TenantName,
 				req.BusinessType,
@@ -110,22 +123,5 @@ func (s *Service) create(
 		},
 	)
 
-	return created, err
-}
-
-func (s *Service) responseForUser(
-	user entity.User,
-) (GetOrCreateResponse, error) {
-	session, err := s.authService.GeneratePair(
-		user.ID,
-		user.TenantID,
-		user.RoleID,
-	)
-	if err != nil {
-		return GetOrCreateResponse{}, err
-	}
-
-	return GetOrCreateResponse{
-		AccessToken: session.AccessToken,
-	}, nil
+	return created, tenant, err
 }

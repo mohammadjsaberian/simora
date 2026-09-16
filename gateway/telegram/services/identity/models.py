@@ -4,7 +4,6 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class BusinessType(str, Enum):
-    ECOMMERCE = "ecommerce"
     RETAIL = "retail"
     FOOD_AND_BEVERAGE = "food_and_beverage"
     HEALTHCARE = "healthcare"

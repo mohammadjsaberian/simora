@@ -19,14 +19,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TelegramIdentityService_GetOrCreateIdentity_FullMethodName = "/telegram.v1.user.TelegramIdentityService/GetOrCreateIdentity"
+	TelegramIdentityService_ResolveIdentity_FullMethodName = "/telegram.v1.user.TelegramIdentityService/ResolveIdentity"
+	TelegramIdentityService_CreateIdentity_FullMethodName  = "/telegram.v1.user.TelegramIdentityService/CreateIdentity"
 )
 
 // TelegramIdentityServiceClient is the client API for TelegramIdentityService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type TelegramIdentityServiceClient interface {
-	GetOrCreateIdentity(ctx context.Context, in *GetOrCreateIdentityRequest, opts ...grpc.CallOption) (*GetOrCreateIdentityResponse, error)
+	ResolveIdentity(ctx context.Context, in *ResolveIdentityRequest, opts ...grpc.CallOption) (*ResolveIdentityResponse, error)
+	CreateIdentity(ctx context.Context, in *CreateIdentityRequest, opts ...grpc.CallOption) (*CreateIdentityResponse, error)
 }
 
 type telegramIdentityServiceClient struct {
@@ -37,10 +39,20 @@ func NewTelegramIdentityServiceClient(cc grpc.ClientConnInterface) TelegramIdent
 	return &telegramIdentityServiceClient{cc}
 }
 
-func (c *telegramIdentityServiceClient) GetOrCreateIdentity(ctx context.Context, in *GetOrCreateIdentityRequest, opts ...grpc.CallOption) (*GetOrCreateIdentityResponse, error) {
+func (c *telegramIdentityServiceClient) ResolveIdentity(ctx context.Context, in *ResolveIdentityRequest, opts ...grpc.CallOption) (*ResolveIdentityResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetOrCreateIdentityResponse)
-	err := c.cc.Invoke(ctx, TelegramIdentityService_GetOrCreateIdentity_FullMethodName, in, out, cOpts...)
+	out := new(ResolveIdentityResponse)
+	err := c.cc.Invoke(ctx, TelegramIdentityService_ResolveIdentity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *telegramIdentityServiceClient) CreateIdentity(ctx context.Context, in *CreateIdentityRequest, opts ...grpc.CallOption) (*CreateIdentityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateIdentityResponse)
+	err := c.cc.Invoke(ctx, TelegramIdentityService_CreateIdentity_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +63,8 @@ func (c *telegramIdentityServiceClient) GetOrCreateIdentity(ctx context.Context,
 // All implementations must embed UnimplementedTelegramIdentityServiceServer
 // for forward compatibility.
 type TelegramIdentityServiceServer interface {
-	GetOrCreateIdentity(context.Context, *GetOrCreateIdentityRequest) (*GetOrCreateIdentityResponse, error)
+	ResolveIdentity(context.Context, *ResolveIdentityRequest) (*ResolveIdentityResponse, error)
+	CreateIdentity(context.Context, *CreateIdentityRequest) (*CreateIdentityResponse, error)
 	mustEmbedUnimplementedTelegramIdentityServiceServer()
 }
 
@@ -62,8 +75,11 @@ type TelegramIdentityServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedTelegramIdentityServiceServer struct{}
 
-func (UnimplementedTelegramIdentityServiceServer) GetOrCreateIdentity(context.Context, *GetOrCreateIdentityRequest) (*GetOrCreateIdentityResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetOrCreateIdentity not implemented")
+func (UnimplementedTelegramIdentityServiceServer) ResolveIdentity(context.Context, *ResolveIdentityRequest) (*ResolveIdentityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolveIdentity not implemented")
+}
+func (UnimplementedTelegramIdentityServiceServer) CreateIdentity(context.Context, *CreateIdentityRequest) (*CreateIdentityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateIdentity not implemented")
 }
 func (UnimplementedTelegramIdentityServiceServer) mustEmbedUnimplementedTelegramIdentityServiceServer() {
 }
@@ -87,20 +103,38 @@ func RegisterTelegramIdentityServiceServer(s grpc.ServiceRegistrar, srv Telegram
 	s.RegisterService(&TelegramIdentityService_ServiceDesc, srv)
 }
 
-func _TelegramIdentityService_GetOrCreateIdentity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetOrCreateIdentityRequest)
+func _TelegramIdentityService_ResolveIdentity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveIdentityRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TelegramIdentityServiceServer).GetOrCreateIdentity(ctx, in)
+		return srv.(TelegramIdentityServiceServer).ResolveIdentity(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TelegramIdentityService_GetOrCreateIdentity_FullMethodName,
+		FullMethod: TelegramIdentityService_ResolveIdentity_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TelegramIdentityServiceServer).GetOrCreateIdentity(ctx, req.(*GetOrCreateIdentityRequest))
+		return srv.(TelegramIdentityServiceServer).ResolveIdentity(ctx, req.(*ResolveIdentityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TelegramIdentityService_CreateIdentity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateIdentityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TelegramIdentityServiceServer).CreateIdentity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TelegramIdentityService_CreateIdentity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TelegramIdentityServiceServer).CreateIdentity(ctx, req.(*CreateIdentityRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -113,8 +147,12 @@ var TelegramIdentityService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*TelegramIdentityServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetOrCreateIdentity",
-			Handler:    _TelegramIdentityService_GetOrCreateIdentity_Handler,
+			MethodName: "ResolveIdentity",
+			Handler:    _TelegramIdentityService_ResolveIdentity_Handler,
+		},
+		{
+			MethodName: "CreateIdentity",
+			Handler:    _TelegramIdentityService_CreateIdentity_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

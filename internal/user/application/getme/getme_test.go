@@ -96,6 +96,8 @@ func setup() {
 		tenantService,
 		roleService,
 		authService,
+		register.NopEventPublisher{},
+		register.BusinessBootstrap{Currency: "IRR", Timezone: "Asia/Tehran"},
 		txManager,
 	)
 

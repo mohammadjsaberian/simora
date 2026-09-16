@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"simora/contract/events"
 	"simora/internal/user/application/register"
 	"simora/internal/user/config"
 	"simora/internal/user/entity"
@@ -32,8 +33,18 @@ var (
 	testDB *psql.PsqlDB
 	testUC *register.Service
 
-	ctx context.Context
+	ctx       context.Context
+	publisher *recordingPublisher
 )
+
+type recordingPublisher struct {
+	events []events.TenantCreated
+}
+
+func (p *recordingPublisher) PublishTenantCreated(_ context.Context, event events.TenantCreated) error {
+	p.events = append(p.events, event)
+	return nil
+}
 
 func TestMain(m *testing.M) {
 	var cfg config.Config
@@ -85,12 +96,18 @@ func setup() {
 	txManager := psql.NewTxManager(
 		testDB,
 	)
+	publisher = &recordingPublisher{}
 
 	testUC = register.New(
 		userService,
 		tenantService,
 		roleService,
 		tokenService,
+		publisher,
+		register.BusinessBootstrap{
+			Currency: "IRR",
+			Timezone: "Asia/Tehran",
+		},
 		txManager,
 	)
 
@@ -98,6 +115,7 @@ func setup() {
 }
 
 func cleanup() {
+	publisher.events = nil
 	_, err := testDB.Conn().Exec(`
 		TRUNCATE
 			users,
@@ -158,6 +176,13 @@ func TestRegister_Success(t *testing.T) {
 		t,
 		resp.Auth.RefreshToken,
 	)
+	require.Equal(t, []events.TenantCreated{{
+		TenantID:     resp.Tenant.ID,
+		Name:         "test-company",
+		BusinessType: "education",
+		Currency:     "IRR",
+		Timezone:     "Asia/Tehran",
+	}}, publisher.events)
 }
 
 func TestRegister_DuplicateTenant(t *testing.T) {

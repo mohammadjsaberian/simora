@@ -177,6 +177,30 @@ func TestBusiness_Create_DuplicateTenant(t *testing.T) {
 	)
 }
 
+func TestBusiness_Bootstrap_IsIdempotent(t *testing.T) {
+	cleanup()
+
+	req := business.CreateRequest{
+		TenantID:     1,
+		Name:         "Bootstrap Business",
+		BusinessType: entity.BusinessTypeRetail,
+		Currency:     "IRR",
+		Timezone:     "Asia/Tehran",
+	}
+
+	first, err := testUC.Bootstrap(ctx, req)
+	require.NoError(t, err)
+
+	second, err := testUC.Bootstrap(ctx, req)
+	require.NoError(t, err)
+	require.Equal(t, first.ID, second.ID)
+
+	var count int
+	err = testDB.Conn().QueryRowContext(ctx, `SELECT COUNT(*) FROM businesses WHERE tenant_id = $1`, 1).Scan(&count)
+	require.NoError(t, err)
+	require.Equal(t, 1, count)
+}
+
 func TestBusiness_Create_ValidationError(t *testing.T) {
 
 	cleanup()
