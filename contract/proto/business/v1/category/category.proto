@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package business.v1.category;
+
+option go_package = "simora/contract/proto/business/v1/category;categoryv1";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service CategoryService {
+  rpc CreateCategory(CreateCategoryRequest) returns (CategoryResponse);
+  rpc GetCategory(GetCategoryRequest) returns (CategoryResponse);
+  rpc ListCategories(ListCategoriesRequest) returns (ListCategoriesResponse);
+  rpc UpdateCategory(UpdateCategoryRequest) returns (CategoryResponse);
+  rpc DeleteCategory(DeleteCategoryRequest) returns (google.protobuf.Empty);
+}
+
+message Category {
+  uint64 id = 1;
+  uint64 business_id = 2;
+  string name = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message CreateCategoryRequest { string name = 1; }
+message GetCategoryRequest { uint64 id = 1; }
+message ListCategoriesRequest {}
+message ListCategoriesResponse { repeated Category categories = 1; }
+message UpdateCategoryRequest { uint64 id = 1; string name = 2; }
+message DeleteCategoryRequest { uint64 id = 1; }
+message CategoryResponse { Category category = 1; }

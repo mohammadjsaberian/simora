@@ -20,10 +20,11 @@ type HTTPConfig struct {
 }
 
 type GRPCConfig struct {
-	UserService UserServiceConfig `koanf:"user_service"`
+	UserService     ServiceConfig `koanf:"user_service"`
+	BusinessService ServiceConfig `koanf:"business_service"`
 }
 
-type UserServiceConfig struct {
+type ServiceConfig struct {
 	Address string `koanf:"address"`
 }
 

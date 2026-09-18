@@ -24,10 +24,12 @@ func (r *Repository) Create(
 			business_type,
 			business_subtype,
 			description,
+			country,
 			currency,
-			timezone
+			timezone,
+			setup_completed
 		)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		RETURNING
 			id,
 			created_at,
@@ -42,8 +44,10 @@ func (r *Repository) Create(
 		business.BusinessType,
 		business.BusinessSubtype,
 		business.Description,
+		business.Country,
 		business.Currency,
 		business.Timezone,
+		business.SetupCompleted,
 	).Scan(
 		&business.ID,
 		&business.CreatedAt,

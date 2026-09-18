@@ -1,0 +1,78 @@
+{
+  "Metadata": {"title": "سیمورا — فضای کسب‌وکار", "description": "فضایی آرام برای مدیریت کسب‌وکار شما"},
+  "Common": {
+    "appName": "سیمورا", "loading": "در حال بارگذاری…", "cancel": "انصراف", "save": "ذخیره", "saving": "در حال ذخیره…",
+    "delete": "حذف", "edit": "ویرایش", "close": "بستن", "back": "بازگشت", "continue": "ادامه",
+    "lightMode": "استفاده از حالت روشن", "darkMode": "استفاده از حالت تیره", "switchLanguage": "English",
+    "genericError": "مشکلی پیش آمد. دوباره تلاش کنید."
+  },
+  "Auth": {
+    "eyebrow": "فضای کسب‌وکار شما", "title": "خوش آمدید", "subtitle": "با حساب فعلی سیمورا وارد شوید.",
+    "email": "ایمیل", "emailPlaceholder": "you@example.com", "password": "رمز عبور", "passwordPlaceholder": "رمز عبور را وارد کنید",
+    "submit": "ورود", "submitting": "در حال ورود…", "invalidEmail": "یک ایمیل معتبر وارد کنید.",
+    "passwordRequired": "رمز عبور الزامی است.", "invalidCredentials": "ورود انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید.",
+    "noAccount": "تازه به سیمورا آمده‌اید؟", "createAccount": "ساخت حساب"
+  },
+  "Register": {
+    "eyebrow": "شروع با سیمورا", "title": "حساب خود را بسازید", "subtitle": "ابتدا حساب را امن می‌کنیم؛ سپس فضای کسب‌وکارتان را می‌سازیم.",
+    "email": "ایمیل", "emailPlaceholder": "you@example.com", "password": "رمز عبور", "confirmPassword": "تکرار رمز عبور",
+    "passwordHint": "حداقل ۸ نویسه شامل حرف بزرگ و کوچک انگلیسی، عدد و نماد وارد کنید.",
+    "continue": "راه‌اندازی کسب‌وکار", "invalidEmail": "یک ایمیل معتبر وارد کنید.",
+    "passwordInvalid": "رمز باید ۸ تا ۷۲ نویسه و شامل حرف بزرگ، حرف کوچک، عدد و نماد باشد.",
+    "passwordMismatch": "رمزهای عبور یکسان نیستند.", "hasAccount": "حساب دارید؟", "signIn": "وارد شوید"
+  },
+  "Navigation": {
+    "workspace": "فضای کسب‌وکار", "overview": "نمای کلی", "dashboard": "داشبورد", "business": "کسب‌وکار",
+    "products": "محصولات", "categories": "دسته‌بندی‌ها", "finance": "مالی", "revenue": "درآمد", "costs": "هزینه‌ها",
+    "intelligence": "هوشمندی", "simulation": "شبیه‌سازی", "assistant": "دستیار هوشمند", "settingsSection": "حساب",
+    "settings": "تنظیمات", "signOut": "خروج", "soon": "به‌زودی"
+  },
+  "Setup": {
+    "step": "مرحله {current} از {total}",
+    "nameTitle": "کسب‌وکارتان را چه بنامیم؟", "nameSubtitle": "نامی را وارد کنید که شما و تیمتان با آن آشنا هستید.",
+    "kindTitle": "نوع کسب‌وکارتان چیست؟", "kindSubtitle": "این انتخاب فقط برای ساخت دسته‌بندی‌های پیشنهادی اولیه است و مدل شما را محدود نمی‌کند.",
+    "settingsTitle": "تنظیمات پایه کسب‌وکار", "settingsSubtitle": "این تنظیمات قیمت‌گذاری و محاسبات آینده را یکپارچه نگه می‌دارند.",
+    "completeTitle": "فضای کاری شما آماده شکل‌گیری است", "completeSubtitle": "پیش از ورود، اطلاعات اصلی را مرور کنید.",
+    "businessName": "نام کسب‌وکار", "businessNamePlaceholder": "مثلاً رستوران بهار", "businessType": "نوع کسب‌وکار",
+    "kindRESTAURANT": "رستوران", "kindCAFE": "کافه", "kindRETAIL": "خرده‌فروشی", "kindMANUFACTURING": "تولیدی", "kindOTHER": "سایر",
+    "country": "کشور", "countryIR": "ایران", "countryAE": "امارات متحده عربی", "countryTR": "ترکیه", "countryUS": "ایالات متحده",
+    "currency": "واحد پول", "timezone": "منطقه زمانی", "settingsSummary": "واحد پول و منطقه زمانی",
+    "nameError": "نام کسب‌وکار باید بین ۳ تا ۲۵۵ نویسه باشد.", "countryError": "یک کشور انتخاب کنید.",
+    "currencyError": "یک واحد پول انتخاب کنید.", "timezoneError": "یک منطقه زمانی انتخاب کنید.",
+    "enterWorkspace": "ورود به فضای کاری", "completing": "در حال آماده‌سازی…"
+  },
+  "Workspace": {"loadErrorTitle": "فضای کاری در دسترس نیست", "loadErrorBody": "اکنون نتوانستیم پروفایل کسب‌وکارتان را بارگذاری کنیم.", "retry": "تلاش دوباره"},
+  "Dashboard": {
+    "eyebrow": "نمای کلی کسب‌وکار", "title": "به {name} خوش آمدید", "subtitle": "فضای مدیریتی شما آماده است. از تعریف محصولات کسب‌وکار شروع کنید.",
+    "overview": "نمای کلی", "businessName": "نام کسب‌وکار", "businessType": "نوع کسب‌وکار", "quickStatus": "وضعیت سریع", "ready": "آماده",
+    "quickActions": "اقدامات سریع", "quickActionsSubtitle": "مدل کسب‌وکار را هر بار یک گام روشن جلو ببرید.",
+    "addProduct": "افزودن محصول", "addProductDescription": "یک محصول همراه با دسته‌بندی، قیمت فروش و هزینه بسازید.",
+    "addRevenue": "افزودن درآمد", "addRevenueDescription": "فرایند درآمد در مرحله‌ای بعدی اینجا قرار می‌گیرد.",
+    "addCost": "افزودن هزینه", "addCostDescription": "فرایند هزینه در مرحله‌ای بعدی اینجا قرار می‌گیرد.",
+    "startSimulation": "شروع شبیه‌سازی", "startSimulationDescription": "سناریوهای تصمیم‌گیری پس از تکمیل پایه مدل کسب‌وکار فعال می‌شوند.",
+    "soon": "به‌زودی", "workspaceReady": "یک پایه متمرکز", "workspaceReadyBody": "سیمورا اکنون پروفایل، دسته‌بندی‌ها و محصولات کسب‌وکار را به‌عنوان نخستین ورودی‌های قابل‌اعتماد برای پشتیبانی تصمیم‌های آینده استفاده می‌کند."
+  },
+  "Products": {
+    "eyebrow": "کاتالوگ کسب‌وکار", "title": "محصولات", "subtitle": "آنچه می‌فروشید را با دسته‌بندی و اطلاعات قیمت‌گذاری دقیق مدل کنید.",
+    "add": "محصول جدید", "createTitle": "ساخت محصول", "createSubtitle": "اطلاعات اصلی محصول و قیمت‌گذاری را وارد کنید.",
+    "editTitle": "ویرایش محصول", "editSubtitle": "محصول را بدون تغییر مالکیت کسب‌وکار به‌روزرسانی کنید.",
+    "emptyTitle": "کاتالوگ محصول آماده است", "emptyBody": "برای شکل‌دادن مدل کسب‌وکار، اولین محصول را بسازید.", "emptyAction": "ساخت اولین محصول",
+    "loadError": "بارگذاری محصولات ممکن نشد.", "retry": "تلاش دوباره", "basicInformation": "اطلاعات پایه", "pricing": "قیمت‌گذاری",
+    "name": "نام محصول", "namePlaceholder": "مثلاً بسته ویژه", "description": "توضیحات", "descriptionPlaceholder": "یک توضیح کوتاه و کاربردی",
+    "category": "دسته‌بندی", "selectCategory": "یک دسته‌بندی انتخاب کنید", "noCategories": "ابتدا دسته‌بندی بسازید", "categoryRequired": "یک دسته‌بندی انتخاب کنید.",
+    "sellingPrice": "قیمت فروش", "productionCost": "هزینه تولید", "minorUnitHint": "مبالغ را با کوچک‌ترین واحد پول کسب‌وکارتان وارد کنید.",
+    "grossMargin": "حاشیه سود ناخالص", "calculatedLive": "محاسبه زنده", "status": "وضعیت", "active": "فعال", "inactive": "غیرفعال",
+    "price": "قیمت", "cost": "هزینه", "margin": "حاشیه واحد", "uncategorized": "بدون دسته‌بندی",
+    "nameRequired": "نام محصول الزامی است.", "nameTooLong": "نام باید حداکثر ۲۵۵ نویسه باشد.", "amountInvalid": "یک عدد صحیح صفر یا بزرگ‌تر وارد کنید.",
+    "deleteTitle": "«{name}» حذف شود؟", "deleteBody": "این محصول از کاتالوگ کسب‌وکار حذف می‌شود و قابل بازگشت نیست.",
+    "deleting": "در حال حذف…", "mutationError": "ذخیره محصول ممکن نشد.", "deleteError": "حذف محصول ممکن نشد."
+  },
+  "Categories": {
+    "eyebrow": "ساختار کاتالوگ", "title": "دسته‌بندی‌ها", "subtitle": "محصولات را با دسته‌بندی‌هایی که متعلق به کسب‌وکار شماست سازمان‌دهی کنید.",
+    "add": "دسته‌بندی جدید", "createTitle": "ساخت دسته‌بندی", "editTitle": "تغییر نام دسته‌بندی", "formSubtitle": "با تغییر کسب‌وکار، نام دسته‌بندی‌ها همیشه قابل ویرایش است.",
+    "name": "نام دسته‌بندی", "namePlaceholder": "مثلاً نوشیدنی", "nameError": "نام دسته‌بندی باید حداکثر ۱۰۰ نویسه باشد.",
+    "saveError": "ذخیره دسته‌بندی ممکن نشد.", "loadError": "بارگذاری دسته‌بندی‌ها ممکن نشد.", "retry": "تلاش دوباره",
+    "emptyTitle": "هنوز دسته‌بندی ندارید", "emptyBody": "پیش از افزودن محصول، یک دسته‌بندی بسازید.",
+    "deleteTitle": "«{name}» حذف شود؟", "deleteBody": "دسته‌بندی فقط زمانی حذف می‌شود که هیچ محصولی از آن استفاده نکند.", "deleting": "در حال حذف…", "deleteError": "حذف دسته‌بندی ممکن نشد."
+  }
+}

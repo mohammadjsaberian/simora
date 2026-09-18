@@ -8,6 +8,14 @@ business:
       db_name: simora_business_db
       sslmode: disable
 
+  grpc_server:
+    port: 50052
+
+  jwt:
+    secret: your-super-secret-key
+    access_ttl: 72h
+    refresh_ttl: 720h
+
   service_auth:
     api_keys:
       telegram: telegram-service-api-key

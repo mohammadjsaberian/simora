@@ -23,8 +23,10 @@ func (r *Repository) GetByID(
 			business_type,
 			business_subtype,
 			description,
+			country,
 			currency,
 			timezone,
+			setup_completed,
 			created_at,
 			updated_at
 		FROM businesses
@@ -44,8 +46,10 @@ func (r *Repository) GetByID(
 		&business.BusinessType,
 		&business.BusinessSubtype,
 		&business.Description,
+		&business.Country,
 		&business.Currency,
 		&business.Timezone,
+		&business.SetupCompleted,
 		&business.CreatedAt,
 		&business.UpdatedAt,
 	)

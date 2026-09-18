@@ -23,10 +23,12 @@ func (r *Repository) Update(
 			business_type = $2,
 			business_subtype = $3,
 			description = $4,
-			currency = $5,
-			timezone = $6,
+			country = $5,
+			currency = $6,
+			timezone = $7,
+			setup_completed = $8,
 			updated_at = NOW()
-		WHERE id = $7
+		WHERE id = $9
 		RETURNING updated_at
 	`
 
@@ -37,8 +39,10 @@ func (r *Repository) Update(
 		business.BusinessType,
 		business.BusinessSubtype,
 		business.Description,
+		business.Country,
 		business.Currency,
 		business.Timezone,
+		business.SetupCompleted,
 		business.ID,
 	).Scan(
 		&business.UpdatedAt,
