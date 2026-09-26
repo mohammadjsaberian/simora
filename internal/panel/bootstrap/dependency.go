@@ -34,7 +34,7 @@ func NewContainer(
 	businessClient := businessclient.New(businessConn)
 	productHandler := producthandler.New(businessClient)
 	categoryHandler := categoryhandler.New(businessClient)
-	businessHandler := businesshandler.New(businessClient)
+	businessHandler := businesshandler.New(businessClient, userClient)
 
 	return &Container{
 		UserHandler:     userHandler,

@@ -37,7 +37,7 @@ func TestBusinessSetupCategoryAndProductFlow(t *testing.T) {
 
 	categories, err := categoryUC.ListCategories(ctx, categoryapp.ListRequest{TenantID: 500})
 	require.NoError(t, err)
-	require.Len(t, categories, 5)
+	require.Len(t, categories, 3)
 
 	created, err := productUC.CreateProduct(ctx, productapp.CreateRequest{
 		TenantID: 500, CategoryID: categories[0].ID, Name: "House Special",

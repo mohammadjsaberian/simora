@@ -265,6 +265,74 @@ func (x *CompleteBusinessSetupRequest) GetTimezone() string {
 	return ""
 }
 
+type EnsureBusinessProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	BusinessType  string                 `protobuf:"bytes,2,opt,name=business_type,json=businessType,proto3" json:"business_type,omitempty"`
+	Currency      string                 `protobuf:"bytes,3,opt,name=currency,proto3" json:"currency,omitempty"`
+	Timezone      string                 `protobuf:"bytes,4,opt,name=timezone,proto3" json:"timezone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EnsureBusinessProfileRequest) Reset() {
+	*x = EnsureBusinessProfileRequest{}
+	mi := &file_business_v1_workspace_workspace_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EnsureBusinessProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EnsureBusinessProfileRequest) ProtoMessage() {}
+
+func (x *EnsureBusinessProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_business_v1_workspace_workspace_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EnsureBusinessProfileRequest.ProtoReflect.Descriptor instead.
+func (*EnsureBusinessProfileRequest) Descriptor() ([]byte, []int) {
+	return file_business_v1_workspace_workspace_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *EnsureBusinessProfileRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *EnsureBusinessProfileRequest) GetBusinessType() string {
+	if x != nil {
+		return x.BusinessType
+	}
+	return ""
+}
+
+func (x *EnsureBusinessProfileRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *EnsureBusinessProfileRequest) GetTimezone() string {
+	if x != nil {
+		return x.Timezone
+	}
+	return ""
+}
+
 type BusinessProfileResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Business      *BusinessProfile       `protobuf:"bytes,1,opt,name=business,proto3" json:"business,omitempty"`
@@ -274,7 +342,7 @@ type BusinessProfileResponse struct {
 
 func (x *BusinessProfileResponse) Reset() {
 	*x = BusinessProfileResponse{}
-	mi := &file_business_v1_workspace_workspace_proto_msgTypes[2]
+	mi := &file_business_v1_workspace_workspace_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -286,7 +354,7 @@ func (x *BusinessProfileResponse) String() string {
 func (*BusinessProfileResponse) ProtoMessage() {}
 
 func (x *BusinessProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_business_v1_workspace_workspace_proto_msgTypes[2]
+	mi := &file_business_v1_workspace_workspace_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -299,7 +367,7 @@ func (x *BusinessProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BusinessProfileResponse.ProtoReflect.Descriptor instead.
 func (*BusinessProfileResponse) Descriptor() ([]byte, []int) {
-	return file_business_v1_workspace_workspace_proto_rawDescGZIP(), []int{2}
+	return file_business_v1_workspace_workspace_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *BusinessProfileResponse) GetBusiness() *BusinessProfile {
@@ -333,7 +401,12 @@ const file_business_v1_workspace_workspace_proto_rawDesc = "" +
 	"\x04kind\x18\x02 \x01(\x0e2#.business.v1.workspace.BusinessKindR\x04kind\x12\x18\n" +
 	"\acountry\x18\x03 \x01(\tR\acountry\x12\x1a\n" +
 	"\bcurrency\x18\x04 \x01(\tR\bcurrency\x12\x1a\n" +
-	"\btimezone\x18\x05 \x01(\tR\btimezone\"]\n" +
+	"\btimezone\x18\x05 \x01(\tR\btimezone\"\x8f\x01\n" +
+	"\x1cEnsureBusinessProfileRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
+	"\rbusiness_type\x18\x02 \x01(\tR\fbusinessType\x12\x1a\n" +
+	"\bcurrency\x18\x03 \x01(\tR\bcurrency\x12\x1a\n" +
+	"\btimezone\x18\x04 \x01(\tR\btimezone\"]\n" +
 	"\x17BusinessProfileResponse\x12B\n" +
 	"\bbusiness\x18\x01 \x01(\v2&.business.v1.workspace.BusinessProfileR\bbusiness*\xb7\x01\n" +
 	"\fBusinessKind\x12\x1d\n" +
@@ -342,9 +415,10 @@ const file_business_v1_workspace_workspace_proto_rawDesc = "" +
 	"\x12BUSINESS_KIND_CAFE\x10\x02\x12\x18\n" +
 	"\x14BUSINESS_KIND_RETAIL\x10\x03\x12\x1f\n" +
 	"\x1bBUSINESS_KIND_MANUFACTURING\x10\x04\x12\x17\n" +
-	"\x13BUSINESS_KIND_OTHER\x10\x052\xf6\x01\n" +
+	"\x13BUSINESS_KIND_OTHER\x10\x052\xf4\x02\n" +
 	"\x18BusinessWorkspaceService\x12\\\n" +
 	"\x12GetBusinessProfile\x12\x16.google.protobuf.Empty\x1a..business.v1.workspace.BusinessProfileResponse\x12|\n" +
+	"\x15EnsureBusinessProfile\x123.business.v1.workspace.EnsureBusinessProfileRequest\x1a..business.v1.workspace.BusinessProfileResponse\x12|\n" +
 	"\x15CompleteBusinessSetup\x123.business.v1.workspace.CompleteBusinessSetupRequest\x1a..business.v1.workspace.BusinessProfileResponseB9Z7simora/contract/proto/business/v1/workspace;workspacev1b\x06proto3"
 
 var (
@@ -360,27 +434,30 @@ func file_business_v1_workspace_workspace_proto_rawDescGZIP() []byte {
 }
 
 var file_business_v1_workspace_workspace_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_business_v1_workspace_workspace_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_business_v1_workspace_workspace_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_business_v1_workspace_workspace_proto_goTypes = []any{
 	(BusinessKind)(0),                    // 0: business.v1.workspace.BusinessKind
 	(*BusinessProfile)(nil),              // 1: business.v1.workspace.BusinessProfile
 	(*CompleteBusinessSetupRequest)(nil), // 2: business.v1.workspace.CompleteBusinessSetupRequest
-	(*BusinessProfileResponse)(nil),      // 3: business.v1.workspace.BusinessProfileResponse
-	(*timestamppb.Timestamp)(nil),        // 4: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                // 5: google.protobuf.Empty
+	(*EnsureBusinessProfileRequest)(nil), // 3: business.v1.workspace.EnsureBusinessProfileRequest
+	(*BusinessProfileResponse)(nil),      // 4: business.v1.workspace.BusinessProfileResponse
+	(*timestamppb.Timestamp)(nil),        // 5: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                // 6: google.protobuf.Empty
 }
 var file_business_v1_workspace_workspace_proto_depIdxs = []int32{
 	0, // 0: business.v1.workspace.BusinessProfile.kind:type_name -> business.v1.workspace.BusinessKind
-	4, // 1: business.v1.workspace.BusinessProfile.created_at:type_name -> google.protobuf.Timestamp
-	4, // 2: business.v1.workspace.BusinessProfile.updated_at:type_name -> google.protobuf.Timestamp
+	5, // 1: business.v1.workspace.BusinessProfile.created_at:type_name -> google.protobuf.Timestamp
+	5, // 2: business.v1.workspace.BusinessProfile.updated_at:type_name -> google.protobuf.Timestamp
 	0, // 3: business.v1.workspace.CompleteBusinessSetupRequest.kind:type_name -> business.v1.workspace.BusinessKind
 	1, // 4: business.v1.workspace.BusinessProfileResponse.business:type_name -> business.v1.workspace.BusinessProfile
-	5, // 5: business.v1.workspace.BusinessWorkspaceService.GetBusinessProfile:input_type -> google.protobuf.Empty
-	2, // 6: business.v1.workspace.BusinessWorkspaceService.CompleteBusinessSetup:input_type -> business.v1.workspace.CompleteBusinessSetupRequest
-	3, // 7: business.v1.workspace.BusinessWorkspaceService.GetBusinessProfile:output_type -> business.v1.workspace.BusinessProfileResponse
-	3, // 8: business.v1.workspace.BusinessWorkspaceService.CompleteBusinessSetup:output_type -> business.v1.workspace.BusinessProfileResponse
-	7, // [7:9] is the sub-list for method output_type
-	5, // [5:7] is the sub-list for method input_type
+	6, // 5: business.v1.workspace.BusinessWorkspaceService.GetBusinessProfile:input_type -> google.protobuf.Empty
+	3, // 6: business.v1.workspace.BusinessWorkspaceService.EnsureBusinessProfile:input_type -> business.v1.workspace.EnsureBusinessProfileRequest
+	2, // 7: business.v1.workspace.BusinessWorkspaceService.CompleteBusinessSetup:input_type -> business.v1.workspace.CompleteBusinessSetupRequest
+	4, // 8: business.v1.workspace.BusinessWorkspaceService.GetBusinessProfile:output_type -> business.v1.workspace.BusinessProfileResponse
+	4, // 9: business.v1.workspace.BusinessWorkspaceService.EnsureBusinessProfile:output_type -> business.v1.workspace.BusinessProfileResponse
+	4, // 10: business.v1.workspace.BusinessWorkspaceService.CompleteBusinessSetup:output_type -> business.v1.workspace.BusinessProfileResponse
+	8, // [8:11] is the sub-list for method output_type
+	5, // [5:8] is the sub-list for method input_type
 	5, // [5:5] is the sub-list for extension type_name
 	5, // [5:5] is the sub-list for extension extendee
 	0, // [0:5] is the sub-list for field type_name
@@ -398,7 +475,7 @@ func file_business_v1_workspace_workspace_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_business_v1_workspace_workspace_proto_rawDesc), len(file_business_v1_workspace_workspace_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -174,6 +174,10 @@ func main() {
 		userService,
 		tenantService,
 		roleService,
+		getmeapp.BusinessBootstrap{
+			Currency: cfg.User.Bootstrap.Currency,
+			Timezone: cfg.User.Bootstrap.Timezone,
+		},
 	)
 
 	refreshUC := refreshapp.New(

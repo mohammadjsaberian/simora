@@ -21,3 +21,10 @@ type CompleteBusinessSetupRequest struct {
 	Currency string `json:"currency"`
 	Timezone string `json:"timezone"`
 }
+
+type BusinessBootstrap struct {
+	Name         string
+	BusinessType string
+	Currency     string
+	Timezone     string
+}

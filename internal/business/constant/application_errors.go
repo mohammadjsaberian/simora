@@ -7,7 +7,8 @@ const (
 
 	ErrBusinessNameRequired = "business name is required"
 
-	ErrInvalidBusinessType = "invalid business type"
+	ErrInvalidBusinessType    = "invalid business type"
+	ErrInvalidBusinessSubtype = "business subtype does not belong to business type"
 
 	ErrCurrencyRequired = "currency is required"
 

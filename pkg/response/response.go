@@ -2,6 +2,7 @@ package response
 
 type Response[T any] struct {
 	Message string `json:"message,omitempty"`
+	Code    string `json:"code,omitempty"`
 	Data    T      `json:"data,omitempty"`
 	Meta    *Meta  `json:"meta,omitempty"`
 }

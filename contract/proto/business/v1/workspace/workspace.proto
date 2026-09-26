@@ -9,6 +9,9 @@ import "google/protobuf/timestamp.proto";
 
 service BusinessWorkspaceService {
   rpc GetBusinessProfile(google.protobuf.Empty) returns (BusinessProfileResponse);
+  // Trusted Panel reconciliation path. The tenant id always comes from the
+  // authenticated user context; callers cannot choose another tenant.
+  rpc EnsureBusinessProfile(EnsureBusinessProfileRequest) returns (BusinessProfileResponse);
   rpc CompleteBusinessSetup(CompleteBusinessSetupRequest) returns (BusinessProfileResponse);
 }
 
@@ -39,6 +42,13 @@ message CompleteBusinessSetupRequest {
   string country = 3;
   string currency = 4;
   string timezone = 5;
+}
+
+message EnsureBusinessProfileRequest {
+  string name = 1;
+  string business_type = 2;
+  string currency = 3;
+  string timezone = 4;
 }
 
 message BusinessProfileResponse { BusinessProfile business = 1; }

@@ -9,20 +9,24 @@ import (
 
 	categoryv1 "simora/contract/proto/business/v1/category"
 	productv1 "simora/contract/proto/business/v1/product"
+	statev1 "simora/contract/proto/business/v1/state"
 	workspacev1 "simora/contract/proto/business/v1/workspace"
 	"simora/internal/business/adapter/psql"
 	applicationbusiness "simora/internal/business/application/business"
 	applicationcategory "simora/internal/business/application/category"
 	applicationproduct "simora/internal/business/application/product"
 	applicationsetup "simora/internal/business/application/setup"
+	applicationstate "simora/internal/business/application/state"
 	"simora/internal/business/config"
 	categoryhandler "simora/internal/business/delivery/grpc/category"
 	producthandler "simora/internal/business/delivery/grpc/product"
+	statehandler "simora/internal/business/delivery/grpc/state"
 	workspacehandler "simora/internal/business/delivery/grpc/workspace"
 	"simora/internal/business/event/consumer"
 	businessrepo "simora/internal/business/repository/psql/business"
 	categoryrepo "simora/internal/business/repository/psql/category"
 	productrepo "simora/internal/business/repository/psql/product"
+	staterepo "simora/internal/business/repository/psql/state"
 	domainbusiness "simora/internal/business/service/business"
 	domaincategory "simora/internal/business/service/category"
 	domainproduct "simora/internal/business/service/product"
@@ -63,6 +67,7 @@ func main() {
 	)
 	productRepository := productrepo.New(db)
 	categoryRepository := categoryrepo.New(db)
+	stateRepository := staterepo.New(db)
 
 	// =====================
 	// Services
@@ -89,6 +94,12 @@ func main() {
 	setupApplicationService := applicationsetup.New(
 		businessDomainService,
 		categoryDomainService,
+	)
+	stateApplicationService := applicationstate.New(
+		stateRepository,
+		businessDomainService,
+		categoryDomainService,
+		productDomainService,
 	)
 
 	authService := auth.New(
@@ -163,7 +174,11 @@ func main() {
 	)
 	workspacev1.RegisterBusinessWorkspaceServiceServer(
 		grpcServer,
-		workspacehandler.New(setupApplicationService),
+		workspacehandler.New(setupApplicationService, businessApplicationService),
+	)
+	statev1.RegisterBusinessStateServiceServer(
+		grpcServer,
+		statehandler.New(stateApplicationService),
 	)
 	reflection.Register(grpcServer)
 

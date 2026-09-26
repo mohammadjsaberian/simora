@@ -9,6 +9,9 @@ type GetMeResponse struct {
 
 	Tenant Tenant `json:"tenant"`
 	Role   Role   `json:"role"`
+
+	BusinessCurrency string `json:"-"`
+	BusinessTimezone string `json:"-"`
 }
 
 type Role struct {

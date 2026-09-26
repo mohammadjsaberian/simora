@@ -36,6 +36,8 @@ func (s *Service) GetMe(
 			ID:           tenant.ID,
 			Name:         tenant.Name,
 			BusinessType: tenant.BusinessType,
+			Currency:     s.bootstrap.Currency,
+			Timezone:     s.bootstrap.Timezone,
 		},
 
 		Role: Role{

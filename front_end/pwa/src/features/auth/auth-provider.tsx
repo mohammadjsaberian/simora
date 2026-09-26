@@ -3,13 +3,11 @@
 import {createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode} from "react";
 import {clearTokens, readAccessToken, saveTokens} from "@/services/auth-storage";
 import {login as loginRequest, register as registerRequest} from "./api";
-import type {LoginInput, RegisterInput, RegistrationDraft} from "./types";
+import type {LoginInput, RegisterInput} from "./types";
 
 interface AuthContextValue {
   authenticated: boolean;
   hydrated: boolean;
-  registrationDraft: RegistrationDraft | null;
-  setRegistrationDraft(draft: RegistrationDraft | null): void;
   login(input: LoginInput): Promise<void>;
   register(input: RegisterInput): Promise<void>;
   logout(): void;
@@ -20,7 +18,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({children}: {children: ReactNode}) {
   const [authenticated, setAuthenticated] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [registrationDraft, setRegistrationDraft] = useState<RegistrationDraft | null>(null);
 
   const logout = useCallback(() => {
     clearTokens();
@@ -50,13 +47,12 @@ export function AuthProvider({children}: {children: ReactNode}) {
   const register = useCallback(async (input: RegisterInput) => {
     const result = await registerRequest(input);
     saveTokens(result.auth.access_token, result.auth.refresh_token);
-    setRegistrationDraft(null);
     setAuthenticated(true);
   }, []);
 
   const value = useMemo(() => ({
-    authenticated, hydrated, registrationDraft, setRegistrationDraft, login, register, logout
-  }), [authenticated, hydrated, registrationDraft, login, register, logout]);
+    authenticated, hydrated, login, register, logout
+  }), [authenticated, hydrated, login, register, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

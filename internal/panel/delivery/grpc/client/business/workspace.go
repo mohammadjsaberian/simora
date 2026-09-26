@@ -18,6 +18,17 @@ func (c *Client) GetBusinessProfile(ctx context.Context) (param.BusinessProfile,
 	return businessFromProto(resp.GetBusiness()), nil
 }
 
+func (c *Client) EnsureBusinessProfile(ctx context.Context, bootstrap param.BusinessBootstrap) (param.BusinessProfile, error) {
+	resp, err := c.workspaceClient.EnsureBusinessProfile(ctx, &workspacev1.EnsureBusinessProfileRequest{
+		Name: bootstrap.Name, BusinessType: bootstrap.BusinessType,
+		Currency: bootstrap.Currency, Timezone: bootstrap.Timezone,
+	})
+	if err != nil {
+		return param.BusinessProfile{}, err
+	}
+	return businessFromProto(resp.GetBusiness()), nil
+}
+
 func (c *Client) CompleteBusinessSetup(ctx context.Context, req param.CompleteBusinessSetupRequest) (param.BusinessProfile, error) {
 	resp, err := c.workspaceClient.CompleteBusinessSetup(ctx, &workspacev1.CompleteBusinessSetupRequest{
 		Name: req.Name, Kind: kindToProto(req.Kind), Country: req.Country,

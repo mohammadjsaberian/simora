@@ -53,7 +53,8 @@ func businessFromRequest(req CompleteRequest) *entity.Business {
 	return &entity.Business{
 		TenantID: req.TenantID, Name: req.Name, BusinessType: typeValue,
 		BusinessSubtype: subtype, Country: &country, Currency: req.Currency,
-		Timezone: req.Timezone, SetupCompleted: false,
+		Granularity: entity.OfferingGranularityCategory,
+		Timezone:    req.Timezone, SetupCompleted: false,
 	}
 }
 
@@ -77,7 +78,7 @@ func mapKind(kind entity.BusinessKind) (entity.BusinessType, *string) {
 	case entity.BusinessKindRetail:
 		return entity.BusinessTypeRetail, nil
 	case entity.BusinessKindManufacturing:
-		return entity.BusinessTypeOther, &subtype
+		return entity.BusinessTypeManufacturing, nil
 	default:
 		return entity.BusinessTypeOther, nil
 	}
@@ -107,12 +108,12 @@ func (s *Service) ensureCategoryTemplates(ctx context.Context, business *entity.
 func DefaultCategoryNames(kind entity.BusinessKind) []string {
 	switch kind {
 	case entity.BusinessKindRestaurant:
-		return []string{"Main Course", "Pizza", "Burger", "Drinks", "Dessert"}
+		return []string{"Core offerings", "Drinks", "Other"}
 	case entity.BusinessKindCafe:
-		return []string{"Coffee", "Drinks", "Cake"}
+		return []string{"Coffee", "Food", "Other"}
 	case entity.BusinessKindRetail:
-		return []string{"Clothing", "Electronics", "Other"}
+		return []string{"Core products", "Seasonal products", "Other"}
 	default:
-		return []string{"Other"}
+		return []string{"Core offerings", "Other"}
 	}
 }

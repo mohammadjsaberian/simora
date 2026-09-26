@@ -15,7 +15,7 @@ export interface RegistrationDraft {
 
 export interface RegisterInput extends RegistrationDraft {
   tenantName: string;
-  tenantType: "retail" | "food_and_beverage" | "other";
+  tenantType: "other";
 }
 
 export interface RegisterResponse extends LoginResponse {

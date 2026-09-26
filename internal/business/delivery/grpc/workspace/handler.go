@@ -4,6 +4,7 @@ import (
 	"context"
 
 	workspacev1 "simora/contract/proto/business/v1/workspace"
+	businessapp "simora/internal/business/application/business"
 	setupapp "simora/internal/business/application/setup"
 	"simora/internal/business/entity"
 	grpcpkg "simora/pkg/grpc"
@@ -14,11 +15,16 @@ import (
 
 type Handler struct {
 	workspacev1.UnimplementedBusinessWorkspaceServiceServer
-	useCase *setupapp.Service
+	useCase      *setupapp.Service
+	bootstrapper TenantBootstrapper
 }
 
-func New(useCase *setupapp.Service) *Handler {
-	return &Handler{useCase: useCase}
+type TenantBootstrapper interface {
+	Bootstrap(context.Context, businessapp.CreateRequest) (*entity.Business, error)
+}
+
+func New(useCase *setupapp.Service, bootstrapper TenantBootstrapper) *Handler {
+	return &Handler{useCase: useCase, bootstrapper: bootstrapper}
 }
 
 func (h *Handler) GetBusinessProfile(ctx context.Context, _ *emptypb.Empty) (*workspacev1.BusinessProfileResponse, error) {
@@ -27,6 +33,21 @@ func (h *Handler) GetBusinessProfile(ctx context.Context, _ *emptypb.Empty) (*wo
 		return nil, err
 	}
 	profile, err := h.useCase.GetProfile(ctx, setupapp.GetProfileRequest{TenantID: tenantID})
+	if err != nil {
+		return nil, grpcpkg.FromError(err)
+	}
+	return response(profile), nil
+}
+
+func (h *Handler) EnsureBusinessProfile(ctx context.Context, req *workspacev1.EnsureBusinessProfileRequest) (*workspacev1.BusinessProfileResponse, error) {
+	tenantID, err := tenantID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	profile, err := h.bootstrapper.Bootstrap(ctx, businessapp.CreateRequest{
+		TenantID: tenantID, Name: req.GetName(), BusinessType: tenantBusinessType(req.GetBusinessType()),
+		Currency: req.GetCurrency(), Timezone: req.GetTimezone(),
+	})
 	if err != nil {
 		return nil, grpcpkg.FromError(err)
 	}
@@ -94,5 +115,22 @@ func kindToProto(kind entity.BusinessKind) workspacev1.BusinessKind {
 		return workspacev1.BusinessKind_BUSINESS_KIND_MANUFACTURING
 	default:
 		return workspacev1.BusinessKind_BUSINESS_KIND_OTHER
+	}
+}
+
+func tenantBusinessType(value string) entity.BusinessType {
+	switch value {
+	case "retail":
+		return entity.BusinessTypeRetail
+	case "food_and_beverage":
+		return entity.BusinessTypeFoodAndBeverage
+	case "education":
+		return entity.BusinessTypeEducation
+	case "healthcare":
+		return entity.BusinessTypeHealthcare
+	case "other":
+		return entity.BusinessTypeOther
+	default:
+		return entity.BusinessType(value)
 	}
 }

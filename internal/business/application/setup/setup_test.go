@@ -77,14 +77,14 @@ func TestCompleteBusinessSetupCreatesProfileAndTemplates(t *testing.T) {
 	require.Equal(t, entity.BusinessKindRestaurant, profile.Kind())
 	require.Equal(t, "IR", *profile.Country)
 	require.Equal(t, "IRR", profile.Currency)
-	require.Len(t, categories.categories, 5)
+	require.Len(t, categories.categories, 3)
 
 	_, err = uc.Complete(context.Background(), setupapp.CompleteRequest{
 		TenantID: 7, Name: "Bahar", Kind: entity.BusinessKindRestaurant,
 		Country: "IR", Currency: "IRR", Timezone: "Asia/Tehran",
 	})
 	require.NoError(t, err)
-	require.Len(t, categories.categories, 5)
+	require.Len(t, categories.categories, 3)
 }
 
 func TestCompleteBusinessSetupRejectsInvalidSettings(t *testing.T) {

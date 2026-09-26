@@ -4,13 +4,15 @@ import {Pencil, Trash2} from "lucide-react";
 import {useFormatter, useTranslations} from "next-intl";
 import {GlassButton} from "@/components/ui/glass-button";
 import {GlassCard} from "@/components/ui/glass-card";
+import {isIrr, moneyFromApi} from "@/lib/money";
 import type {Product} from "../types/product";
 
-export function ProductCard({product, categoryName, onEdit, onDelete}: {product: Product; categoryName: string; onEdit(): void; onDelete(): void}) {
+export function ProductCard({product, categoryName, currency, onEdit, onDelete}: {product: Product; categoryName: string; currency?: string; onEdit(): void; onDelete(): void}) {
   const t = useTranslations("Products");
   const common = useTranslations("Common");
+  const moneyT = useTranslations("MoneyInput");
   const format = useFormatter();
-  const number = (value: number) => format.number(value, {maximumFractionDigits: 0});
+  const number = (value: number) => {const amount = moneyFromApi(value, currency); if (amount === null) return "—"; return isIrr(currency) ? moneyT("amount", {value: format.number(amount, {maximumFractionDigits: 1})}) : format.number(amount, {maximumFractionDigits: 0});};
 
   return (
     <GlassCard className="group p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_28px_80px_-45px_rgba(64,58,120,.55)]">

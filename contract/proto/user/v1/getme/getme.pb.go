@@ -59,16 +59,18 @@ func (*GetMeRequest) Descriptor() ([]byte, []int) {
 }
 
 type GetMeResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Email         *string                `protobuf:"bytes,2,opt,name=email,proto3,oneof" json:"email,omitempty"`
-	FirstName     *string                `protobuf:"bytes,3,opt,name=first_name,json=firstName,proto3,oneof" json:"first_name,omitempty"`
-	LastName      *string                `protobuf:"bytes,4,opt,name=last_name,json=lastName,proto3,oneof" json:"last_name,omitempty"`
-	PhoneNumber   *string                `protobuf:"bytes,5,opt,name=phone_number,json=phoneNumber,proto3,oneof" json:"phone_number,omitempty"`
-	Tenant        *common.Tenant         `protobuf:"bytes,6,opt,name=tenant,proto3" json:"tenant,omitempty"`
-	Role          *common.Role           `protobuf:"bytes,7,opt,name=role,proto3" json:"role,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Email            *string                `protobuf:"bytes,2,opt,name=email,proto3,oneof" json:"email,omitempty"`
+	FirstName        *string                `protobuf:"bytes,3,opt,name=first_name,json=firstName,proto3,oneof" json:"first_name,omitempty"`
+	LastName         *string                `protobuf:"bytes,4,opt,name=last_name,json=lastName,proto3,oneof" json:"last_name,omitempty"`
+	PhoneNumber      *string                `protobuf:"bytes,5,opt,name=phone_number,json=phoneNumber,proto3,oneof" json:"phone_number,omitempty"`
+	Tenant           *common.Tenant         `protobuf:"bytes,6,opt,name=tenant,proto3" json:"tenant,omitempty"`
+	Role             *common.Role           `protobuf:"bytes,7,opt,name=role,proto3" json:"role,omitempty"`
+	BusinessCurrency string                 `protobuf:"bytes,8,opt,name=business_currency,json=businessCurrency,proto3" json:"business_currency,omitempty"`
+	BusinessTimezone string                 `protobuf:"bytes,9,opt,name=business_timezone,json=businessTimezone,proto3" json:"business_timezone,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetMeResponse) Reset() {
@@ -150,12 +152,26 @@ func (x *GetMeResponse) GetRole() *common.Role {
 	return nil
 }
 
+func (x *GetMeResponse) GetBusinessCurrency() string {
+	if x != nil {
+		return x.BusinessCurrency
+	}
+	return ""
+}
+
+func (x *GetMeResponse) GetBusinessTimezone() string {
+	if x != nil {
+		return x.BusinessTimezone
+	}
+	return ""
+}
+
 var File_user_v1_getme_getme_proto protoreflect.FileDescriptor
 
 const file_user_v1_getme_getme_proto_rawDesc = "" +
 	"\n" +
 	"\x19user/v1/getme/getme.proto\x12\ruser.v1.getme\x1a\x1buser/v1/common/common.proto\"\x0e\n" +
-	"\fGetMeRequest\"\xba\x02\n" +
+	"\fGetMeRequest\"\x94\x03\n" +
 	"\rGetMeResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x19\n" +
 	"\x05email\x18\x02 \x01(\tH\x00R\x05email\x88\x01\x01\x12\"\n" +
@@ -164,7 +180,9 @@ const file_user_v1_getme_getme_proto_rawDesc = "" +
 	"\tlast_name\x18\x04 \x01(\tH\x02R\blastName\x88\x01\x01\x12&\n" +
 	"\fphone_number\x18\x05 \x01(\tH\x03R\vphoneNumber\x88\x01\x01\x12.\n" +
 	"\x06tenant\x18\x06 \x01(\v2\x16.user.v1.common.TenantR\x06tenant\x12(\n" +
-	"\x04role\x18\a \x01(\v2\x14.user.v1.common.RoleR\x04roleB\b\n" +
+	"\x04role\x18\a \x01(\v2\x14.user.v1.common.RoleR\x04role\x12+\n" +
+	"\x11business_currency\x18\b \x01(\tR\x10businessCurrency\x12+\n" +
+	"\x11business_timezone\x18\t \x01(\tR\x10businessTimezoneB\b\n" +
 	"\x06_emailB\r\n" +
 	"\v_first_nameB\f\n" +
 	"\n" +

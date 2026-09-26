@@ -5,6 +5,10 @@ set -e
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 
+# ============================================================
+# Proto
+# ============================================================
+
 function proto_generate() {
 
   local python="$ROOT_DIR/gateway/telegram/venv/bin/python"
@@ -156,11 +160,16 @@ function proto_generate() {
 
 
   echo "Python protobuf generation completed."
-
 }
 
 
+# ============================================================
+# Tests
+# ============================================================
+
 function test_all() {
+
+  cd "$ROOT_DIR"
 
   case "$2" in
 
@@ -192,6 +201,15 @@ function test_all() {
       ;;
 
 
+    business)
+
+      echo "Running business service tests..."
+
+      go test ./internal/business/... -v
+
+      ;;
+
+
     panel)
 
       echo "Running panel tests..."
@@ -210,6 +228,7 @@ Available:
 
 user-integrate
 user
+business
 panel
 "
 
@@ -218,52 +237,111 @@ panel
       ;;
 
   esac
-
 }
 
 
-function run_user_grpc() {
+# ============================================================
+# User Service
+# ============================================================
 
-  echo "Starting User gRPC Server..."
+function run_user() {
 
-  go run ./internal/user/cmd/server
+  echo "Starting User Service..."
 
+  cd "$ROOT_DIR"
+
+  go run internal/user/cmd/main.go
 }
 
+
+# ============================================================
+# User Scheduler
+# ============================================================
 
 function run_user_scheduler() {
 
   echo "Starting User Scheduler..."
 
-  go run ./internal/user/cmd/scheduler
+  cd "$ROOT_DIR"
 
+  go run ./internal/user/cmd/scheduler
 }
 
+
+# ============================================================
+# Business Service
+# ============================================================
+
+function run_business() {
+
+  echo "Starting Business Service..."
+
+  cd "$ROOT_DIR"
+
+  go run internal/business/cmd/server/main.go
+}
+
+
+# ============================================================
+# Panel Service
+# ============================================================
 
 function run_panel() {
 
   echo "Starting Panel..."
 
-  go run ./internal/panel/cmd/server
+  cd "$ROOT_DIR"
 
+  go run ./internal/panel/cmd/server
 }
 
+
+# ============================================================
+# Frontend
+# ============================================================
+
+function run_frontend() {
+
+  echo "Starting Frontend..."
+
+  cd "$ROOT_DIR/front_end/pwa"
+
+  npm run dev
+}
+
+
+# ============================================================
+# Build
+# ============================================================
 
 function build_all() {
 
   echo "Building services..."
 
-  go build ./internal/user/cmd/server
-  go build ./internal/panel/cmd
+  cd "$ROOT_DIR"
 
-  echo "Build completed"
+  echo "Building User Service..."
+  go build ./internal/user/cmd
 
+  echo "Building Business Service..."
+  go build ./internal/business/cmd/server
+
+  echo "Building Panel Service..."
+  go build ./internal/panel/cmd/server
+
+  echo "Build completed."
 }
 
+
+# ============================================================
+# Swagger
+# ============================================================
 
 function swagger() {
 
   echo "Generating swagger..."
+
+  cd "$ROOT_DIR"
 
   "$(go env GOPATH)/bin/swag" init \
     -g internal/panel/cmd/server/main.go \
@@ -271,44 +349,84 @@ function swagger() {
     --parseDependency \
     --parseInternal
 
-  echo "Swagger generated"
-
+  echo "Swagger generated."
 }
 
+
+# ============================================================
+# Help
+# ============================================================
 
 function help() {
 
   echo "
 Usage:
 
-./scripts/dev.sh command
+  ./scripts/dev.sh <command>
 
 
 Commands:
 
-proto               Generate protobuf files
+  proto
+      Generate protobuf files
 
-test                Run all tests
 
-test user            Run user tests
+Tests:
 
-test user-integrate  Run register integration tests
+  test
+      Run all tests
 
-test panel            Run panel tests
+  test user
+      Run User Service tests
 
-user                Run user grpc server
+  test user-integrate
+      Run User integration tests
 
-panel               Run panel service
+  test business
+      Run Business Service tests
 
-swagger             Generate swagger docs
+  test panel
+      Run Panel Service tests
 
-build               Build services
 
-all                 Generate proto, test and build
+Services:
+
+  user
+      Run User Service
+
+  user-scheduler
+      Run User Scheduler
+
+  business
+      Run Business Service
+
+  panel
+      Run Panel Service
+
+  front
+      Run Frontend
+
+  frontend
+      Run Frontend
+
+
+Development:
+
+  swagger
+      Generate Swagger docs
+
+  build
+      Build Go services
+
+  all
+      Generate proto, run all tests and build
 "
-
 }
 
+
+# ============================================================
+# Command Router
+# ============================================================
 
 case "$1" in
 
@@ -328,7 +446,21 @@ case "$1" in
 
   user)
 
-    run_user_grpc
+    run_user
+
+    ;;
+
+
+  user-scheduler|scheduler)
+
+    run_user_scheduler
+
+    ;;
+
+
+  business)
+
+    run_business
 
     ;;
 
@@ -336,6 +468,13 @@ case "$1" in
   panel)
 
     run_panel
+
+    ;;
+
+
+  front|frontend)
+
+    run_frontend
 
     ;;
 
@@ -363,9 +502,19 @@ case "$1" in
     ;;
 
 
-  *)
+  help|-h|--help|"")
 
     help
+
+    ;;
+
+
+  *)
+
+    echo "Unknown command: $1"
+    echo
+    help
+    exit 1
 
     ;;
 

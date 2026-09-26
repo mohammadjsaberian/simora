@@ -22,6 +22,7 @@ func (s *Service) Create(
 		Name:            req.Name,
 		BusinessType:    req.BusinessType,
 		BusinessSubtype: req.BusinessSubtype,
+		Granularity:     entity.OfferingGranularityCategory,
 		Description:     req.Description,
 		Currency:        req.Currency,
 		Timezone:        req.Timezone,

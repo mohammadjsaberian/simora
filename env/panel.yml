@@ -10,7 +10,7 @@ panel:
 
   jwt:
     secret: your-super-secret-key
-    access_ttl: 15m
+    access_ttl: 3m
     refresh_ttl: 720h
 
   service_auth:

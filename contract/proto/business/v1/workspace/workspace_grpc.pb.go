@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	BusinessWorkspaceService_GetBusinessProfile_FullMethodName    = "/business.v1.workspace.BusinessWorkspaceService/GetBusinessProfile"
+	BusinessWorkspaceService_EnsureBusinessProfile_FullMethodName = "/business.v1.workspace.BusinessWorkspaceService/EnsureBusinessProfile"
 	BusinessWorkspaceService_CompleteBusinessSetup_FullMethodName = "/business.v1.workspace.BusinessWorkspaceService/CompleteBusinessSetup"
 )
 
@@ -29,6 +30,9 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type BusinessWorkspaceServiceClient interface {
 	GetBusinessProfile(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*BusinessProfileResponse, error)
+	// Trusted Panel reconciliation path. The tenant id always comes from the
+	// authenticated user context; callers cannot choose another tenant.
+	EnsureBusinessProfile(ctx context.Context, in *EnsureBusinessProfileRequest, opts ...grpc.CallOption) (*BusinessProfileResponse, error)
 	CompleteBusinessSetup(ctx context.Context, in *CompleteBusinessSetupRequest, opts ...grpc.CallOption) (*BusinessProfileResponse, error)
 }
 
@@ -50,6 +54,16 @@ func (c *businessWorkspaceServiceClient) GetBusinessProfile(ctx context.Context,
 	return out, nil
 }
 
+func (c *businessWorkspaceServiceClient) EnsureBusinessProfile(ctx context.Context, in *EnsureBusinessProfileRequest, opts ...grpc.CallOption) (*BusinessProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BusinessProfileResponse)
+	err := c.cc.Invoke(ctx, BusinessWorkspaceService_EnsureBusinessProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *businessWorkspaceServiceClient) CompleteBusinessSetup(ctx context.Context, in *CompleteBusinessSetupRequest, opts ...grpc.CallOption) (*BusinessProfileResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(BusinessProfileResponse)
@@ -65,6 +79,9 @@ func (c *businessWorkspaceServiceClient) CompleteBusinessSetup(ctx context.Conte
 // for forward compatibility.
 type BusinessWorkspaceServiceServer interface {
 	GetBusinessProfile(context.Context, *emptypb.Empty) (*BusinessProfileResponse, error)
+	// Trusted Panel reconciliation path. The tenant id always comes from the
+	// authenticated user context; callers cannot choose another tenant.
+	EnsureBusinessProfile(context.Context, *EnsureBusinessProfileRequest) (*BusinessProfileResponse, error)
 	CompleteBusinessSetup(context.Context, *CompleteBusinessSetupRequest) (*BusinessProfileResponse, error)
 	mustEmbedUnimplementedBusinessWorkspaceServiceServer()
 }
@@ -78,6 +95,9 @@ type UnimplementedBusinessWorkspaceServiceServer struct{}
 
 func (UnimplementedBusinessWorkspaceServiceServer) GetBusinessProfile(context.Context, *emptypb.Empty) (*BusinessProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetBusinessProfile not implemented")
+}
+func (UnimplementedBusinessWorkspaceServiceServer) EnsureBusinessProfile(context.Context, *EnsureBusinessProfileRequest) (*BusinessProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EnsureBusinessProfile not implemented")
 }
 func (UnimplementedBusinessWorkspaceServiceServer) CompleteBusinessSetup(context.Context, *CompleteBusinessSetupRequest) (*BusinessProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CompleteBusinessSetup not implemented")
@@ -122,6 +142,24 @@ func _BusinessWorkspaceService_GetBusinessProfile_Handler(srv interface{}, ctx c
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BusinessWorkspaceService_EnsureBusinessProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EnsureBusinessProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BusinessWorkspaceServiceServer).EnsureBusinessProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BusinessWorkspaceService_EnsureBusinessProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BusinessWorkspaceServiceServer).EnsureBusinessProfile(ctx, req.(*EnsureBusinessProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _BusinessWorkspaceService_CompleteBusinessSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CompleteBusinessSetupRequest)
 	if err := dec(in); err != nil {
@@ -150,6 +188,10 @@ var BusinessWorkspaceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetBusinessProfile",
 			Handler:    _BusinessWorkspaceService_GetBusinessProfile_Handler,
+		},
+		{
+			MethodName: "EnsureBusinessProfile",
+			Handler:    _BusinessWorkspaceService_EnsureBusinessProfile_Handler,
 		},
 		{
 			MethodName: "CompleteBusinessSetup",

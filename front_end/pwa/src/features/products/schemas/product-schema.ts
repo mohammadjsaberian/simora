@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {isIrr, moneyToApi} from "../../../lib/money";
 
 export interface ProductFormValues {
   name: string;
@@ -14,8 +15,11 @@ export function createProductSchema(messages: {
   nameTooLong: string;
   categoryRequired: string;
   amountInvalid: string;
-}) {
-  const amount = z.number().int(messages.amountInvalid).nonnegative(messages.amountInvalid).finite(messages.amountInvalid);
+}, currency?: string) {
+  const amount = z.number().nonnegative(messages.amountInvalid).finite(messages.amountInvalid).refine(
+    (value) => (isIrr(currency) || Number.isInteger(value)) && moneyToApi(value, currency) !== null,
+    messages.amountInvalid
+  );
   return z.object({
     name: z.string().trim().min(1, messages.nameRequired).max(255, messages.nameTooLong),
     description: z.string().trim(),

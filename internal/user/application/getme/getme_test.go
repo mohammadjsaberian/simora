@@ -26,6 +26,7 @@ import (
 	"simora/pkg/auth"
 	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
+	"simora/pkg/testdb"
 )
 
 // TODO->fix this test
@@ -50,9 +51,15 @@ func TestMain(m *testing.M) {
 		log.Fatalf("failed to load config: %v", err)
 	}
 
-	testDB = psql.New(
-		cfg.User.DB.PostgreSQL,
-	)
+	dbConfig := cfg.User.DB.PostgreSQL
+	dbConfig.DBName += "_test"
+	if err := testdb.PreparePostgreSQL(testdb.PostgreSQLConfig{
+		Host: dbConfig.Host, Port: dbConfig.Port, Username: dbConfig.Username,
+		Password: dbConfig.Password, DBName: dbConfig.DBName, SSLMode: dbConfig.SSLMode,
+	}, "internal/user/repository/psql/migrations"); err != nil {
+		log.Fatalf("failed to prepare user test database: %v", err)
+	}
+	testDB = psql.New(dbConfig)
 
 	setup()
 
@@ -105,6 +112,7 @@ func setup() {
 		userService,
 		tenantService,
 		roleService,
+		getme.BusinessBootstrap{Currency: "IRR", Timezone: "Asia/Tehran"},
 	)
 
 	ctx = context.Background()
@@ -177,6 +185,8 @@ func TestGetMe_Success(t *testing.T) {
 		t,
 		result.Tenant.Name,
 	)
+	require.Equal(t, "IRR", result.Tenant.Currency)
+	require.Equal(t, "Asia/Tehran", result.Tenant.Timezone)
 
 	require.NotEmpty(
 		t,

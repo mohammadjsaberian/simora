@@ -22,13 +22,17 @@ func (r *Repository) Update(
 			name = $1,
 			business_type = $2,
 			business_subtype = $3,
-			description = $4,
-			country = $5,
-			currency = $6,
-			timezone = $7,
-			setup_completed = $8,
+			business_model = NULLIF($4, ''),
+			offering_granularity = $5,
+			description = $6,
+			country = $7,
+			business_stage = $8,
+			approximate_size = $9,
+			currency = $10,
+			timezone = $11,
+			setup_completed = $12,
 			updated_at = NOW()
-		WHERE id = $9
+		WHERE id = $13
 		RETURNING updated_at
 	`
 
@@ -38,8 +42,12 @@ func (r *Repository) Update(
 		business.Name,
 		business.BusinessType,
 		business.BusinessSubtype,
+		business.BusinessModel,
+		business.Granularity,
 		business.Description,
 		business.Country,
+		business.Stage,
+		business.ApproximateSize,
 		business.Currency,
 		business.Timezone,
 		business.SetupCompleted,

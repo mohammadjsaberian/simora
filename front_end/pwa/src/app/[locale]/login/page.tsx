@@ -15,13 +15,14 @@ import {GlassInput} from "@/components/ui/glass-input";
 import {useAuth} from "@/features/auth/auth-provider";
 import {createLoginSchema} from "@/features/auth/schema";
 import {Link, useRouter} from "@/i18n/navigation";
+import {ApiError} from "@/services/api-client";
 
 export default function LoginPage() {
   const t = useTranslations("Auth");
   const common = useTranslations("Common");
   const {authenticated, hydrated, login} = useAuth();
   const router = useRouter();
-  const [submitError, setSubmitError] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const schema = useMemo(() => createLoginSchema({invalidEmail: t("invalidEmail"), passwordRequired: t("passwordRequired")}), [t]);
   type FormData = z.infer<typeof schema>;
   const {register, handleSubmit, formState: {errors, isSubmitting}} = useForm<FormData>({resolver: zodResolver(schema)});
@@ -31,12 +32,13 @@ export default function LoginPage() {
   }, [authenticated, hydrated, router]);
 
   const onSubmit = handleSubmit(async (values) => {
-    setSubmitError(false);
+    setSubmitError("");
     try {
       await login(values);
       router.replace("/entry");
-    } catch {
-      setSubmitError(true);
+    } catch (cause) {
+      const code = cause instanceof ApiError ? cause.code : "INTERNAL";
+      setSubmitError(t(code === "NETWORK" ? "networkError" : code === "SERVICE_UNAVAILABLE" ? "serviceUnavailable" : "invalidCredentials"));
     }
   });
 
@@ -64,7 +66,7 @@ export default function LoginPage() {
             <GlassFormField label={t("password")} error={errors.password?.message}>
               <GlassInput id="password" type="password" autoComplete="current-password" placeholder={t("passwordPlaceholder")} aria-invalid={Boolean(errors.password)} {...register("password")} />
             </GlassFormField>
-            {submitError && <p role="alert" className="rounded-2xl bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]">{t("invalidCredentials")}</p>}
+            {submitError && <p role="alert" className="rounded-2xl bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]">{submitError}</p>}
             <GlassButton className="mt-2 w-full" type="submit" disabled={isSubmitting}>
               {isSubmitting ? t("submitting") : t("submit")}
               {!isSubmitting && <ArrowRight className="size-4 rtl:rotate-180" />}

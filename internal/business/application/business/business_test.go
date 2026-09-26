@@ -17,6 +17,7 @@ import (
 
 	configloader "simora/pkg/config"
 	"simora/pkg/richerror"
+	"simora/pkg/testdb"
 )
 
 var (
@@ -40,9 +41,15 @@ func TestMain(m *testing.M) {
 		)
 	}
 
-	testDB = psql.New(
-		cfg.Business.DB.PostgreSQL,
-	)
+	dbConfig := cfg.Business.DB.PostgreSQL
+	dbConfig.DBName += "_test"
+	if err := testdb.PreparePostgreSQL(testdb.PostgreSQLConfig{
+		Host: dbConfig.Host, Port: dbConfig.Port, Username: dbConfig.Username,
+		Password: dbConfig.Password, DBName: dbConfig.DBName, SSLMode: dbConfig.SSLMode,
+	}, "internal/business/repository/psql/migrations"); err != nil {
+		log.Fatalf("failed to prepare business test database: %v", err)
+	}
+	testDB = psql.New(dbConfig)
 
 	setup()
 
@@ -222,6 +229,13 @@ func TestBusiness_Create_ValidationError(t *testing.T) {
 		t,
 		richerror.IsInvalid(err),
 	)
+}
+
+func TestBusiness_Create_RejectsSubtypeFromAnotherType(t *testing.T) {
+	cleanup()
+	subtype := "RESTAURANT"
+	_, err := testUC.Create(ctx, business.CreateRequest{TenantID: 88, Name: "Mismatch", BusinessType: entity.BusinessTypeRetail, BusinessSubtype: &subtype, Currency: "USD", Timezone: "UTC"})
+	require.True(t, richerror.IsInvalid(err))
 }
 
 func TestBusiness_GetByID_Success(t *testing.T) {
@@ -416,7 +430,7 @@ func TestBusiness_Update_Success(t *testing.T) {
 
 	require.Equal(
 		t,
-		"Clinic",
+		"CLINIC",
 		*result.BusinessSubtype,
 	)
 

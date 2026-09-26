@@ -1,66 +1,55 @@
 "use client";
 
-import {Bot, ChartNoAxesCombined, CircleDollarSign, PackagePlus, Sparkles, WalletCards} from "lucide-react";
-import {useTranslations} from "next-intl";
+import {ArrowUpRight, Bot, ChartNoAxesCombined, ClipboardCheck, PackagePlus, Sparkles} from "lucide-react";
+import {useFormatter, useTranslations} from "next-intl";
 import {GlassCard} from "@/components/ui/glass-card";
-import {useBusinessProfile} from "@/features/business/hooks";
+import {useLocalePeriodFormatter} from "@/components/ui/locale-month-input";
+import {useSnapshot} from "@/features/business/state-hooks";
+import type {Observation} from "@/features/business/state-types";
 import {Link} from "@/i18n/navigation";
+import {isIrr, moneyFromApi} from "@/lib/money";
+import {activityPresentation} from "./business-presentation";
+import {buildFinancialTrend, groupComposition, type FinancialPoint} from "./dashboard-data";
 
-const placeholderActions = [
-  {key: "addRevenue", icon: CircleDollarSign},
-  {key: "addCost", icon: WalletCards},
-  {key: "startSimulation", icon: ChartNoAxesCombined}
-] as const;
+function latestObservation(observations: Observation[], domain: string, metric: string) {
+  return observations.filter((item) => item.domain === domain && item.metric === metric).sort((a, b) => b.period.localeCompare(a.period))[0];
+}
 
 export function DashboardPage() {
-  const t = useTranslations("Dashboard");
-  const setup = useTranslations("Setup");
-  const profile = useBusinessProfile();
-  const business = profile.data;
-
-  return (
-    <div>
-      <div className="max-w-2xl">
-        <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--primary)]"><Sparkles className="size-3.5" />{t("eyebrow")}</p>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("title", {name: business?.name ?? ""})}</h1>
-        <p className="mt-3 leading-7 text-[var(--muted-foreground)]">{t("subtitle")}</p>
-      </div>
-
-      <section className="mt-9">
-        <h2 className="mb-4 text-sm font-semibold text-[var(--muted-foreground)]">{t("overview")}</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <OverviewCard label={t("businessName")} value={business?.name ?? "—"} />
-          <OverviewCard label={t("businessType")} value={business ? setup(`kind${business.kind}`) : "—"} />
-          <OverviewCard label={t("quickStatus")} value={t("ready")} status />
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <div className="mb-4 flex items-end justify-between gap-4"><div><h2 className="text-lg font-bold">{t("quickActions")}</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">{t("quickActionsSubtitle")}</p></div></div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Link href="/products#new" className="group">
-            <GlassCard className="h-full p-5 transition duration-300 group-hover:-translate-y-0.5 group-hover:border-[var(--primary)]">
-              <span className="grid size-11 place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]"><PackagePlus className="size-5" /></span>
-              <h3 className="mt-5 font-bold">{t("addProduct")}</h3><p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">{t("addProductDescription")}</p>
-            </GlassCard>
-          </Link>
-          {placeholderActions.map(({key, icon: Icon}) => (
-            <GlassCard key={key} className="p-5 opacity-60">
-              <span className="grid size-11 place-items-center rounded-2xl bg-[var(--surface-strong)] text-[var(--muted-foreground)]"><Icon className="size-5" /></span>
-              <div className="mt-5 flex items-center gap-2"><h3 className="font-bold">{t(key)}</h3><span className="rounded-full bg-[var(--surface-strong)] px-2 py-0.5 text-[9px] uppercase text-[var(--muted-foreground)]">{t("soon")}</span></div>
-              <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">{t(`${key}Description`)}</p>
-            </GlassCard>
-          ))}
-        </div>
-      </section>
-
-      <GlassCard className="mt-10 overflow-hidden p-6 sm:p-8">
-        <div className="flex items-start gap-4"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#7568f8]/20 to-[#36c5a5]/20 text-[var(--primary)]"><Bot className="size-5" /></span><div><h2 className="font-bold">{t("workspaceReady")}</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--muted-foreground)]">{t("workspaceReadyBody")}</p></div></div>
-      </GlassCard>
-    </div>
-  );
+  const t = useTranslations("Dashboard"); const dataT = useTranslations("Data"); const moneyT = useTranslations("MoneyInput"); const data = useSnapshot(); const format = useFormatter(); const formatPeriod = useLocalePeriodFormatter(); const snapshot = data.data;
+  const observations = snapshot?.observations ?? []; const quality = snapshot?.quality; const recommendation = quality?.recommendations?.[0]; const monthlyStatus = snapshot?.monthly?.status;
+  const monthlyActionRequired = monthlyStatus === "DUE" || monthlyStatus === "IN_PROGRESS" || monthlyStatus === "OVERDUE";
+  const revenueObservation = latestObservation(observations, "REVENUE", "TOTAL_REVENUE"); const revenue = revenueObservation?.amountMinor;
+  const costItems = observations.filter((item) => item.domain === "COST" && item.period === revenueObservation?.period && item.amountMinor != null); const costs = costItems.length ? costItems.reduce((sum, item) => sum + (item.amountMinor ?? 0), 0) : undefined; const profit = revenue != null && costs != null ? revenue - costs : undefined;
+  const currency = snapshot?.profile?.currency; const money = (value?: number) => {if (value == null) return "—"; const amount = moneyFromApi(value, currency); if (amount === null) return "—"; return isIrr(currency) ? moneyT("amount", {value: format.number(amount, {maximumFractionDigits: 1})}) : `${format.number(amount, {maximumFractionDigits: 0})} ${currency ?? ""}`;};
+  const financial = buildFinancialTrend(observations); const activity = activityPresentation(snapshot?.profile.businessType, snapshot?.profile.businessModel);
+  const activityByPeriod = observations.filter((item) => item.domain === "DEMAND" && item.valueMilli != null).reduce<Map<string, number>>((result, item) => result.set(item.period, (result.get(item.period) ?? 0) + (item.valueMilli ?? 0) / 1000), new Map());
+  const activityPoints = [...activityByPeriod].sort(([left], [right]) => left.localeCompare(right)).slice(-6).map(([period, value]) => ({period, value}));
+  const groups = snapshot ? groupComposition(snapshot) : [];
+  const latestCostPeriod = observations.filter((item) => item.domain === "COST" && item.amountMinor != null).sort((a, b) => b.period.localeCompare(a.period))[0]?.period;
+  const costComposition = observations.filter((item) => item.domain === "COST" && item.period === latestCostPeriod && item.amountMinor != null).reduce<Array<{label: string; value: number}>>((result, item) => {const existing = result.find((entry) => entry.label === item.metric); if (existing) existing.value += item.amountMinor ?? 0; else result.push({label: item.metric, value: item.amountMinor ?? 0}); return result;}, []);
+  const capacity = latestObservation(observations, "CAPACITY", "PRACTICAL_CAPACITY"); const actual = latestObservation(observations, "DEMAND", "ACTUAL_VOLUME");
+  const marketingSpend = latestObservation(observations, "MARKETING", "MARKETING_SPEND"); const leads = latestObservation(observations, "MARKETING", "LEADS"); const acquired = latestObservation(observations, "MARKETING", "ACQUIRED_CUSTOMERS");
+  return <div>
+    <div className="max-w-2xl"><p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.16em] text-[var(--primary)]"><Sparkles className="size-3.5" />{t("eyebrow")}</p><h1 className="text-3xl font-bold sm:text-4xl">{t("title", {name: snapshot?.profile?.name || t("businessFallback")})}</h1><p className="mt-3 leading-7 text-[var(--muted-foreground)]">{t("subtitle")}</p></div>
+    {monthlyActionRequired && <GlassCard className="mt-7 flex flex-col items-start justify-between gap-4 border-[var(--primary)] p-5 sm:flex-row sm:items-center"><div><h2 className="font-bold">{t("monthlyReminderTitle")}</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">{t("monthlyReminderBody", {status: t(`monthly.${monthlyStatus}`)})}</p></div><Link href="/monthly-checkin" className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">{t("updateMonthly")}</Link></GlassCard>}
+    <section className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric label={t("revenue")} value={money(revenue)} /><Metric label={t("costs")} value={money(costs)} /><Metric label={t("profit")} value={money(profit)} /><Metric label={t("monthlyStatus")} value={monthlyStatus ? t(`monthly.${monthlyStatus}`) : "—"} /></section>
+    {snapshot && snapshot.offeringGroups.length <= 1 && <GlassCard className="mt-6 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center"><div><h2 className="font-bold">{t("completeGroups")}</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">{t("groupCount", {count: snapshot.offeringGroups.length})}</p></div><Link href="/categories" className="rounded-xl bg-[var(--primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--primary)]">{t("addGroup")}</Link></GlassCard>}
+    <section className="mt-10"><ChartCard title={t("financialTrend")} empty={financial.length < 2} emptyText={t("financialTrendEmpty")}><MultiLineChart points={financial} labels={[t("revenue"), t("costs"), t("profit")]} formatPeriod={formatPeriod} /></ChartCard></section>
+    <section className="mt-4 grid gap-4 lg:grid-cols-2"><ChartCard title={t("activityTrend", {activity: dataT(activity.metricLabel)})} empty={activityPoints.length < 2} emptyText={t("activityTrendEmpty")}><BarTrend points={activityPoints} formatPeriod={formatPeriod} /></ChartCard><GlassCard className="p-6"><h2 className="text-lg font-bold">{t("economicPressure")}</h2><div className="mt-6 space-y-4"><Pressure label={t("generalInflation")} value={latestObservation(observations, "ECONOMIC", "GENERAL_INFLATION")?.rateBasisPoints} contextLabel={t("context")} /><Pressure label={t("businessCostInflation")} value={latestObservation(observations, "ECONOMIC", "BUSINESS_COST_INFLATION")?.rateBasisPoints} /><Pressure label={t("sellingPriceChange")} value={latestObservation(observations, "ECONOMIC", "SELLING_PRICE_CHANGE")?.rateBasisPoints} /></div></GlassCard></section>
+    <section className="mt-4 grid gap-4 lg:grid-cols-2"><ChartCard title={t("groupComposition")} empty={!groups.length} emptyText={t("groupCompositionEmpty")}><HorizontalBars items={groups} valueLabel={money} /></ChartCard><ChartCard title={t("costComposition")} empty={!costComposition.length} emptyText={t("costCompositionEmpty")}><HorizontalBars items={costComposition.map((item) => ({...item, label: dataT(`metric.${item.label}`)}))} valueLabel={money} /></ChartCard></section>
+    {capacity?.valueMilli != null && capacity.valueMilli > 0 && actual?.valueMilli != null && activity.capacityMeaningful && <section className="mt-4"><GlassCard className="p-6"><h2 className="text-lg font-bold">{t("capacityUtilization")}</h2><p className="mt-2 text-sm text-[var(--muted-foreground)]">{t("capacityUtilizationBody", {actual: format.number(actual.valueMilli / 1000), capacity: format.number(capacity.valueMilli / 1000)})}</p><div className="mt-5 h-3 overflow-hidden rounded-full bg-[var(--surface-strong)]"><div className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]" style={{width: `${Math.min(100, Math.round(actual.valueMilli / capacity.valueMilli * 100))}%`}} /></div></GlassCard></section>}
+    {(marketingSpend?.amountMinor != null || leads?.valueMilli != null || acquired?.valueMilli != null) && <section className="mt-4"><GlassCard className="p-6"><h2 className="text-lg font-bold">{t("marketingEfficiency")}</h2><div className="mt-5 grid gap-4 sm:grid-cols-3"><Metric label={t("marketingSpend")} value={money(marketingSpend?.amountMinor)} /><Metric label={t("marketingContacts")} value={leads?.valueMilli == null ? "—" : format.number(leads.valueMilli / 1000)} /><Metric label={t("marketingCustomers")} value={acquired?.valueMilli == null ? "—" : format.number(acquired.valueMilli / 1000)} /></div></GlassCard></section>}
+    <section className="mt-10 grid gap-4 lg:grid-cols-[1.2fr_.8fr]"><GlassCard className="p-6"><div className="flex items-center justify-between"><div><h2 className="text-lg font-bold">{t("dataHealth")}</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">{t("dataHealthBody")}</p></div><span className="text-2xl font-bold text-[var(--primary)]">{quality?.overallCompleteness ?? 0}%</span></div><div className="mt-6 space-y-4"><Score label={t("profileCompleteness")} value={quality?.profileCompleteness ?? 0} /><Score label={t("dataConfidence")} value={quality?.dataConfidence ?? 0} /><Score label={t("simulationReadiness")} value={quality?.simulationReadiness ?? 0} /></div>{recommendation && <p className="mt-6 rounded-2xl bg-[var(--primary-soft)] p-4 text-sm text-[var(--primary)]">{t(`recommendation.${recommendation}`)}</p>}</GlassCard><GlassCard className="p-6"><h2 className="text-lg font-bold">{t("quickActions")}</h2><div className="mt-4 grid gap-3"><Action href="/monthly-checkin" icon={ClipboardCheck} title={t("updateMonthly")} body={t("updateMonthlyBody")} /><Action href="/categories" icon={PackagePlus} title={t("manageOfferings")} body={t("manageOfferingsBody")} /></div></GlassCard></section>
+    <GlassCard className="mt-10 p-6 opacity-70"><div className="flex items-start gap-4"><span className="grid size-11 place-items-center rounded-2xl bg-[var(--primary-soft)] text-[var(--primary)]"><Bot className="size-5" /></span><div><div className="flex items-center gap-2"><h2 className="font-bold">{t("futureIntelligence")}</h2><span className="rounded-full bg-[var(--surface-strong)] px-2 py-1 text-[9px] uppercase">{t("soon")}</span></div><p className="mt-2 text-sm text-[var(--muted-foreground)]">{t("futureIntelligenceBody")}</p></div><ChartNoAxesCombined className="ms-auto size-5 text-[var(--muted-foreground)]" /></div></GlassCard>
+  </div>;
 }
 
-function OverviewCard({label, value, status = false}: {label: string; value: string; status?: boolean}) {
-  return <GlassCard className="p-5"><p className="text-xs text-[var(--muted-foreground)]">{label}</p><div className="mt-3 flex items-center gap-2"><p className="truncate text-lg font-bold">{value}</p>{status && <span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,.12)]" />}</div></GlassCard>;
-}
+function Metric({label, value}: {label: string; value: string}) {return <GlassCard className="p-5"><p className="text-xs text-[var(--muted-foreground)]">{label}</p><p className="mt-3 truncate text-xl font-bold tabular-nums">{value}</p></GlassCard>}
+function Score({label, value}: {label: string; value: number}) {return <div><div className="mb-2 flex justify-between text-sm"><span>{label}</span><span className="font-semibold">{value}%</span></div><div className="h-2 rounded-full bg-[var(--surface-strong)]"><div className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--secondary)]" style={{width: `${value}%`}} /></div></div>}
+function Pressure({label, value, contextLabel}: {label: string; value?: number; contextLabel?: string}) {return <div className="flex items-center justify-between border-b border-[var(--line)] pb-3 last:border-0"><span className="text-sm text-[var(--muted-foreground)]">{label}{contextLabel && value != null ? ` · ${contextLabel}` : ""}</span><span className="font-bold">{value == null ? "—" : `${(value / 100).toLocaleString()}%`}</span></div>}
+function Action({href, icon: Icon, title, body}: {href: "/monthly-checkin" | "/categories"; icon: typeof PackagePlus; title: string; body: string}) {return <Link href={href} className="group flex items-center gap-3 rounded-2xl border border-[var(--line)] p-3 hover:border-[var(--primary)]"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]"><Icon className="size-4" /></span><div><h3 className="text-sm font-bold">{title}</h3><p className="text-xs text-[var(--muted-foreground)]">{body}</p></div><ArrowUpRight className="ms-auto size-4 rtl:-rotate-90" /></Link>}
+function ChartCard({title, empty, emptyText, children}: {title: string; empty: boolean; emptyText: string; children: React.ReactNode}) {return <GlassCard className="p-6"><h2 className="text-lg font-bold">{title}</h2>{empty ? <div className="grid min-h-52 place-items-center text-center text-sm text-[var(--muted-foreground)]">{emptyText}</div> : <div className="mt-6">{children}</div>}</GlassCard>}
+function MultiLineChart({points, labels, formatPeriod}: {points: FinancialPoint[]; labels: string[]; formatPeriod(period: string): string}) {const values = points.flatMap((point) => [point.revenue, point.costs, point.profit]).filter((value): value is number => value != null); const min = Math.min(0, ...values); const max = Math.max(1, ...values); const xy = (value: number | undefined, index: number) => `${points.length === 1 ? 50 : index * 100 / (points.length - 1)},${92 - (((value ?? 0) - min) / (max - min)) * 82}`; const series = [{key:"revenue" as const,color:"#7568f8"},{key:"costs" as const,color:"#f59e0b"},{key:"profit" as const,color:"#36c5a5"}]; return <div><svg viewBox="0 0 100 100" className="h-52 w-full" preserveAspectRatio="none" aria-label={labels.join(", ")}>{series.map((item) => <polyline key={item.key} points={points.map((point,index) => xy(point[item.key],index)).join(" ")} fill="none" stroke={item.color} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}</svg><div className="mt-2 flex justify-between text-[10px] text-[var(--muted-foreground)]">{points.map((point) => <span key={point.period}>{formatPeriod(point.period)}</span>)}</div><div className="mt-4 flex flex-wrap gap-4 text-xs">{series.map((item,index) => <span key={item.key} className="flex items-center gap-2"><i className="size-2 rounded-full" style={{background:item.color}} />{labels[index]}</span>)}</div></div>}
+function BarTrend({points, formatPeriod}: {points: Array<{period: string; value: number}>; formatPeriod(period: string): string}) {const max = Math.max(...points.map((point) => point.value), 1); return <div className="flex h-52 items-end gap-3">{points.map((point) => <div key={point.period} className="flex h-full min-w-0 flex-1 flex-col justify-end"><div className="rounded-t-xl bg-gradient-to-t from-[var(--primary)] to-[var(--secondary)]" style={{height:`${Math.max(4, point.value / max * 85)}%`}} title={String(point.value)} /><span className="mt-2 truncate text-center text-[10px] text-[var(--muted-foreground)]">{formatPeriod(point.period)}</span></div>)}</div>}
+function HorizontalBars({items, valueLabel}: {items: Array<{label: string; value: number}>; valueLabel(value: number): string}) {const max = Math.max(...items.map((item) => item.value), 1); return <div className="space-y-4">{items.slice(0,6).map((item) => <div key={item.label}><div className="mb-1 flex justify-between gap-4 text-xs"><span className="truncate">{item.label}</span><span className="font-semibold">{valueLabel(item.value)}</span></div><div className="h-2 rounded-full bg-[var(--surface-strong)]"><div className="h-full rounded-full bg-[var(--primary)]" style={{width:`${item.value / max * 100}%`}} /></div></div>)}</div>}

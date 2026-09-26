@@ -1,7 +1,10 @@
 import {describe, expect, it} from "vitest";
-import {resolveWorkspaceRoute} from "./routing";
+import {postRegistrationRoute, resolveWorkspaceRoute} from "./routing";
 
 describe("workspace routing", () => {
+  it("sends successful registration into onboarding", () => {
+    expect(postRegistrationRoute).toBe("/setup");
+  });
   it("sends unauthenticated users to login", () => {
     expect(resolveWorkspaceRoute(false, "missing")).toBe("/login");
   });

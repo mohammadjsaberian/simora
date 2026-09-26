@@ -28,6 +28,7 @@ func Wrap(handler HandlerFunc) echo.HandlerFunc {
 					echoErr.Code,
 					response.Response[struct{}]{
 						Message: message,
+						Code:    errorCode(echoErr.Code),
 					},
 				)
 			}
@@ -38,6 +39,7 @@ func Wrap(handler HandlerFunc) echo.HandlerFunc {
 				httpErr.Status,
 				response.Response[struct{}]{
 					Message: httpErr.Message,
+					Code:    errorCode(httpErr.Status),
 				},
 			)
 		}
@@ -46,5 +48,24 @@ func Wrap(handler HandlerFunc) echo.HandlerFunc {
 			http.StatusOK,
 			response.OK("", data),
 		)
+	}
+}
+
+func errorCode(status int) string {
+	switch status {
+	case http.StatusBadRequest:
+		return "VALIDATION"
+	case http.StatusConflict, http.StatusPreconditionFailed:
+		return "CONFLICT"
+	case http.StatusUnauthorized:
+		return "UNAUTHORIZED"
+	case http.StatusForbidden:
+		return "FORBIDDEN"
+	case http.StatusNotFound:
+		return "NOT_FOUND"
+	case http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return "SERVICE_UNAVAILABLE"
+	default:
+		return "INTERNAL"
 	}
 }

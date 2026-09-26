@@ -11,7 +11,7 @@ import (
 )
 
 const selectCategory = `
-	SELECT id, business_id, name, created_at, updated_at
+	SELECT id, business_id, name, created_at, updated_at, archived_at
 	FROM categories
 `
 
@@ -23,6 +23,7 @@ func scanCategory(scanner interface{ Scan(...any) error }) (*entity.Category, er
 		&category.Name,
 		&category.CreatedAt,
 		&category.UpdatedAt,
+		&category.ArchivedAt,
 	)
 	return &category, err
 }
@@ -31,7 +32,7 @@ func (r *Repository) GetByID(ctx context.Context, businessID, id uint64) (*entit
 	const op = "repository.psql.category.GetByID"
 	category, err := scanCategory(r.conn.Conn().QueryRowContext(
 		ctx,
-		selectCategory+" WHERE business_id = $1 AND id = $2",
+		selectCategory+" WHERE business_id = $1 AND id = $2 AND archived_at IS NULL",
 		businessID,
 		id,
 	))
@@ -54,7 +55,7 @@ func (r *Repository) GetByBusinessID(ctx context.Context, businessID uint64) ([]
 	const op = "repository.psql.category.GetByBusinessID"
 	rows, err := r.conn.Conn().QueryContext(
 		ctx,
-		selectCategory+" WHERE business_id = $1 ORDER BY name, id",
+		selectCategory+" WHERE business_id = $1 AND archived_at IS NULL ORDER BY name, id",
 		businessID,
 	)
 	if err != nil {

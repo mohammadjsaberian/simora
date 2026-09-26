@@ -1,6 +1,6 @@
 "use client";
 
-import {useMemo} from "react";
+import {useMemo, useState} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {ArrowRight, Sparkles} from "lucide-react";
 import {useTranslations} from "next-intl";
@@ -15,21 +15,30 @@ import {GlassInput} from "@/components/ui/glass-input";
 import {useAuth} from "@/features/auth/auth-provider";
 import {createRegisterSchema} from "@/features/auth/register-schema";
 import {Link, useRouter} from "@/i18n/navigation";
+import {ApiError} from "@/services/api-client";
+import {postRegistrationRoute} from "@/features/workspace/routing";
 
 export default function RegisterPage() {
   const t = useTranslations("Register");
   const common = useTranslations("Common");
-  const {setRegistrationDraft} = useAuth();
+  const {register: registerAccount} = useAuth();
   const router = useRouter();
   const schema = useMemo(() => createRegisterSchema({
-    invalidEmail: t("invalidEmail"), passwordInvalid: t("passwordInvalid"), passwordMismatch: t("passwordMismatch")
+    invalidEmail: t("invalidEmail"), businessNameInvalid: t("businessNameInvalid"), passwordInvalid: t("passwordInvalid"), passwordMismatch: t("passwordMismatch")
   }), [t]);
   type FormData = z.infer<typeof schema>;
-  const {register, handleSubmit, formState: {errors}} = useForm<FormData>({resolver: zodResolver(schema)});
+  const {register, handleSubmit, formState: {errors, isSubmitting}} = useForm<FormData>({resolver: zodResolver(schema)});
+  const [submitError, setSubmitError] = useState("");
 
-  const onSubmit = handleSubmit((values) => {
-    setRegistrationDraft({email: values.email, password: values.password});
-    router.push("/setup");
+  const onSubmit = handleSubmit(async (values) => {
+    setSubmitError("");
+    try {
+      await registerAccount({email: values.email, password: values.password, tenantName: values.businessName, tenantType: "other"});
+      router.replace(postRegistrationRoute);
+    } catch (cause) {
+      const code = cause instanceof ApiError ? cause.code : "INTERNAL";
+      setSubmitError(t(code === "CONFLICT" ? "errorConflict" : code === "NETWORK" ? "errorNetwork" : code === "SERVICE_UNAVAILABLE" ? "errorUnavailable" : "submitError"));
+    }
   });
 
   return (
@@ -43,6 +52,9 @@ export default function RegisterPage() {
           <p className="mt-3 leading-7 text-[var(--muted-foreground)]">{t("subtitle")}</p>
 
           <GlassForm className="mt-8" onSubmit={onSubmit} noValidate>
+            <GlassFormField label={t("businessName")} error={errors.businessName?.message}>
+              <GlassInput autoComplete="organization" placeholder={t("businessNamePlaceholder")} {...register("businessName")} />
+            </GlassFormField>
             <GlassFormField label={t("email")} error={errors.email?.message}>
               <GlassInput type="email" autoComplete="email" placeholder={t("emailPlaceholder")} {...register("email")} />
             </GlassFormField>
@@ -52,7 +64,8 @@ export default function RegisterPage() {
             <GlassFormField label={t("confirmPassword")} error={errors.confirmPassword?.message}>
               <GlassInput type="password" autoComplete="new-password" {...register("confirmPassword")} />
             </GlassFormField>
-            <GlassButton className="w-full" type="submit">{t("continue")}<ArrowRight className="size-4 rtl:rotate-180" /></GlassButton>
+            {submitError && <p role="alert" className="rounded-2xl bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]">{submitError}</p>}
+            <GlassButton className="w-full" type="submit" disabled={isSubmitting}>{isSubmitting ? t("submitting") : t("continue")}<ArrowRight className="size-4 rtl:rotate-180" /></GlassButton>
           </GlassForm>
           <p className="mt-7 text-center text-sm text-[var(--muted-foreground)]">
             {t("hasAccount")} <Link href="/login" className="font-semibold text-[var(--primary)]">{t("signIn")}</Link>

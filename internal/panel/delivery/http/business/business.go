@@ -9,7 +9,7 @@ import (
 )
 
 func (h *Handler) GetProfile(c echo.Context) (any, error) {
-	return h.businessClient.GetBusinessProfile(c.Request().Context())
+	return h.profileResolver.Resolve(c.Request().Context())
 }
 
 func (h *Handler) CompleteSetup(c echo.Context) (any, error) {

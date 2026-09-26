@@ -6,6 +6,7 @@ import {useTranslations} from "next-intl";
 import {GlassButton} from "@/components/ui/glass-button";
 import {GlassCard} from "@/components/ui/glass-card";
 import {LoadingScreen} from "@/components/loading-screen";
+import {useBusinessProfile} from "@/features/business/hooks";
 import {useCategories} from "@/features/categories/hooks/use-categories";
 import {usePlatform} from "@/platform/platform-provider";
 import {useProducts} from "../hooks/use-products";
@@ -18,6 +19,7 @@ export function ProductsPage() {
   const t = useTranslations("Products");
   const {data: products, isPending, isError, refetch} = useProducts();
   const categories = useCategories();
+  const profile = useBusinessProfile();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product>();
   const [deleting, setDeleting] = useState<Product>();
@@ -78,6 +80,7 @@ export function ProductsPage() {
             <ProductCard
               key={product.id}
               product={product}
+              currency={profile.data?.currency}
               categoryName={categoryNames.get(product.categoryId) ?? t("uncategorized")}
               onEdit={() => { setEditing(product); setFormOpen(true); }}
               onDelete={() => setDeleting(product)}
@@ -86,7 +89,7 @@ export function ProductsPage() {
         </div>
       )}
 
-      <ProductForm open={formOpen} onOpenChange={setFormOpen} product={editing} />
+      <ProductForm open={formOpen} onOpenChange={setFormOpen} product={editing} currency={profile.data?.currency} />
       <DeleteProductDialog product={deleting} onOpenChange={(open) => { if (!open) setDeleting(undefined); }} />
     </div>
   );
