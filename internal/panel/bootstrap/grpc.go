@@ -9,6 +9,7 @@ import (
 
 func newUserGRPC(
 	address string,
+	serviceAPIKey string,
 ) (*grpc.ClientConn, error) {
 
 	return grpc.NewClient(
@@ -18,7 +19,19 @@ func newUserGRPC(
 			insecure.NewCredentials(),
 		),
 
-		grpc.WithUnaryInterceptor(
+		grpc.WithChainUnaryInterceptor(
+			usergrpc.ServiceAuthUnaryClientInterceptor(serviceAPIKey),
+			usergrpc.AuthUnaryClientInterceptor(),
+		),
+	)
+}
+
+func newBusinessGRPC(address string, serviceAPIKey string) (*grpc.ClientConn, error) {
+	return grpc.NewClient(
+		address,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithChainUnaryInterceptor(
+			usergrpc.ServiceAuthUnaryClientInterceptor(serviceAPIKey),
 			usergrpc.AuthUnaryClientInterceptor(),
 		),
 	)

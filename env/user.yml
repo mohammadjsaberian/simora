@@ -10,8 +10,22 @@ user:
 
   http_server:
     port: 8060
-    
+
   jwt:
     secret: your-super-secret-key
     access_ttl: 72h
     refresh_ttl: 720h
+
+  service_auth:
+    api_keys:
+      telegram: telegram-service-api-key
+      panel: panel-service-api-key
+      simulation: simulation-service-api-key
+
+  nats:
+    url: nats://localhost:4222
+    name: user-service
+    connect_timeout: 5s
+  business_bootstrap:
+    currency: IRR
+    timezone: Asia/Tehran

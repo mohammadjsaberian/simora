@@ -3,6 +3,7 @@ package register
 import (
 	"context"
 
+	"simora/contract/events"
 	"simora/internal/user/entity"
 
 	"simora/pkg/auth"
@@ -41,6 +42,24 @@ type RoleService interface {
 	) (entity.Role, error)
 }
 
+type EventPublisher interface {
+	PublishTenantCreated(
+		ctx context.Context,
+		event events.TenantCreated,
+	) error
+}
+
+type NopEventPublisher struct{}
+
+func (NopEventPublisher) PublishTenantCreated(context.Context, events.TenantCreated) error {
+	return nil
+}
+
+type BusinessBootstrap struct {
+	Currency string
+	Timezone string
+}
+
 type Service struct {
 	tx transaction.Manager
 
@@ -48,6 +67,9 @@ type Service struct {
 	tenantService TenantService
 	roleService   RoleService
 	authService   AuthService
+
+	eventPublisher EventPublisher
+	bootstrap      BusinessBootstrap
 
 	validator *validator.Validator
 }
@@ -57,21 +79,18 @@ func New(
 	tenantService TenantService,
 	roleService RoleService,
 	authService AuthService,
+	eventPublisher EventPublisher,
+	bootstrap BusinessBootstrap,
 	tx transaction.Manager,
 ) *Service {
-
 	return &Service{
-
-		userService: userService,
-
-		tenantService: tenantService,
-
-		roleService: roleService,
-
-		authService: authService,
-
-		validator: validator.New(),
-
-		tx: tx,
+		userService:    userService,
+		tenantService:  tenantService,
+		roleService:    roleService,
+		authService:    authService,
+		eventPublisher: eventPublisher,
+		bootstrap:      bootstrap,
+		validator:      validator.New(),
+		tx:             tx,
 	}
 }

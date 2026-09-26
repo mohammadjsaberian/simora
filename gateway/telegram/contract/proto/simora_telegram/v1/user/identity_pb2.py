@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from user.v1.common import common_pb2 as user_dot_v1_dot_common_dot_common__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&simora_telegram/v1/user/identity.proto\x12\x10telegram.v1.user\x1a\x1buser/v1/common/common.proto\"\x86\x01\n\x1aGetOrCreateIdentityRequest\x12\x18\n\x10telegram_user_id\x18\x01 \x01(\x03\x12\x13\n\x0btenant_name\x18\x02 \x01(\t\x12\x39\n\rbusiness_type\x18\x03 \x01(\x0e\x32\".user.v1.common.TenantBusinessType\"\x1d\n\x1bGetOrCreateIdentityResponse2\x8d\x01\n\x17TelegramIdentityService\x12r\n\x13GetOrCreateIdentity\x12,.telegram.v1.user.GetOrCreateIdentityRequest\x1a-.telegram.v1.user.GetOrCreateIdentityResponseB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n&simora_telegram/v1/user/identity.proto\x12\x10telegram.v1.user\x1a\x1buser/v1/common/common.proto\"2\n\x16ResolveIdentityRequest\x12\x18\n\x10telegram_user_id\x18\x01 \x01(\x03\"\x19\n\x17ResolveIdentityResponse\"\x81\x01\n\x15\x43reateIdentityRequest\x12\x18\n\x10telegram_user_id\x18\x01 \x01(\x03\x12\x13\n\x0btenant_name\x18\x02 \x01(\t\x12\x39\n\rbusiness_type\x18\x03 \x01(\x0e\x32\".user.v1.common.TenantBusinessType\"\x18\n\x16\x43reateIdentityResponse2\xe6\x01\n\x17TelegramIdentityService\x12\x66\n\x0fResolveIdentity\x12(.telegram.v1.user.ResolveIdentityRequest\x1a).telegram.v1.user.ResolveIdentityResponse\x12\x63\n\x0e\x43reateIdentity\x12\'.telegram.v1.user.CreateIdentityRequest\x1a(.telegram.v1.user.CreateIdentityResponseB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,10 +33,14 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'simora_telegram.v1.user.ide
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z5simora/contract/proto/telegram/v1/user;telegramuserv1'
-  _globals['_GETORCREATEIDENTITYREQUEST']._serialized_start=90
-  _globals['_GETORCREATEIDENTITYREQUEST']._serialized_end=224
-  _globals['_GETORCREATEIDENTITYRESPONSE']._serialized_start=226
-  _globals['_GETORCREATEIDENTITYRESPONSE']._serialized_end=255
-  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_start=258
-  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_end=399
+  _globals['_RESOLVEIDENTITYREQUEST']._serialized_start=89
+  _globals['_RESOLVEIDENTITYREQUEST']._serialized_end=139
+  _globals['_RESOLVEIDENTITYRESPONSE']._serialized_start=141
+  _globals['_RESOLVEIDENTITYRESPONSE']._serialized_end=166
+  _globals['_CREATEIDENTITYREQUEST']._serialized_start=169
+  _globals['_CREATEIDENTITYREQUEST']._serialized_end=298
+  _globals['_CREATEIDENTITYRESPONSE']._serialized_start=300
+  _globals['_CREATEIDENTITYRESPONSE']._serialized_end=324
+  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_start=327
+  _globals['_TELEGRAMIDENTITYSERVICE']._serialized_end=557
 # @@protoc_insertion_point(module_scope)

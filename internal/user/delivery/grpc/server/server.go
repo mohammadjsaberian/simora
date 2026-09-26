@@ -6,16 +6,18 @@ import (
 	"simora/internal/user/delivery/grpc/server/login"
 	"simora/internal/user/delivery/grpc/server/refresh"
 	"simora/internal/user/delivery/grpc/server/register"
-	"simora/internal/user/delivery/grpc/server/telegram"
+	telegramgetme "simora/internal/user/delivery/grpc/server/telegram/getme"
+	telegramidentity "simora/internal/user/delivery/grpc/server/telegram/identity"
 )
 
 type Server struct {
-	Register *register.Handler
-	Login    *login.Handler
-	GetMe    *getme.Handler
-	Refresh  *refresh.Handler
-	APIKey   *apikey.Handler
-	Telegram *telegram.Handler
+	Register         *register.Handler
+	Login            *login.Handler
+	GetMe            *getme.Handler
+	Refresh          *refresh.Handler
+	APIKey           *apikey.Handler
+	TelegramIdentity *telegramidentity.Handler
+	TelegramGetMe    *telegramgetme.Handler
 }
 
 func New(
@@ -24,14 +26,16 @@ func New(
 	getMeHandler *getme.Handler,
 	refreshHandler *refresh.Handler,
 	apiKeyHandler *apikey.Handler,
-	telegramHandler *telegram.Handler,
+	telegramIdentityHandler *telegramidentity.Handler,
+	telegramGetMeHandler *telegramgetme.Handler,
 ) *Server {
 	return &Server{
-		Register: registerHandler,
-		Login:    loginHandler,
-		GetMe:    getMeHandler,
-		Refresh:  refreshHandler,
-		APIKey:   apiKeyHandler,
-		Telegram: telegramHandler,
+		Register:         registerHandler,
+		Login:            loginHandler,
+		GetMe:            getMeHandler,
+		Refresh:          refreshHandler,
+		APIKey:           apiKeyHandler,
+		TelegramIdentity: telegramIdentityHandler,
+		TelegramGetMe:    telegramGetMeHandler,
 	}
 }

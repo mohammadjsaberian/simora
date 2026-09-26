@@ -22,7 +22,87 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type GetOrCreateIdentityRequest struct {
+type ResolveIdentityRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	TelegramUserId int64                  `protobuf:"varint,1,opt,name=telegram_user_id,json=telegramUserId,proto3" json:"telegram_user_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ResolveIdentityRequest) Reset() {
+	*x = ResolveIdentityRequest{}
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveIdentityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveIdentityRequest) ProtoMessage() {}
+
+func (x *ResolveIdentityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveIdentityRequest.ProtoReflect.Descriptor instead.
+func (*ResolveIdentityRequest) Descriptor() ([]byte, []int) {
+	return file_telegram_v1_user_identity_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ResolveIdentityRequest) GetTelegramUserId() int64 {
+	if x != nil {
+		return x.TelegramUserId
+	}
+	return 0
+}
+
+type ResolveIdentityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveIdentityResponse) Reset() {
+	*x = ResolveIdentityResponse{}
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveIdentityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveIdentityResponse) ProtoMessage() {}
+
+func (x *ResolveIdentityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveIdentityResponse.ProtoReflect.Descriptor instead.
+func (*ResolveIdentityResponse) Descriptor() ([]byte, []int) {
+	return file_telegram_v1_user_identity_proto_rawDescGZIP(), []int{1}
+}
+
+type CreateIdentityRequest struct {
 	state          protoimpl.MessageState    `protogen:"open.v1"`
 	TelegramUserId int64                     `protobuf:"varint,1,opt,name=telegram_user_id,json=telegramUserId,proto3" json:"telegram_user_id,omitempty"`
 	TenantName     string                    `protobuf:"bytes,2,opt,name=tenant_name,json=tenantName,proto3" json:"tenant_name,omitempty"`
@@ -31,21 +111,21 @@ type GetOrCreateIdentityRequest struct {
 	sizeCache      protoimpl.SizeCache
 }
 
-func (x *GetOrCreateIdentityRequest) Reset() {
-	*x = GetOrCreateIdentityRequest{}
-	mi := &file_telegram_v1_user_identity_proto_msgTypes[0]
+func (x *CreateIdentityRequest) Reset() {
+	*x = CreateIdentityRequest{}
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetOrCreateIdentityRequest) String() string {
+func (x *CreateIdentityRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetOrCreateIdentityRequest) ProtoMessage() {}
+func (*CreateIdentityRequest) ProtoMessage() {}
 
-func (x *GetOrCreateIdentityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_telegram_v1_user_identity_proto_msgTypes[0]
+func (x *CreateIdentityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,53 +136,53 @@ func (x *GetOrCreateIdentityRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetOrCreateIdentityRequest.ProtoReflect.Descriptor instead.
-func (*GetOrCreateIdentityRequest) Descriptor() ([]byte, []int) {
-	return file_telegram_v1_user_identity_proto_rawDescGZIP(), []int{0}
+// Deprecated: Use CreateIdentityRequest.ProtoReflect.Descriptor instead.
+func (*CreateIdentityRequest) Descriptor() ([]byte, []int) {
+	return file_telegram_v1_user_identity_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *GetOrCreateIdentityRequest) GetTelegramUserId() int64 {
+func (x *CreateIdentityRequest) GetTelegramUserId() int64 {
 	if x != nil {
 		return x.TelegramUserId
 	}
 	return 0
 }
 
-func (x *GetOrCreateIdentityRequest) GetTenantName() string {
+func (x *CreateIdentityRequest) GetTenantName() string {
 	if x != nil {
 		return x.TenantName
 	}
 	return ""
 }
 
-func (x *GetOrCreateIdentityRequest) GetBusinessType() common.TenantBusinessType {
+func (x *CreateIdentityRequest) GetBusinessType() common.TenantBusinessType {
 	if x != nil {
 		return x.BusinessType
 	}
 	return common.TenantBusinessType(0)
 }
 
-type GetOrCreateIdentityResponse struct {
+type CreateIdentityResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetOrCreateIdentityResponse) Reset() {
-	*x = GetOrCreateIdentityResponse{}
-	mi := &file_telegram_v1_user_identity_proto_msgTypes[1]
+func (x *CreateIdentityResponse) Reset() {
+	*x = CreateIdentityResponse{}
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetOrCreateIdentityResponse) String() string {
+func (x *CreateIdentityResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetOrCreateIdentityResponse) ProtoMessage() {}
+func (*CreateIdentityResponse) ProtoMessage() {}
 
-func (x *GetOrCreateIdentityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_telegram_v1_user_identity_proto_msgTypes[1]
+func (x *CreateIdentityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_telegram_v1_user_identity_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -113,24 +193,28 @@ func (x *GetOrCreateIdentityResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetOrCreateIdentityResponse.ProtoReflect.Descriptor instead.
-func (*GetOrCreateIdentityResponse) Descriptor() ([]byte, []int) {
-	return file_telegram_v1_user_identity_proto_rawDescGZIP(), []int{1}
+// Deprecated: Use CreateIdentityResponse.ProtoReflect.Descriptor instead.
+func (*CreateIdentityResponse) Descriptor() ([]byte, []int) {
+	return file_telegram_v1_user_identity_proto_rawDescGZIP(), []int{3}
 }
 
 var File_telegram_v1_user_identity_proto protoreflect.FileDescriptor
 
 const file_telegram_v1_user_identity_proto_rawDesc = "" +
 	"\n" +
-	"\x1ftelegram/v1/user/identity.proto\x12\x10telegram.v1.user\x1a\x1buser/v1/common/common.proto\"\xb0\x01\n" +
-	"\x1aGetOrCreateIdentityRequest\x12(\n" +
+	"\x1ftelegram/v1/user/identity.proto\x12\x10telegram.v1.user\x1a\x1buser/v1/common/common.proto\"B\n" +
+	"\x16ResolveIdentityRequest\x12(\n" +
+	"\x10telegram_user_id\x18\x01 \x01(\x03R\x0etelegramUserId\"\x19\n" +
+	"\x17ResolveIdentityResponse\"\xab\x01\n" +
+	"\x15CreateIdentityRequest\x12(\n" +
 	"\x10telegram_user_id\x18\x01 \x01(\x03R\x0etelegramUserId\x12\x1f\n" +
 	"\vtenant_name\x18\x02 \x01(\tR\n" +
 	"tenantName\x12G\n" +
-	"\rbusiness_type\x18\x03 \x01(\x0e2\".user.v1.common.TenantBusinessTypeR\fbusinessType\"\x1d\n" +
-	"\x1bGetOrCreateIdentityResponse2\x8d\x01\n" +
-	"\x17TelegramIdentityService\x12r\n" +
-	"\x13GetOrCreateIdentity\x12,.telegram.v1.user.GetOrCreateIdentityRequest\x1a-.telegram.v1.user.GetOrCreateIdentityResponseB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3"
+	"\rbusiness_type\x18\x03 \x01(\x0e2\".user.v1.common.TenantBusinessTypeR\fbusinessType\"\x18\n" +
+	"\x16CreateIdentityResponse2\xe6\x01\n" +
+	"\x17TelegramIdentityService\x12f\n" +
+	"\x0fResolveIdentity\x12(.telegram.v1.user.ResolveIdentityRequest\x1a).telegram.v1.user.ResolveIdentityResponse\x12c\n" +
+	"\x0eCreateIdentity\x12'.telegram.v1.user.CreateIdentityRequest\x1a(.telegram.v1.user.CreateIdentityResponseB7Z5simora/contract/proto/telegram/v1/user;telegramuserv1b\x06proto3"
 
 var (
 	file_telegram_v1_user_identity_proto_rawDescOnce sync.Once
@@ -144,18 +228,22 @@ func file_telegram_v1_user_identity_proto_rawDescGZIP() []byte {
 	return file_telegram_v1_user_identity_proto_rawDescData
 }
 
-var file_telegram_v1_user_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_telegram_v1_user_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_telegram_v1_user_identity_proto_goTypes = []any{
-	(*GetOrCreateIdentityRequest)(nil),  // 0: telegram.v1.user.GetOrCreateIdentityRequest
-	(*GetOrCreateIdentityResponse)(nil), // 1: telegram.v1.user.GetOrCreateIdentityResponse
-	(common.TenantBusinessType)(0),      // 2: user.v1.common.TenantBusinessType
+	(*ResolveIdentityRequest)(nil),  // 0: telegram.v1.user.ResolveIdentityRequest
+	(*ResolveIdentityResponse)(nil), // 1: telegram.v1.user.ResolveIdentityResponse
+	(*CreateIdentityRequest)(nil),   // 2: telegram.v1.user.CreateIdentityRequest
+	(*CreateIdentityResponse)(nil),  // 3: telegram.v1.user.CreateIdentityResponse
+	(common.TenantBusinessType)(0),  // 4: user.v1.common.TenantBusinessType
 }
 var file_telegram_v1_user_identity_proto_depIdxs = []int32{
-	2, // 0: telegram.v1.user.GetOrCreateIdentityRequest.business_type:type_name -> user.v1.common.TenantBusinessType
-	0, // 1: telegram.v1.user.TelegramIdentityService.GetOrCreateIdentity:input_type -> telegram.v1.user.GetOrCreateIdentityRequest
-	1, // 2: telegram.v1.user.TelegramIdentityService.GetOrCreateIdentity:output_type -> telegram.v1.user.GetOrCreateIdentityResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
+	4, // 0: telegram.v1.user.CreateIdentityRequest.business_type:type_name -> user.v1.common.TenantBusinessType
+	0, // 1: telegram.v1.user.TelegramIdentityService.ResolveIdentity:input_type -> telegram.v1.user.ResolveIdentityRequest
+	2, // 2: telegram.v1.user.TelegramIdentityService.CreateIdentity:input_type -> telegram.v1.user.CreateIdentityRequest
+	1, // 3: telegram.v1.user.TelegramIdentityService.ResolveIdentity:output_type -> telegram.v1.user.ResolveIdentityResponse
+	3, // 4: telegram.v1.user.TelegramIdentityService.CreateIdentity:output_type -> telegram.v1.user.CreateIdentityResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
@@ -172,7 +260,7 @@ func file_telegram_v1_user_identity_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_telegram_v1_user_identity_proto_rawDesc), len(file_telegram_v1_user_identity_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -19,6 +19,14 @@ func New() (*App, error) {
 
 	userConn, err := newUserGRPC(
 		cfg.Panel.GRPC.UserService.Address,
+		cfg.Panel.ServiceAuth.APIKey,
+	)
+	if err != nil {
+		return nil, err
+	}
+	businessConn, err := newBusinessGRPC(
+		cfg.Panel.GRPC.BusinessService.Address,
+		cfg.Panel.ServiceAuth.APIKey,
 	)
 	if err != nil {
 		return nil, err
@@ -32,6 +40,7 @@ func New() (*App, error) {
 
 	container := NewContainer(
 		userConn,
+		businessConn,
 		authService,
 	)
 

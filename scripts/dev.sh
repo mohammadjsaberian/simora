@@ -2,284 +2,520 @@
 
 set -e
 
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-ROOT_DIR=$(pwd)
+
+# ============================================================
+# Proto
+# ============================================================
+
 function proto_generate() {
-	local python="gateway/telegram/venv/bin/python"
-	local python_out="gateway/telegram/contract/proto"
-	local python_stage
-	local proto_files
 
-	if [[ ! -x "$python" ]]; then
-		echo "Telegram virtual environment is missing: $python" >&2
-		exit 1
-	fi
+  local python="$ROOT_DIR/gateway/telegram/venv/bin/python"
+  local python_out="$ROOT_DIR/gateway/telegram/contract/proto"
+  local python_stage
+  local proto_files
 
-	proto_files=()
-	while IFS= read -r proto_file; do
-		proto_files+=("$proto_file")
-	done < <(find contract/proto -type f -name '*.proto' | sort)
-	if [[ ${#proto_files[@]} -eq 0 ]]; then
-		echo "No protobuf sources found under contract/proto" >&2
-		exit 1
-	fi
+  local python_common_proto="contract/proto/user/v1/common/common.proto"
+  local python_telegram_identity_proto="contract/proto/telegram/v1/user/identity.proto"
+  local python_telegram_getme_proto="contract/proto/telegram/v1/user/getme.proto"
 
-	echo "Generating Go protobuf contracts..."
-	protoc \
-		-I contract/proto \
-		--go_out=paths=source_relative:contract/proto \
-		--go-grpc_out=paths=source_relative:contract/proto \
-		"${proto_files[@]}"
 
-	echo "Generating Python protobuf contracts for Telegram Gateway..."
-	rm -rf "$python_out"
-	mkdir -p "$python_out"
-	python_stage=$(mktemp -d)
-	trap 'rm -rf "$python_stage"' RETURN
+  if [[ ! -x "$python" ]]; then
+    echo "Telegram virtual environment is missing: $python" >&2
+    exit 1
+  fi
 
-	# Python's grpc generator derives module imports from source paths. Stage
-	# symlinks under a collision-free Python namespace while retaining
-	# contract/proto as the only source of .proto definitions. In particular,
-	# `telegram` cannot be a top-level generated package because it belongs to
-	# python-telegram-bot.
-	while IFS= read -r proto_file; do
-		relative_path=${proto_file#contract/proto/user/}
-		mkdir -p "$python_stage/user/$(dirname "$relative_path")"
-		ln -s "$ROOT_DIR/$proto_file" "$python_stage/user/$relative_path"
-	done < <(find contract/proto/user -type f -name '*.proto' | sort)
-	while IFS= read -r proto_file; do
-		relative_path=${proto_file#contract/proto/telegram/}
-		mkdir -p "$python_stage/simora_telegram/$(dirname "$relative_path")"
-		ln -s "$ROOT_DIR/$proto_file" "$python_stage/simora_telegram/$relative_path"
-	done < <(find contract/proto/telegram -type f -name '*.proto' | sort)
 
-	python_proto_files=()
-	while IFS= read -r proto_file; do
-		python_proto_files+=("${proto_file#$python_stage/}")
-	done < <(find "$python_stage" -type l -name '*.proto' | sort)
+  proto_files=()
 
-	"$python" -m grpc_tools.protoc \
-		-I "$python_stage" \
-		--python_out="$python_out" \
-		--grpc_python_out="$python_out" \
-		"${python_proto_files[@]}"
-	find "$python_out" -type d -exec touch '{}/__init__.py' \;
+  while IFS= read -r proto_file; do
+    proto_files+=("$proto_file")
+  done < <(
+    find "$ROOT_DIR/contract/proto" \
+      -type f \
+      -name '*.proto' \
+      | sort
+  )
 
-	# Install generated logical packages (user.v1 and simora_telegram.v1) into the
-	# gateway venv. This is standard Python packaging, not a PYTHONPATH shim.
-	"$python" -m pip install --quiet --no-build-isolation --force-reinstall gateway/telegram
-	find "$python_out" -maxdepth 1 -type d -name '*.egg-info' -exec rm -rf '{}' +
 
-	echo "Protobuf generation completed."
+  if [[ ${#proto_files[@]} -eq 0 ]]; then
+    echo "No protobuf sources found under contract/proto" >&2
+    exit 1
+  fi
+
+
+  # ============================================================
+  # Go
+  # ============================================================
+
+  echo "Generating Go protobuf contracts..."
+
+  protoc \
+    -I "$ROOT_DIR/contract/proto" \
+    --go_out=paths=source_relative:"$ROOT_DIR/contract/proto" \
+    --go-grpc_out=paths=source_relative:"$ROOT_DIR/contract/proto" \
+    "${proto_files[@]}"
+
+
+  # ============================================================
+  # Python
+  # ============================================================
+
+  echo "Generating Python protobuf contracts for Telegram Gateway..."
+
+
+  # IMPORTANT:
+  # Never remove gateway/telegram itself.
+  # Only generated protobuf files are removed.
+
+  rm -rf "$python_out"
+
+  mkdir -p "$python_out"
+
+
+  python_stage="$(mktemp -d)"
+
+  trap 'rm -rf "$python_stage"' EXIT
+
+
+  # ============================================================
+  # Stage common.proto
+  #
+  # Generated package:
+  #
+  # user.v1.common
+  # ============================================================
+
+  mkdir -p "$python_stage/user/v1/common"
+
+  ln -s \
+    "$ROOT_DIR/$python_common_proto" \
+    "$python_stage/user/v1/common/common.proto"
+
+
+  # ============================================================
+  # Stage Telegram protos under simora_telegram
+  #
+  # We intentionally do NOT generate a top-level "telegram"
+  # Python package because python-telegram-bot owns that namespace.
+  #
+  # Generated package:
+  #
+  # simora_telegram.v1.user
+  # ============================================================
+
+  mkdir -p "$python_stage/simora_telegram/v1/user"
+
+
+  ln -s \
+    "$ROOT_DIR/$python_telegram_identity_proto" \
+    "$python_stage/simora_telegram/v1/user/identity.proto"
+
+
+  ln -s \
+    "$ROOT_DIR/$python_telegram_getme_proto" \
+    "$python_stage/simora_telegram/v1/user/getme.proto"
+
+
+  # ============================================================
+  # Generate common
+  # ============================================================
+
+  "$python" -m grpc_tools.protoc \
+    -I "$python_stage" \
+    --python_out="$python_out" \
+    user/v1/common/common.proto
+
+
+  # ============================================================
+  # Generate Telegram Identity
+  # ============================================================
+
+  "$python" -m grpc_tools.protoc \
+    -I "$python_stage" \
+    --python_out="$python_out" \
+    --grpc_python_out="$python_out" \
+    simora_telegram/v1/user/identity.proto
+
+
+  # ============================================================
+  # Generate Telegram GetMe
+  # ============================================================
+
+  "$python" -m grpc_tools.protoc \
+    -I "$python_stage" \
+    --python_out="$python_out" \
+    --grpc_python_out="$python_out" \
+    simora_telegram/v1/user/getme.proto
+
+
+  # ============================================================
+  # Python packages
+  # ============================================================
+
+  find "$python_out" \
+    -type d \
+    -exec touch '{}/__init__.py' \;
+
+
+  echo "Python protobuf generation completed."
 }
+
+
+# ============================================================
+# Tests
+# ============================================================
 
 function test_all() {
 
-	case $2 in
+  cd "$ROOT_DIR"
 
-	"")
-		echo "Running all tests..."
+  case "$2" in
 
-		# The integration packages share a PostgreSQL schema and intentionally
-		# truncate it between cases, so they must not run concurrently.
-		go test -p 1 ./...
-		;;
+    "")
 
+      echo "Running all tests..."
 
-	user-integrate)
+      # Integration tests share PostgreSQL schema.
+      go test -p 1 ./...
 
-		echo "Running user use-case integration tests..."
-
-    go test ./internal/user/application/... -v
-
-		;;
+      ;;
 
 
-	user)
+    user-integrate)
 
-		echo "Running user service tests..."
+      echo "Running user use-case integration tests..."
 
-		go test ./internal/user/... -v
+      go test ./internal/user/application/... -v
 
-		;;
-
-
-	panel)
-
-		echo "Running panel tests..."
-
-		go test ./internal/panel/... -v
-
-		;;
+      ;;
 
 
-	*)
+    user)
 
-		echo "Unknown test target: $2"
+      echo "Running user service tests..."
 
-		echo "
+      go test ./internal/user/... -v
+
+      ;;
+
+
+    business)
+
+      echo "Running business service tests..."
+
+      go test ./internal/business/... -v
+
+      ;;
+
+
+    panel)
+
+      echo "Running panel tests..."
+
+      go test ./internal/panel/... -v
+
+      ;;
+
+
+    *)
+
+      echo "Unknown test target: $2"
+
+      echo "
 Available:
 
 user-integrate
 user
+business
 panel
 "
 
-		exit 1
+      exit 1
 
-		;;
+      ;;
 
-	esac
+  esac
 }
 
 
+# ============================================================
+# User Service
+# ============================================================
 
-function run_user_grpc() {
+function run_user() {
 
-	echo "Starting User gRPC Server..."
+  echo "Starting User Service..."
 
-	go run ./internal/user/cmd/server
+  cd "$ROOT_DIR"
 
+  go run internal/user/cmd/main.go
 }
 
 
+# ============================================================
+# User Scheduler
+# ============================================================
 
 function run_user_scheduler() {
 
-	echo "Starting User Scheduler..."
+  echo "Starting User Scheduler..."
 
-	go run ./internal/user/cmd/scheduler
+  cd "$ROOT_DIR"
 
+  go run ./internal/user/cmd/scheduler
 }
 
 
+# ============================================================
+# Business Service
+# ============================================================
+
+function run_business() {
+
+  echo "Starting Business Service..."
+
+  cd "$ROOT_DIR"
+
+  go run internal/business/cmd/server/main.go
+}
+
+
+# ============================================================
+# Panel Service
+# ============================================================
 
 function run_panel() {
 
-	echo "Starting Panel..."
+  echo "Starting Panel..."
 
-	go run ./internal/panel/cmd/server
+  cd "$ROOT_DIR"
 
+  go run ./internal/panel/cmd/server
 }
 
 
+# ============================================================
+# Frontend
+# ============================================================
+
+function run_frontend() {
+
+  echo "Starting Frontend..."
+
+  cd "$ROOT_DIR/front_end/pwa"
+
+  npm run dev
+}
+
+
+# ============================================================
+# Build
+# ============================================================
 
 function build_all() {
 
-	echo "Building services..."
+  echo "Building services..."
 
-	go build ./internal/user/cmd/server
-	go build ./internal/panel/cmd
+  cd "$ROOT_DIR"
 
-	echo "Build completed"
+  echo "Building User Service..."
+  go build ./internal/user/cmd
 
+  echo "Building Business Service..."
+  go build ./internal/business/cmd/server
+
+  echo "Building Panel Service..."
+  go build ./internal/panel/cmd/server
+
+  echo "Build completed."
 }
 
 
+# ============================================================
+# Swagger
+# ============================================================
 
 function swagger() {
 
-	echo "Generating swagger..."
+  echo "Generating swagger..."
 
-	$(go env GOPATH)/bin/swag init \
-	-g internal/panel/cmd/server/main.go \
-	-o internal/panel/docs \
-	--parseDependency \
-	--parseInternal
+  cd "$ROOT_DIR"
 
+  "$(go env GOPATH)/bin/swag" init \
+    -g internal/panel/cmd/server/main.go \
+    -o internal/panel/docs \
+    --parseDependency \
+    --parseInternal
 
-	echo "Swagger generated"
-
+  echo "Swagger generated."
 }
 
 
+# ============================================================
+# Help
+# ============================================================
 
 function help() {
 
-	echo "
+  echo "
 Usage:
 
-./scripts/dev.sh command
+  ./scripts/dev.sh <command>
 
 
 Commands:
 
-proto               Generate protobuf files
+  proto
+      Generate protobuf files
 
-test                Run all tests
 
-test user           Run user tests
+Tests:
 
-test user-integrate Run register integration tests
+  test
+      Run all tests
 
-test panel          Run panel tests
+  test user
+      Run User Service tests
 
-user                Run user grpc server
+  test user-integrate
+      Run User integration tests
 
-panel               Run panel service
+  test business
+      Run Business Service tests
 
-swagger             Generate swagger docs
+  test panel
+      Run Panel Service tests
 
-build               Build services
 
+Services:
+
+  user
+      Run User Service
+
+  user-scheduler
+      Run User Scheduler
+
+  business
+      Run Business Service
+
+  panel
+      Run Panel Service
+
+  front
+      Run Frontend
+
+  frontend
+      Run Frontend
+
+
+Development:
+
+  swagger
+      Generate Swagger docs
+
+  build
+      Build Go services
+
+  all
+      Generate proto, run all tests and build
 "
-
 }
 
 
+# ============================================================
+# Command Router
+# ============================================================
 
-case $1 in
+case "$1" in
 
-test)
+  test)
 
-	test_all "$@"
-	;;
+    test_all "$@"
 
-
-proto)
-
-	proto_generate
-	;;
+    ;;
 
 
-user)
+  proto)
 
-	run_user_grpc
-	;;
+    proto_generate
 
-
-panel)
-
-	run_panel
-	;;
+    ;;
 
 
-swagger)
+  user)
 
-	swagger
-	;;
+    run_user
 
-
-build)
-
-	build_all
-	;;
+    ;;
 
 
-all)
+  user-scheduler|scheduler)
 
-	proto_generate
+    run_user_scheduler
 
-	test_all "$@"
-
-	build_all
-
-	;;
+    ;;
 
 
-*)
+  business)
 
-	help
-	;;
+    run_business
+
+    ;;
+
+
+  panel)
+
+    run_panel
+
+    ;;
+
+
+  front|frontend)
+
+    run_frontend
+
+    ;;
+
+
+  swagger)
+
+    swagger
+
+    ;;
+
+
+  build)
+
+    build_all
+
+    ;;
+
+
+  all)
+
+    proto_generate
+    test_all "$@"
+    build_all
+
+    ;;
+
+
+  help|-h|--help|"")
+
+    help
+
+    ;;
+
+
+  *)
+
+    echo "Unknown command: $1"
+    echo
+    help
+    exit 1
+
+    ;;
 
 esac

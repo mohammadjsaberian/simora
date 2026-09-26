@@ -25,13 +25,27 @@ vendor/
 # Build output
 /bin/
 /build/
+# ======================
+# Python
+# ======================
+**/.venv/
+**/venv/
 
+__pycache__/
+*.py[cod]
 
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.env
+.env.*
+
+# Telegram Gateway
 # ======================
 # Environment & Secrets
 # ======================
-.env
-.env.*
+
 !.env.example
 
 *.key

@@ -1,4 +1,17 @@
 import logging
+import sys
+from pathlib import Path
+
+
+# Generated protobuf packages live here.
+PROTO_PATH = (
+    Path(__file__).resolve().parent
+    / "contract"
+    / "proto"
+)
+
+sys.path.insert(0, str(PROTO_PATH))
+
 
 from .app import TelegramGateway
 from .config import Config

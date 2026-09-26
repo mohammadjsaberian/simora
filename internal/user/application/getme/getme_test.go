@@ -2,6 +2,7 @@ package getme_test
 
 import (
 	"context"
+	"log"
 	"os"
 	"testing"
 	"time"
@@ -23,9 +24,12 @@ import (
 	userservice "simora/internal/user/service/user"
 
 	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
+	"simora/pkg/testdb"
 )
 
+// TODO->fix this test
 var (
 	testDB *psql.PsqlDB
 
@@ -38,14 +42,24 @@ var (
 )
 
 func TestMain(m *testing.M) {
+	var cfg config.Config
 
-	cfg := config.Load(
+	if err := configloader.Load(
 		"../../../../env/user.yml",
-	)
+		&cfg,
+	); err != nil {
+		log.Fatalf("failed to load config: %v", err)
+	}
 
-	testDB = psql.New(
-		cfg.User.DB.PostgreSQL,
-	)
+	dbConfig := cfg.User.DB.PostgreSQL
+	dbConfig.DBName += "_test"
+	if err := testdb.PreparePostgreSQL(testdb.PostgreSQLConfig{
+		Host: dbConfig.Host, Port: dbConfig.Port, Username: dbConfig.Username,
+		Password: dbConfig.Password, DBName: dbConfig.DBName, SSLMode: dbConfig.SSLMode,
+	}, "internal/user/repository/psql/migrations"); err != nil {
+		log.Fatalf("failed to prepare user test database: %v", err)
+	}
+	testDB = psql.New(dbConfig)
 
 	setup()
 
@@ -57,11 +71,8 @@ func TestMain(m *testing.M) {
 }
 
 func setup() {
-
 	userRepo := userrepo.New(testDB)
-
 	tenantRepo := tenantrepo.New(testDB)
-
 	roleRepo := rolerepo.New(testDB)
 
 	userService = userservice.New(
@@ -92,6 +103,8 @@ func setup() {
 		tenantService,
 		roleService,
 		authService,
+		register.NopEventPublisher{},
+		register.BusinessBootstrap{Currency: "IRR", Timezone: "Asia/Tehran"},
 		txManager,
 	)
 
@@ -99,13 +112,13 @@ func setup() {
 		userService,
 		tenantService,
 		roleService,
+		getme.BusinessBootstrap{Currency: "IRR", Timezone: "Asia/Tehran"},
 	)
 
 	ctx = context.Background()
 }
 
 func cleanup() {
-
 	_, err := testDB.Conn().Exec(`
 		TRUNCATE
 			users,
@@ -120,7 +133,6 @@ func cleanup() {
 }
 
 func TestGetMe_Success(t *testing.T) {
-
 	cleanup()
 
 	registerResp, err := registerUC.Register(
@@ -134,39 +146,29 @@ func TestGetMe_Success(t *testing.T) {
 	)
 
 	require.NoError(t, err)
+	require.NotZero(t, registerResp.User.ID)
+	require.NotZero(t, registerResp.Tenant.ID)
 
-	// Register must return a valid user ID.
-	require.NotZero(
-		t,
-		registerResp.User.ID,
-	)
-
-	// Verify UserService.GetByID directly.
 	user, err := userService.GetByID(
 		ctx,
 		registerResp.User.ID,
 	)
 
 	require.NoError(t, err)
-
 	require.Equal(
 		t,
 		registerResp.User.ID,
 		user.ID,
 	)
 
-	// Verify GetMe use case.
 	result, err := getMeUC.GetMe(
 		ctx,
 		registerResp.User.ID,
 	)
 
 	require.NoError(t, err)
-	t.Logf(
-		"register user id=%d, getme user id=%d",
-		registerResp.User.ID,
-		result.ID,
-	)
+	require.NotNil(t, result)
+
 	require.Equal(
 		t,
 		registerResp.User.ID,
@@ -183,6 +185,8 @@ func TestGetMe_Success(t *testing.T) {
 		t,
 		result.Tenant.Name,
 	)
+	require.Equal(t, "IRR", result.Tenant.Currency)
+	require.Equal(t, "Asia/Tehran", result.Tenant.Timezone)
 
 	require.NotEmpty(
 		t,
@@ -191,7 +195,6 @@ func TestGetMe_Success(t *testing.T) {
 }
 
 func TestGetMe_UserNotFound(t *testing.T) {
-
 	cleanup()
 
 	_, err := getMeUC.GetMe(

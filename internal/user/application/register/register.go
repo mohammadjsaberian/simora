@@ -2,9 +2,11 @@ package register
 
 import (
 	"context"
-	"simora/pkg/convertor"
 
+	"simora/contract/events"
 	"simora/internal/user/entity"
+
+	"simora/pkg/convertor"
 )
 
 func (s *Service) Register(
@@ -62,6 +64,20 @@ func (s *Service) Register(
 		},
 	)
 
+	if err != nil {
+		return RegisterResponse{}, err
+	}
+
+	err = s.eventPublisher.PublishTenantCreated(
+		ctx,
+		events.TenantCreated{
+			TenantID:     tenant.ID,
+			Name:         tenant.Name,
+			BusinessType: string(tenant.BusinessType),
+			Currency:     s.bootstrap.Currency,
+			Timezone:     s.bootstrap.Timezone,
+		},
+	)
 	if err != nil {
 		return RegisterResponse{}, err
 	}

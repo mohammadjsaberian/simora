@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package business.v1.product;
+
+option go_package = "simora/contract/proto/business/v1/product;productv1";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service ProductService {
+  rpc CreateProduct(CreateProductRequest) returns (ProductResponse);
+  rpc GetProduct(GetProductRequest) returns (ProductResponse);
+  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
+  rpc UpdateProduct(UpdateProductRequest) returns (ProductResponse);
+  rpc DeleteProduct(DeleteProductRequest) returns (google.protobuf.Empty);
+}
+
+enum ProductStatus {
+  PRODUCT_STATUS_UNSPECIFIED = 0;
+  PRODUCT_STATUS_ACTIVE = 1;
+  PRODUCT_STATUS_INACTIVE = 2;
+}
+
+message Product {
+  uint64 id = 1;
+  uint64 business_id = 2;
+  string name = 3;
+  optional string description = 4;
+  reserved 5;
+  int64 unit_price = 6;
+  int64 unit_cost = 7;
+  ProductStatus status = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  uint64 category_id = 11;
+}
+
+message CreateProductRequest {
+  string name = 1;
+  optional string description = 2;
+  reserved 3;
+  int64 unit_price = 4;
+  int64 unit_cost = 5;
+  ProductStatus status = 6;
+  uint64 category_id = 7;
+}
+
+message GetProductRequest {
+  uint64 id = 1;
+}
+
+message ListProductsRequest {}
+
+message ListProductsResponse {
+  repeated Product products = 1;
+}
+
+message UpdateProductRequest {
+  uint64 id = 1;
+  string name = 2;
+  optional string description = 3;
+  reserved 4;
+  int64 unit_price = 5;
+  int64 unit_cost = 6;
+  ProductStatus status = 7;
+  uint64 category_id = 8;
+}
+
+message DeleteProductRequest {
+  uint64 id = 1;
+}
+
+message ProductResponse {
+  Product product = 1;
+}

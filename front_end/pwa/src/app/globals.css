@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f5f6fb;
+  --foreground: #20202a;
+  --muted-foreground: #747487;
+  --surface: rgba(255, 255, 255, 0.66);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --dialog: rgba(250, 250, 253, 0.96);
+  --input: rgba(255, 255, 255, 0.72);
+  --line: rgba(78, 74, 112, 0.12);
+  --primary: #7568f8;
+  --primary-soft: rgba(117, 104, 248, 0.14);
+  --secondary: #2fb99b;
+  --danger: #cb4b63;
+  --danger-soft: rgba(203, 75, 99, 0.12);
+  --ring: rgba(117, 104, 248, 0.55);
+  --glow-one: rgba(117, 104, 248, 0.18);
+  --glow-two: rgba(47, 185, 155, 0.13);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #17171f;
+  --foreground: #f1f0f8;
+  --muted-foreground: #aaa8bb;
+  --surface: rgba(38, 37, 51, 0.66);
+  --surface-strong: rgba(48, 46, 63, 0.9);
+  --dialog: rgba(31, 30, 42, 0.97);
+  --input: rgba(44, 42, 58, 0.8);
+  --line: rgba(217, 213, 255, 0.11);
+  --primary: #9489ff;
+  --primary-soft: rgba(148, 137, 255, 0.15);
+  --secondary: #63d6bc;
+  --danger: #ff8499;
+  --danger-soft: rgba(255, 132, 153, 0.12);
+  --ring: rgba(148, 137, 255, 0.55);
+  --glow-one: rgba(117, 104, 248, 0.15);
+  --glow-two: rgba(47, 185, 155, 0.1);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { min-height: 100%; background: var(--background); }
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% -5%, var(--glow-one), transparent 36rem),
+    radial-gradient(circle at 95% 18%, var(--glow-two), transparent 30rem),
+    var(--background);
+  color: var(--foreground);
+  font-family: "Inter Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="fa-IR"] body {
+  font-family: "Vazirmatn Variable", system-ui, sans-serif;
+}
+
+button, input, textarea, select { font: inherit; }
+
+::selection { background: var(--primary-soft); color: var(--foreground); }
+
+.glass-card {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 24px 70px -42px rgba(31, 29, 61, 0.42);
+  backdrop-filter: blur(22px);
+}
+
+.soft-enter { animation: soft-enter 420ms cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes soft-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

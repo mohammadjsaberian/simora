@@ -47,5 +47,7 @@ func (c *Client) GetMe(
 			ID:   resp.GetRole().GetId(),
 			Name: resp.GetRole().GetName(),
 		},
+		BusinessCurrency: resp.GetBusinessCurrency(),
+		BusinessTimezone: resp.GetBusinessTimezone(),
 	}, nil
 }

@@ -2,6 +2,7 @@ package refresh_test
 
 import (
 	"context"
+	"log"
 	"os"
 	"testing"
 	"time"
@@ -10,7 +11,6 @@ import (
 
 	"simora/internal/user/application/refresh"
 	"simora/internal/user/application/register"
-
 	"simora/internal/user/config"
 	"simora/internal/user/entity"
 	"simora/internal/user/repository/psql"
@@ -24,7 +24,9 @@ import (
 	userservice "simora/internal/user/service/user"
 
 	"simora/pkg/auth"
+	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
+	"simora/pkg/testdb"
 )
 
 var (
@@ -37,12 +39,24 @@ var (
 )
 
 func TestMain(m *testing.M) {
+	var cfg config.Config
 
-	cfg := config.Load("../../../../env/user.yml")
+	if err := configloader.Load(
+		"../../../../env/user.yml",
+		&cfg,
+	); err != nil {
+		log.Fatalf("failed to load config: %v", err)
+	}
 
-	testDB = psql.New(
-		cfg.User.DB.PostgreSQL,
-	)
+	dbConfig := cfg.User.DB.PostgreSQL
+	dbConfig.DBName += "_test"
+	if err := testdb.PreparePostgreSQL(testdb.PostgreSQLConfig{
+		Host: dbConfig.Host, Port: dbConfig.Port, Username: dbConfig.Username,
+		Password: dbConfig.Password, DBName: dbConfig.DBName, SSLMode: dbConfig.SSLMode,
+	}, "internal/user/repository/psql/migrations"); err != nil {
+		log.Fatalf("failed to prepare user test database: %v", err)
+	}
+	testDB = psql.New(dbConfig)
 
 	setup()
 
@@ -54,7 +68,6 @@ func TestMain(m *testing.M) {
 }
 
 func setup() {
-
 	tenantRepo := tenantrepo.New(testDB)
 	roleRepo := rolerepo.New(testDB)
 	userRepo := userrepo.New(testDB)
@@ -87,6 +100,8 @@ func setup() {
 		tenantService,
 		roleService,
 		tokenService,
+		register.NopEventPublisher{},
+		register.BusinessBootstrap{Currency: "IRR", Timezone: "Asia/Tehran"},
 		txManager,
 	)
 
@@ -99,7 +114,6 @@ func setup() {
 }
 
 func cleanup() {
-
 	_, err := testDB.Conn().Exec(`
 		TRUNCATE
 			users,
@@ -114,7 +128,6 @@ func cleanup() {
 }
 
 func TestRefreshToken_Success(t *testing.T) {
-
 	cleanup()
 
 	registerResp, err := registerUC.Register(
@@ -128,20 +141,15 @@ func TestRefreshToken_Success(t *testing.T) {
 	)
 
 	require.NoError(t, err)
+	require.NotZero(t, registerResp.User.ID)
 
-	// activate user for refresh flow
 	_, err = testDB.Conn().Exec(`
 		UPDATE users
 		SET status = 'active'
 		WHERE id = $1
-	`,
-		registerResp.User.ID,
-	)
+	`, registerResp.User.ID)
 
-	require.NoError(
-		t,
-		err,
-	)
+	require.NoError(t, err)
 
 	resp, err := refreshUC.Refresh(
 		ctx,
@@ -150,23 +158,12 @@ func TestRefreshToken_Success(t *testing.T) {
 		},
 	)
 
-	require.NoError(
-		t,
-		err,
-	)
-
-	require.NotEmpty(
-		t,
-		resp.AccessToken,
-	)
-
-	require.NotEmpty(
-		t,
-		resp.RefreshToken,
-	)
+	require.NoError(t, err)
+	require.NotEmpty(t, resp.AccessToken)
+	require.NotEmpty(t, resp.RefreshToken)
 }
-func TestRefreshToken_InvalidToken(t *testing.T) {
 
+func TestRefreshToken_InvalidToken(t *testing.T) {
 	cleanup()
 
 	_, err := refreshUC.Refresh(
@@ -180,7 +177,6 @@ func TestRefreshToken_InvalidToken(t *testing.T) {
 }
 
 func TestRefreshToken_AccessTokenInsteadOfRefresh(t *testing.T) {
-
 	cleanup()
 
 	registerResp, err := registerUC.Register(
@@ -206,7 +202,6 @@ func TestRefreshToken_AccessTokenInsteadOfRefresh(t *testing.T) {
 }
 
 func TestRefreshToken_EmptyToken(t *testing.T) {
-
 	cleanup()
 
 	_, err := refreshUC.Refresh(

@@ -1,0 +1,231 @@
+syntax = "proto3";
+
+package business.v1.state;
+
+option go_package = "simora/contract/proto/business/v1/state;statev1";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service BusinessStateService {
+  rpc GetQuestionnaire(GetQuestionnaireRequest) returns (QuestionnaireResponse);
+  rpc PutAnswer(PutAnswerRequest) returns (QuestionnaireResponse);
+  rpc CompleteQuestionnaire(GetQuestionnaireRequest) returns (QuestionnaireResponse);
+  rpc UpsertObservation(UpsertObservationRequest) returns (ObservationResponse);
+  rpc ListObservations(ListObservationsRequest) returns (ListObservationsResponse);
+  rpc UpsertCategoryEconomics(UpsertCategoryEconomicsRequest) returns (CategoryEconomicsResponse);
+  rpc ListCategoryEconomics(ListCategoryEconomicsRequest) returns (ListCategoryEconomicsResponse);
+  rpc GetBusinessSnapshot(google.protobuf.Empty) returns (BusinessSnapshotResponse);
+  // Trusted service-to-service boundary for the future Simulation service.
+  // This RPC is never exposed by Panel HTTP.
+  rpc GetBusinessSnapshotForTenant(GetBusinessSnapshotForTenantRequest) returns (BusinessSnapshotResponse);
+}
+
+enum QuestionnaireMode {
+  QUESTIONNAIRE_MODE_UNSPECIFIED = 0;
+  QUESTIONNAIRE_MODE_ONBOARDING = 1;
+  QUESTIONNAIRE_MODE_MONTHLY_CHECKIN = 2;
+  QUESTIONNAIRE_MODE_DATA_COMPLETION = 3;
+}
+
+enum QuestionnaireStatus {
+  QUESTIONNAIRE_STATUS_UNSPECIFIED = 0;
+  QUESTIONNAIRE_STATUS_IN_PROGRESS = 1;
+  QUESTIONNAIRE_STATUS_COMPLETE = 2;
+}
+
+enum QuestionType {
+  QUESTION_TYPE_UNSPECIFIED = 0;
+  QUESTION_TYPE_SINGLE_CHOICE = 1;
+  QUESTION_TYPE_MULTI_CHOICE = 2;
+  QUESTION_TYPE_TEXT = 3;
+  QUESTION_TYPE_NUMBER = 4;
+  QUESTION_TYPE_MONEY = 5;
+  QUESTION_TYPE_PERCENTAGE = 6;
+  QUESTION_TYPE_BOOLEAN = 7;
+}
+
+enum QuestionImportance {
+  QUESTION_IMPORTANCE_UNSPECIFIED = 0;
+  QUESTION_IMPORTANCE_REQUIRED = 1;
+  QUESTION_IMPORTANCE_RECOMMENDED = 2;
+  QUESTION_IMPORTANCE_OPTIONAL = 3;
+}
+
+enum DataQuality {
+  DATA_QUALITY_UNSPECIFIED = 0;
+  DATA_QUALITY_EXACT = 1;
+  DATA_QUALITY_APPROXIMATE = 2;
+  DATA_QUALITY_UNKNOWN = 3;
+  DATA_QUALITY_SKIPPED = 4;
+}
+
+message QuestionOption { string value = 1; string label_key = 2; }
+message Answer {
+  string value_json = 1;
+  DataQuality quality = 2;
+  string source = 3;
+  google.protobuf.Timestamp observed_at = 4;
+}
+message Question {
+  string id = 1;
+  QuestionType type = 2;
+  string label_key = 3;
+  string hint_key = 4;
+  string section = 5;
+  QuestionImportance importance = 6;
+  repeated QuestionOption options = 7;
+  bool allow_unknown = 8;
+  bool allow_approximate = 9;
+  optional Answer answer = 10;
+  int32 max_selections = 11;
+  bool allow_other_text = 12;
+}
+message Questionnaire {
+  uint64 id = 1;
+  QuestionnaireMode mode = 2;
+  string period = 3;
+  QuestionnaireStatus status = 4;
+  string current_question_id = 5;
+  repeated Question questions = 6;
+  int32 completed_count = 7;
+  int32 total_count = 8;
+}
+message GetQuestionnaireRequest { QuestionnaireMode mode = 1; string period = 2; }
+message PutAnswerRequest {
+  QuestionnaireMode mode = 1;
+  string period = 2;
+  string question_id = 3;
+  string value_json = 4;
+  DataQuality quality = 5;
+}
+message QuestionnaireResponse { Questionnaire questionnaire = 1; }
+
+message Observation {
+  uint64 id = 1;
+  string domain = 2;
+  string metric = 3;
+  string period = 4;
+  optional uint64 category_id = 5;
+  optional uint64 product_id = 6;
+  string dimension = 7;
+  optional int64 amount_minor = 8;
+  optional int64 value_milli = 9;
+  string unit = 10;
+  optional int32 rate_basis_points = 11;
+  optional string text_value = 12;
+  string source = 13;
+  DataQuality quality = 14;
+  google.protobuf.Timestamp observed_at = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp updated_at = 17;
+}
+message UpsertObservationRequest {
+  string domain = 1;
+  string metric = 2;
+  string period = 3;
+  optional uint64 category_id = 4;
+  optional uint64 product_id = 5;
+  string dimension = 6;
+  optional int64 amount_minor = 7;
+  optional int64 value_milli = 8;
+  string unit = 9;
+  optional int32 rate_basis_points = 10;
+  optional string text_value = 11;
+  string source = 12;
+  DataQuality quality = 13;
+  google.protobuf.Timestamp observed_at = 14;
+}
+message ListObservationsRequest { string domain = 1; string period = 2; }
+message ObservationResponse { Observation observation = 1; }
+message ListObservationsResponse { repeated Observation observations = 1; }
+
+message CategoryEconomics {
+  uint64 id = 1;
+  uint64 category_id = 2;
+  string period = 3;
+  optional int64 average_selling_price_minor = 4;
+  optional int64 average_direct_cost_minor = 5;
+  optional int64 volume_milli = 6;
+  string volume_unit = 7;
+  optional int64 revenue_minor = 8;
+  string coverage = 9;
+  string source = 10;
+  DataQuality quality = 11;
+}
+message UpsertCategoryEconomicsRequest {
+  uint64 category_id = 1;
+  string period = 2;
+  optional int64 average_selling_price_minor = 3;
+  optional int64 average_direct_cost_minor = 4;
+  optional int64 volume_milli = 5;
+  string volume_unit = 6;
+  optional int64 revenue_minor = 7;
+  string coverage = 8;
+  string source = 9;
+  DataQuality quality = 10;
+}
+message ListCategoryEconomicsRequest { string period = 1; }
+message CategoryEconomicsResponse { CategoryEconomics economics = 1; }
+message ListCategoryEconomicsResponse { repeated CategoryEconomics economics = 1; }
+
+message SnapshotProfile {
+  uint64 id = 1;
+  string name = 2;
+  string business_type = 3;
+  optional string business_subtype = 4;
+  string business_model = 5;
+  string granularity = 6;
+  optional string country = 7;
+  string currency = 8;
+  string timezone = 9;
+  optional string stage = 10;
+  optional string approximate_size = 11;
+  bool setup_completed = 12;
+}
+message OfferingGroupSnapshot { uint64 id = 1; string name = 2; }
+message OfferingSnapshot {
+  uint64 id = 1; uint64 category_id = 2; string name = 3;
+  optional string description = 4; int64 unit_price = 5; int64 unit_cost = 6; string status = 7;
+}
+message QualitySummary {
+  int32 profile_completeness = 1;
+  int32 financial_baseline = 2;
+  int32 cost_structure = 3;
+  int32 demand_data = 4;
+  int32 economic_context = 5;
+  int32 overall_completeness = 6;
+  int32 data_confidence = 7;
+  int32 simulation_readiness = 8;
+  repeated string recommendations = 9;
+}
+message MonthlySummary {
+  string period = 1;
+  string status = 2;
+  repeated string missing = 3;
+  string next_recommendation = 4;
+}
+message BehaviorProfile {
+  repeated string cost_drivers = 1;
+  optional string cost_drivers_other = 2;
+  string cost_impact_lag = 3;
+  string repricing_lag = 4;
+  string capacity_flexibility = 5;
+  string critical_resource_dependency = 6;
+}
+message BusinessSnapshot {
+  SnapshotProfile profile = 1;
+  repeated string capabilities = 2;
+  repeated OfferingGroupSnapshot offering_groups = 3;
+  repeated OfferingSnapshot offerings = 4;
+  repeated CategoryEconomics category_economics = 5;
+  repeated Observation observations = 6;
+  QualitySummary quality = 7;
+  MonthlySummary monthly = 8;
+  google.protobuf.Timestamp generated_at = 9;
+  string aggregation_semantics = 10;
+  BehaviorProfile behavior_profile = 11;
+  repeated MonthlySummary monthly_history = 12;
+}
+message BusinessSnapshotResponse { BusinessSnapshot snapshot = 1; }
+message GetBusinessSnapshotForTenantRequest { uint64 tenant_id = 1; }
