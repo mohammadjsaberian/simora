@@ -17,6 +17,8 @@ type Tenant struct {
 	ID           uint64
 	Name         string
 	BusinessType entity.TenantBusinessType
+	Currency     string
+	Timezone     string
 }
 
 type Role struct {

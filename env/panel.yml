@@ -5,10 +5,12 @@ panel:
   grpc:
     user_service:
       address: 127.0.0.1:50051
+    business_service:
+      address: 127.0.0.1:50052
 
   jwt:
     secret: your-super-secret-key
-    access_ttl: 15m
+    access_ttl: 3m
     refresh_ttl: 720h
 
   service_auth:

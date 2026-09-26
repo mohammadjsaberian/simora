@@ -15,9 +15,12 @@ func NewHTTPServer(
 
 	e := echo.New()
 
-	panelhttp.UserRoutes(
+	panelhttp.Routes(
 		e,
 		c.UserHandler,
+		c.ProductHandler,
+		c.CategoryHandler,
+		c.BusinessHandler,
 		authService,
 	)
 

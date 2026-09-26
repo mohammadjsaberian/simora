@@ -27,6 +27,7 @@ import (
 	configloader "simora/pkg/config"
 	"simora/pkg/hasher"
 	"simora/pkg/richerror"
+	"simora/pkg/testdb"
 )
 
 var (
@@ -56,9 +57,15 @@ func TestMain(m *testing.M) {
 		log.Fatalf("failed to load config: %v", err)
 	}
 
-	testDB = psql.New(
-		cfg.User.DB.PostgreSQL,
-	)
+	dbConfig := cfg.User.DB.PostgreSQL
+	dbConfig.DBName += "_test"
+	if err := testdb.PreparePostgreSQL(testdb.PostgreSQLConfig{
+		Host: dbConfig.Host, Port: dbConfig.Port, Username: dbConfig.Username,
+		Password: dbConfig.Password, DBName: dbConfig.DBName, SSLMode: dbConfig.SSLMode,
+	}, "internal/user/repository/psql/migrations"); err != nil {
+		log.Fatalf("failed to prepare user test database: %v", err)
+	}
+	testDB = psql.New(dbConfig)
 
 	setup()
 

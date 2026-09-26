@@ -42,3 +42,16 @@ func VerifyServiceAPIKey(
 
 	return errServiceAuthenticationRequired
 }
+
+func VerifyServiceAPIKeyFor(ctx context.Context, expected map[string]string, serviceNames ...string) error {
+	actual, err := ServiceAPIKeyFromContext(ctx)
+	if err != nil {
+		return err
+	}
+	for _, name := range serviceNames {
+		if expected[name] != "" && actual == expected[name] {
+			return nil
+		}
+	}
+	return errServiceAuthenticationRequired
+}

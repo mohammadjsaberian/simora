@@ -1,0 +1,2 @@
+import {ObservationPage} from "@/features/workspace/observation-page";
+export default function Page() {return <ObservationPage domain="CUSTOMER" metrics={[{metric: "ACTIVE_CUSTOMERS", kind: "quantity", defaultUnit: "CUSTOMER"}, {metric: "NEW_CUSTOMERS", kind: "quantity", defaultUnit: "CUSTOMER"}, {metric: "RETURNING_CUSTOMERS", kind: "quantity", defaultUnit: "CUSTOMER"}, {metric: "CHURN_RATE", kind: "rate"}]} />;}

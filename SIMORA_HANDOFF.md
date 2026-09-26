@@ -1,136 +1,61 @@
-# SIMORA — PROJECT HANDOFF
+# SIMORA --- PROJECT HANDOFF
 
-> This document is the canonical handoff context for continuing the Simora project in another ChatGPT account/session.
+> **Canonical architecture handoff --- Business-State Architecture**
 >
-> **Important:** Do not redesign the project from scratch unless explicitly requested. Treat the decisions in this document as the current source of truth, while recognizing that the actual repository may contain implementation details that must be inspected before modifying code.
+> This document is the current source of truth for continuing Simora in
+> another ChatGPT/Codex session. Always inspect the actual repository
+> before changing code. Do not redesign the system from scratch unless
+> explicitly requested.
 
----
+------------------------------------------------------------------------
 
 # 1. Project Identity
 
-## Name
+**Name:** Simora\
+**Repository:** `mhmdjvdsbrn/simora`
 
-**Simora**
+Simora is intended to be both a serious engineering portfolio project
+and a potentially real product.
 
-Previous/internal name:
+> **Simora is a Telegram-first business simulation and decision-support
+> platform.**
 
-* Finance-OS
-* user-service was originally developed as a separate identity/user-oriented component
-* the project was later renamed/pivoted to **Simora**
+Telegram is an interface/channel, not the domain.
 
-GitHub repository:
+------------------------------------------------------------------------
 
-```text
-mhmdjvdsbrn/simora
-```
+# 2. Core Product Vision
 
-The project is intended to become both:
+Simora helps a business owner describe how their business economically
+works, keep that model current over time, run deterministic simulations,
+and use AI to understand decisions and results.
 
-1. a serious portfolio project demonstrating backend/system-design/AI engineering skills
-2. a potentially real product/business
+Representative questions:
 
-The final product should NOT feel like "just a Telegram bot".
+-   What happens if I increase prices?
+-   What happens if costs rise?
+-   What happens if I increase marketing spend?
+-   How is inflation affecting my margin?
+-   Which cost driver is hurting profitability?
+-   What happens if demand changes?
+-   Which scenario is more profitable?
+-   Why did the simulation produce this result?
 
-The intended positioning is:
+Core rule:
 
-> **Simora is a Telegram-first business simulation and decision-support platform.**
+> **AI interprets, orchestrates and explains. Deterministic Go code
+> calculates source-of-truth business numbers.**
 
-Telegram is one interface/channel, not the domain itself.
+Gemini must never become the source of truth for mathematical
+calculations.
 
----
-
-# 2. Main Product Vision
-
-Simora helps a business owner model their business, provide business data, run simulations, and use AI to understand possible decisions.
-
-The user should eventually be able to ask things such as:
-
-* What happens if I increase my price?
-* What happens if I give a 10% discount?
-* What happens if I increase my marketing budget?
-* What happens if my costs increase?
-* Should I launch a new product?
-* What might demand look like?
-* Which scenario is more profitable?
-* Why did the simulation produce this result?
-* What should I change?
-
-The core principle is:
-
-> **AI interprets, orchestrates and explains. Deterministic Go code calculates the actual business numbers.**
-
-Gemini must not become the source of truth for mathematical calculations.
-
----
+------------------------------------------------------------------------
 
 # 3. Product Interfaces
 
-Simora should have ONE application frontend that works in multiple environments.
+Simora has one shared application frontend.
 
-## 3.1 Telegram Bot
-
-The Telegram Bot is primarily for:
-
-* onboarding
-* quick interactions
-* notifications
-* conversational AI
-* shortcuts
-* opening the Web App
-* simple status/results
-
-The bot should NOT become a huge text-based UI.
-
-Complex operations should move to the Web App.
-
----
-
-# 3.2 Telegram Mini App / Web App
-
-The main application UX should be available as a Telegram Mini App.
-
-Examples:
-
-* business setup
-* product management
-* revenue/cost management
-* dashboards
-* charts
-* simulation creation
-* scenario comparison
-* AI result visualization
-
-The user should be able to click something like:
-
-```text
-[ Open Simora ]
-```
-
-from Telegram and get the full application experience.
-
----
-
-# 3.3 Standalone Web App
-
-The same frontend must also work outside Telegram.
-
-Example:
-
-```text
-app.simora.ir
-```
-
-The application should not depend fundamentally on Telegram.
-
----
-
-# 3.4 PWA
-
-The standalone Web App should be installable as a PWA.
-
-Therefore the final frontend architecture is:
-
-```text
+``` text
                   Simora Web App
                        |
         +--------------+--------------+
@@ -144,454 +69,1225 @@ Therefore the final frontend architecture is:
                   Same backend
 ```
 
-Do NOT create separate frontend applications for Telegram and web.
+The current frontend location is:
 
-Use one frontend with a Telegram integration/adapter layer.
-
----
-
-# 4. UX Philosophy
-
-The most important UX decision:
-
-> **Telegram is excellent for communication; Web App is better for serious interaction.**
-
-Avoid forcing users to enter complex business data through a chatbot conversation.
-
-Bad UX:
-
-```text
-What is your product price?
-85000
-
-How many units?
-320
-
-What is your cost?
-55000
-
-Marketing budget?
-12000000
+``` text
+front_end/pwa/
 ```
 
-Better:
+Do not create a separate Telegram frontend.
 
-```text
+## Telegram Bot
+
+Telegram is primarily responsible for:
+
+-   identity/onboarding entry
+-   notifications
+-   quick interactions
+-   conversational AI
+-   shortcuts
+-   opening the PWA/Mini App
+-   simple status/results
+
+Telegram must not own business rules, simulation formulas, business
+persistence, or large data-entry flows.
+
+## PWA / Mini App
+
+The PWA is the primary serious interaction surface:
+
+-   registration/login
+-   adaptive business onboarding
+-   dashboard
+-   business data management
+-   monthly check-ins
+-   offering/category management
+-   revenue/cost management
+-   economic context
+-   future simulation
+-   future AI workspace
+
+------------------------------------------------------------------------
+
+# 4. Current Frontend Direction
+
+Stack:
+
+``` text
+Next.js
+TypeScript
+Tailwind CSS
+shadcn/ui conventions
+TanStack Query
+React Hook Form
+Zod
+next-themes
+next-intl
+PWA
+Telegram adapter
+```
+
+Requirements:
+
+-   mobile-first
+-   browser + Telegram Mini App
+-   `fa-IR` and `en-US`
+-   RTL/LTR
+-   Vazirmatn for Persian
+-   Inter for English
+-   light/dark mode
+-   semantic design tokens
+-   premium minimal glassmorphism
+-   no raw/unstyled HTML controls
+-   no restaurant-specific visual identity
+
+Desired visual character:
+
+-   premium
+-   calm
+-   intelligent
+-   lightweight
+-   generous whitespace
+-   subtle gradients
+-   glass surfaces
+-   rounded geometry
+-   restrained motion
+-   clear hover/focus/selected/disabled/error states
+
+------------------------------------------------------------------------
+
+# 5. Canonical User Journey
+
+The current target journey is:
+
+``` text
+Register / Login
+      ↓
+Resolve Business Setup State
+      ↓
+Adaptive Business Onboarding
+      ↓
+Initial Business Snapshot
+      ↓
+Business Workspace / Dashboard
+      ↓
+Monthly Business Check-ins
+      ↓
+Historical Business State
+      ↓
+Business Snapshot
+      ↓
+Deterministic Simulation
+      ↓
+AI Interpretation
+```
+
+A newly registered browser/PWA user must not be sent directly to
+Products.
+
+If onboarding is incomplete, redirect to onboarding.
+
+If onboarding is complete, redirect to Dashboard.
+
+Onboarding must be resumable.
+
+------------------------------------------------------------------------
+
+# 6. Major Business Architecture Principle
+
+Business Service is **not Product-centric**.
+
+The canonical model is:
+
+``` text
 Business
-  ↓
-Products
-  ↓
-Product form/table
-  ↓
-Simulation Builder
-  ↓
-Review
-  ↓
-Run Simulation
-  ↓
-Results
+   ↓
+Business State Over Time
+   ↓
+Structured Business Data
+   ↓
+Business Snapshot
+   ↓
+Future Simulation / AI
 ```
 
-The Web App should provide:
+A business may sell:
 
-* forms
-* tables
-* charts
-* cards
-* multi-step workflows
-* scenario builders
-* analytics
-* comparison views
+-   physical products
+-   services
+-   subscriptions
+-   courses
+-   treatments
+-   bookings
+-   packages
+-   projects/contracts
+-   manufacturing outputs
+-   mixed offerings
 
----
+Products are optional detail, not a prerequisite for using Simora.
 
-# 5. Final Product Modules
+Core product principle:
 
-The final product should contain approximately these areas:
+> **Collect the minimum high-value structured information required to
+> understand how the business economically works.**
 
-```text
-Dashboard
+Do not force a business with hundreds or thousands of SKUs to manually
+enter every product.
+
+------------------------------------------------------------------------
+
+# 7. Business Service Ownership
+
+Business Service owns computable business state.
+
+Target responsibilities:
+
+``` text
 Business
-Products
-Customers
-Revenue
-Costs
-Marketing
-Metrics
-Simulations
-Scenario Comparison
-AI Assistant
-Notifications
-Settings
+├── Profile
+├── Business Type
+├── Business Subtype
+├── Business Model
+├── Capabilities / Drivers
+│
+├── Offering Groups / Categories
+├── Individual Offerings / Products [optional]
+│
+├── Customers / Customer Segments
+├── Revenue
+├── Costs
+├── Sales / Demand
+├── Capacity
+├── Marketing
+├── Pricing / Price History
+│
+├── Economic Context
+│   ├── General Inflation
+│   ├── Business Cost Inflation
+│   ├── Selling Price Change
+│   └── Cost Driver Inflation
+│
+├── Questionnaire / Data Collection
+├── Initial Snapshot
+├── Monthly Observations
+├── Data Quality / Completeness
+└── Business Snapshot
 ```
 
----
+Business Service must not know about:
 
-# 6. Dashboard
+-   Telegram UI
+-   frontend components
+-   Gemini prompts
+-   ADK orchestration
+-   simulation formulas
 
-The dashboard should eventually show useful business-level information such as:
+------------------------------------------------------------------------
 
-* Revenue
-* Costs
-* Profit
-* Customers
-* CAC
-* LTV
-* Churn
-* Growth Rate
-* Conversion Rate
-* Marketing performance
-* recent simulations
-* AI recommendations
+# 8. Business Type + Subtype
 
-The exact visual design can evolve, but the dashboard should be data-driven rather than decorative.
+Business onboarding must collect both `BusinessType` and
+`BusinessSubtype`.
 
----
+High-level taxonomy must be broad and extensible. Current desired
+direction includes:
 
-# 7. Business Modeling
-
-Phase 2 originally focused on Business Modeling.
-
-The Business Service should eventually own the business's computable data.
-
-Potential entities include:
-
-* Business/Tenant
-* Business Profile
-* Business Type
-* Product
-* Customer
-* Revenue
-* Cost
-* Marketing Campaign
-* Pricing
-* Historical observations
-* Seasonality-related observations
-* business metrics inputs
-
-The exact schema should be designed incrementally after inspecting the current repository.
-
----
-
-# 8. Business Types
-
-The currently desired high-level business types are:
-
-```text
-1. Retail
-2. Food & Beverage
-3. Education
-4. Healthcare
-5. Other
-```
-
-Important historical decisions:
-
-* E-commerce was removed because it overlaps with Retail.
-* SaaS was removed.
-* Clothing was removed.
-* old Finance/Insurance-specific categories were removed.
-* Business subtypes may be added later.
-
-Example:
-
-```text
+``` text
+Retail / Commerce
+Services
+Manufacturing / Production
 Food & Beverage
-    ├── Restaurant
-    ├── Cafe
-    ├── Fast Food
-    └── Other
+Technology / Software
+Healthcare
+Education
+Construction
+Transportation / Logistics
+Hospitality
+Professional Services
+Agriculture
+Entertainment / Media
+Other
 ```
 
-The high-level type should remain simple.
-
----
-
-# 9. Important Business Data Principle
-
-A major product principle established during the project:
-
-> Only ask users for data that can actually contribute to computation, modeling, simulation, or decision-making.
-
-Do not create giant questionnaires just because the AI could theoretically use the information.
-
-The onboarding should be lightweight.
-
-Initial onboarding should collect only the minimum information needed.
-
-For Telegram onboarding, the desired initial information was approximately:
-
-```text
-tenant_name
-business_type
-```
-
-Additional business information belongs in the Business Web App rather than an enormous Telegram conversation.
-
----
-
-# 10. Multi-Tenancy
-
-Simora is multi-tenant.
-
-The fundamental relationship is:
-
-```text
-User
-  ↓
-Tenant / Business
-```
-
-For the Telegram onboarding design:
-
-> One Telegram user ↔ one tenant
-
-At least for the current product design.
-
-This can evolve later if the product needs multiple businesses per user, but do not introduce that complexity without a real requirement.
-
----
-
-# 11. User Service
-
-The User Service owns identity/authentication-related concerns.
-
-Current conceptual responsibilities:
-
-```text
-User
-Identity
-Tenant
-Role
-Permission
-API Key
-Authentication
-Session/Refresh
-```
-
-The existing project has structures around:
-
-```text
-adapter/
-    broker/
-    postgresql/
-    redis/
-
-application/
-    apikey/
-    getme/
-    login/
-    refresh/
-    register/
-    telegram/
-        getme/
-        identity/
-
-cmd/
-    scheduler/
-    server/
-
-delivery/
-    event/
-        consumer/
-        handler/
-        publisher/
-    grpc/
-        server/
-
-repository/
-    psql/
-        apikey/
-        migrations/
-        permission/
-        role/
-        rolepermission/
-        tenant/
-        ...
-```
-
-This is historical/current repository context and should be inspected before modifying.
-
----
-
-# 12. Authentication Principles
-
-There are TWO distinct authentication concepts.
-
-## 12.1 User Authentication
-
-Used for user-facing application access.
+Subtype depends on type.
 
 Examples:
 
-* login
-* JWT/session
-* frontend authentication
+``` text
+Food & Beverage
+├── Restaurant
+├── Cafe
+├── Bakery
+├── Catering
+└── Other
 
----
+Retail / Commerce
+├── Fashion
+├── Electronics
+├── Grocery
+├── Beauty
+├── General Retail
+└── Other
 
-## 12.2 Service Authentication
+Education
+├── School
+├── Training Center
+├── Online Education
+├── Private Tutor
+└── Other
 
-Used for service-to-service communication.
-
-The project uses a service API key concept such as:
-
-```text
-x-service-api-key
+Healthcare
+├── Clinic
+├── Dental
+├── Diagnostic
+└── Other
 ```
 
-This is used for trusted internal clients such as:
+These examples are not exhaustive.
 
-* Telegram gateway
-* panel/frontend-related trusted paths where appropriate
-* simulation/internal services
+Do not scatter type/subtype strings across frontend code. The taxonomy
+must be maintainable and extensible.
 
-Important:
+------------------------------------------------------------------------
 
-> Do NOT use a user's JWT as a replacement for service authentication.
+# 9. Business Model
 
-A service calling another service should authenticate as a service.
+Industry alone is not enough to understand how a business works.
 
----
+Capture the business/revenue model, for example:
 
-# 13. Telegram Authentication
-
-Earlier, Telegram persistence was found to contain serialized data including an access token/JWT.
-
-This was explicitly considered undesirable.
-
-Decision:
-
-> Telegram persistence should NOT store the application's JWT/access token.
-
-Telegram already provides a Telegram user identity.
-
-The Telegram integration should identify the Telegram user and ask the User Service for the corresponding application identity.
-
-Earlier design:
-
-```text
-Telegram user_id
-       ↓
-User Service
-       ↓
-get/create identity
-       ↓
-User/Tenant
+``` text
+Physical Products
+Services
+Subscription
+Projects / Contracts
+Booking / Session
+Marketplace
+Mixed
+Other
 ```
 
-Do not store a JWT in Telegram's persistent conversation state.
+Business Type + Subtype + Business Model help resolve relevant
+capabilities and questions.
 
----
+------------------------------------------------------------------------
 
-# 14. Telegram Webhook
+# 10. Business Capabilities / Drivers
 
-A Telegram webhook can be used.
+Do not implement business behavior using hundreds of subtype-specific
+`if` statements.
 
-There was a question about webhook middleware and whether Telegram sends an authentication header.
+Use a capability/driver model.
 
-Important distinction:
+Potential capabilities include:
 
-> Telegram's webhook request itself is not the application's user JWT authentication.
+``` text
+USES_RAW_MATERIALS
+PURCHASES_FINISHED_GOODS
+USES_CONSUMABLES
+CAPACITY_BASED
+INVENTORY_DEPENDENT
+LABOR_INTENSIVE
+SUBSCRIPTION_BASED
+RECURRING_REVENUE
+TRANSACTION_BASED
+PROJECT_BASED
+BOOKING_BASED
+SEASONAL
+MARKETING_DEPENDENT
+```
 
-Telegram provides update data and can also use webhook secret validation mechanisms.
+Examples:
 
-The application should validate Telegram webhook requests appropriately, while application/service authentication remains a separate concern.
+``` text
+Restaurant
+→ USES_RAW_MATERIALS
+→ USES_CONSUMABLES
+→ CAPACITY_BASED
+→ TRANSACTION_BASED
 
----
+Fashion Retailer
+→ PURCHASES_FINISHED_GOODS
+→ INVENTORY_DEPENDENT
+→ TRANSACTION_BASED
 
-# 15. Telegram Bot Architecture
+Education
+→ CAPACITY_BASED
+→ SERVICE_BASED
 
-The bot should be an adapter.
+Healthcare
+→ CAPACITY_BASED
+→ USES_CONSUMABLES
+→ SERVICE_BASED
 
-It should handle:
+SaaS
+→ SUBSCRIPTION_BASED
+→ RECURRING_REVENUE
+```
 
-* Telegram Update parsing
-* command routing
-* Telegram user identity
-* onboarding
-* opening Mini App
-* notifications
-* simple conversational interactions
+The exact capability vocabulary should be implemented pragmatically and
+incrementally.
 
-It should NOT own:
+------------------------------------------------------------------------
 
-* business rules
-* simulation formulas
-* database business logic
-* Gemini-specific domain decisions
+# 11. Adaptive Questionnaire Architecture
 
----
+Onboarding must not be one giant hardcoded frontend form.
 
-# 16. Business Service
+Canonical concept:
 
-Business Service owns business data.
+``` text
+Questionnaire
+      ↓
+Sections
+      ↓
+Questions
+      ↓
+Conditions
+      ↓
+Answers
+      ↓
+Structured Business Data
+```
 
-Likely responsibilities:
+Required modes:
 
-```text
-Business Profile
-Products
-Customers
+``` text
+ONBOARDING
+MONTHLY_CHECKIN
+DATA_COMPLETION
+```
+
+Question visibility may depend on:
+
+-   Business Type
+-   Business Subtype
+-   Business Model
+-   Capabilities
+-   previous answers
+-   existing data
+-   missing high-value data
+
+Do not build a generic BPM/workflow engine. Keep this business-domain
+focused.
+
+Frontend should render structured question definitions/state rather than
+owning all branching logic.
+
+------------------------------------------------------------------------
+
+# 12. Adaptive Onboarding
+
+The onboarding experience should feel like an intelligent business
+interview.
+
+Core sequence:
+
+``` text
+Identity
+   ↓
+Business Type
+   ↓
+Business Subtype
+   ↓
+Business Model
+   ↓
+Offerings
+   ↓
 Revenue
+   ↓
 Costs
+   ↓
+Demand / Capacity
+   ↓
+Customers
+   ↓
 Marketing
-Pricing
-Historical Business Data
-Metrics Inputs
+   ↓
+Inflation / Economic Pressure
+   ↓
+Goals / Concerns
+   ↓
+Initial Snapshot
 ```
 
-It should not know about:
+Not every user should see every section/question.
 
-* Telegram UI
-* Telegram handlers
-* Gemini prompts
-* frontend components
+For example:
 
-It exposes application-level APIs/contracts.
+-   Restaurant may be asked about raw materials, waste and throughput.
+-   Fashion retailer buying finished goods should be asked about
+    supplier purchase costs, stock-related economics and returns rather
+    than raw materials.
+-   Education may be asked about students, classes, instructor cost and
+    capacity.
+-   Healthcare may be asked about appointments/patients, practitioners,
+    consumables and capacity.
+-   Manufacturing may be asked about raw materials, production volume
+    and production capacity.
 
----
+Hints must be industry-neutral unless intentionally tailored to the
+selected subtype.
 
-# 17. Simulation Service
+Bad generic hint:
 
-Simulation Service owns simulations.
+``` text
+Pizza, Burger, Drinks
+```
 
-Potential simulation categories already discussed:
+Better generic hint:
 
-```text
+``` text
+Product lines, service groups, packages, plans, courses,
+treatments, or other revenue-generating offerings.
+```
+
+------------------------------------------------------------------------
+
+# 13. Minimum High-Value Onboarding Data
+
+The goal is not maximum data collection. It is maximum simulation value
+per question.
+
+## Business Identity
+
+-   business name
+-   type
+-   subtype
+-   country
+-   currency
+-   timezone
+-   business age/stage
+-   approximate size
+
+## Business Model
+
+-   what/how the business sells
+-   revenue model
+
+## Offerings
+
+-   offering groups/categories
+-   optional individual offerings
+-   average selling price where meaningful
+-   average direct/unit cost where meaningful
+-   approximate volume
+-   revenue contribution where known
+
+## Revenue
+
+-   recent monthly revenue
+-   typical monthly revenue
+-   sales/transaction volume where relevant
+-   trend
+-   seasonality
+
+## Costs
+
+-   fixed costs
+-   variable/direct costs
+-   major cost drivers
+-   subtype/capability-specific costs
+
+## Capacity
+
+Only when relevant.
+
+Examples of capacity units:
+
+-   orders
+-   production units
+-   students
+-   appointments
+-   billable hours
+-   bookings
+-   projects
+
+## Customers / Demand
+
+Only meaningful aggregated data should be collected.
+
+Possible inputs:
+
+-   approximate active customers
+-   transactions
+-   repeat/new mix
+-   purchase frequency
+-   acquisition/retention/churn where applicable
+
+Do not require individual customer PII.
+
+## Marketing
+
+First determine whether the business spends on marketing.
+
+If relevant:
+
+-   monthly spend
+-   channels
+-   leads/conversions/acquired customers if known
+
+## Economic Pressure / Inflation
+
+This is first-class and must be collected carefully.
+
+## Financial Commitments
+
+Keep lightweight:
+
+-   significant fixed commitments
+-   loans/installments/long-term commitments where relevant
+
+Do not build full accounting.
+
+## Goals / Concerns
+
+Examples:
+
+-   increase profit
+-   increase sales
+-   control costs
+-   pricing
+-   handle inflation
+-   marketing efficiency
+-   growth
+-   cash management
+-   understand performance
+
+Goals are AI/UX context, not deterministic financial truth.
+
+------------------------------------------------------------------------
+
+# 14. Unknown / Approximate Data
+
+Do not force users to invent numbers.
+
+Quantitative questions may support:
+
+``` text
+Exact
+Approximate
+Unknown / I don't know
+Skip for now
+```
+
+Where useful, retain data provenance/quality such as:
+
+``` text
+value
+source
+confidence
+observed_at
+```
+
+Potential source semantics:
+
+``` text
+USER_REPORTED
+IMPORTED
+EXTERNAL
+DERIVED
+```
+
+Keep the implementation pragmatic.
+
+Future Simulation and AI should be able to distinguish high-confidence
+data from estimates.
+
+------------------------------------------------------------------------
+
+# 15. Flexible Data Granularity
+
+Businesses must not be required to enter all products.
+
+Supported conceptual granularity:
+
+``` text
+CATEGORY
+DETAILED
+MIXED
+IMPORT_READY
+```
+
+UX names may be:
+
+``` text
+Quick Setup
+Detailed Setup
+Mixed
+Import
+```
+
+`Quick Setup` should normally be the low-friction path.
+
+Example category-level representation:
+
+``` text
+Offering Group: Men's Clothing
+
+Average Selling Price
+Average Purchase/Direct Cost
+Monthly Units Sold
+Revenue Contribution
+```
+
+or:
+
+``` text
+Offering Group: Premium Services
+
+Average Selling Price
+Average Direct Cost
+Monthly Volume
+Revenue Contribution
+```
+
+Individual products/services underneath are optional.
+
+`MIXED` allows strategic offerings to be tracked individually while the
+long tail remains aggregated.
+
+Import architecture should be prepared for future
+CSV/Excel/external-system ingestion without requiring it immediately.
+
+------------------------------------------------------------------------
+
+# 16. Offering Groups / Categories
+
+Category must not be arbitrary free text on Product.
+
+Businesses own their offering groups/categories.
+
+Type/subtype-specific templates may provide initial suggestions, but
+templates are defaults only.
+
+Users should be able to:
+
+-   add
+-   rename
+-   archive/remove safely
+
+Generic Product/Offering data should reference a category/offering
+group.
+
+Do not hardcode restaurant categories globally.
+
+------------------------------------------------------------------------
+
+# 17. Individual Offerings / Products
+
+Existing Product foundations should be reused where sensible.
+
+Product/individual offering remains generic and optional.
+
+Potential fields:
+
+``` text
+ID
+BusinessID
+OfferingGroupID / CategoryID
+Name
+Description
+SellingPrice
+Direct/UnitCost
+Status
+CreatedAt
+UpdatedAt
+```
+
+Money should remain integer minor units where that convention already
+exists.
+
+Do not add restaurant-specific Product fields.
+
+------------------------------------------------------------------------
+
+# 18. Revenue
+
+Business Service should support structured historical revenue
+observations.
+
+At minimum:
+
+``` text
+business
+period
+amount
+optional offering group
+optional offering
+optional quantity/volume
+source
+```
+
+Avoid duplicate truth. Derived metrics should be calculated rather than
+redundantly persisted where practical.
+
+------------------------------------------------------------------------
+
+# 19. Costs
+
+Support business cost structure.
+
+At minimum distinguish:
+
+``` text
+FIXED
+VARIABLE / DIRECT
+```
+
+Potential cost drivers vary by business capability:
+
+-   raw materials
+-   inventory purchases
+-   consumables
+-   labor
+-   rent
+-   utilities
+-   shipping
+-   packaging
+-   platform fees
+-   marketing
+-   other
+
+Do not assume every business has every cost type.
+
+Allow appropriate business-owned custom cost categories.
+
+------------------------------------------------------------------------
+
+# 20. Capacity and Demand
+
+Capacity must be modeled generically, not with restaurant-specific
+tables.
+
+Possible semantic capacity units:
+
+``` text
+orders
+units produced
+students
+appointments
+billable hours
+bookings
+projects
+```
+
+Capture current utilization/volume where useful.
+
+Capacity is important for simulations: increased demand cannot produce
+unlimited revenue when a business is capacity constrained.
+
+------------------------------------------------------------------------
+
+# 21. Customers
+
+Customer modeling should remain lightweight and simulation-oriented.
+
+Support concepts such as:
+
+-   customer segments/types
+-   approximate active customers
+-   repeat/new mix
+-   acquisition/retention metrics when relevant
+
+Do not build a CRM.
+
+Do not require individual customer PII for the core model.
+
+------------------------------------------------------------------------
+
+# 22. Marketing
+
+Marketing data should be sufficient for future deterministic
+simulations.
+
+Potential observations:
+
+``` text
+period
+channel
+spend
+optional leads
+optional conversions
+optional acquired customers
+```
+
+Do not build campaign-management software.
+
+------------------------------------------------------------------------
+
+# 23. Pricing History
+
+Current price alone is insufficient for historical interpretation.
+
+Where useful, support price observations/history so future systems can
+understand:
+
+``` text
+price at time T
+price change
+cost change
+volume change
+```
+
+Avoid unnecessary complexity.
+
+------------------------------------------------------------------------
+
+# 24. Inflation and Economic Context
+
+Inflation is a first-class concern in Simora.
+
+Do not model it as one global number.
+
+Distinguish:
+
+``` text
+GENERAL_INFLATION
+BUSINESS_COST_INFLATION
+SELLING_PRICE_CHANGE
+COST_DRIVER_INFLATION
+```
+
+Example:
+
+``` text
+General Inflation        +30%
+Business Cost Inflation  +42%
+Selling Price Change     +18%
+
+Materials                +45%
+Labor                    +25%
+Rent                     +30%
+Transportation           +38%
+```
+
+Also capture pricing-response lag where relevant:
+
+``` text
+Immediately
+< 1 month
+1–3 months
+3–6 months
+Difficult / constrained
+```
+
+This allows future deterministic modeling of margin pressure.
+
+External economic data and business-observed data must remain distinct.
+
+Conceptually:
+
+``` text
+Economic Context
+├── EXTERNAL
+├── BUSINESS_OBSERVED
+├── USER_REPORTED
+└── DERIVED
+```
+
+External values must not silently overwrite observed business reality.
+
+------------------------------------------------------------------------
+
+# 25. Monthly Business Check-in
+
+Business state evolves over time.
+
+Canonical model:
+
+``` text
+Initial Snapshot
+      ↓
+Monthly Observation
+      ↓
+Monthly Observation
+      ↓
+...
+```
+
+Core UX/domain principle:
+
+> **Ask for changes, not everything again.**
+
+Monthly check-in should reuse the adaptive questionnaire architecture.
+
+Possible questions:
+
+-   revenue this month
+-   sales/volume change
+-   major cost changes
+-   supplier/input price changes
+-   selling price changes
+-   marketing spend
+-   capacity changes
+-   unusual business events
+
+Follow-up questions should branch from answers.
+
+Example:
+
+``` text
+Supplier prices changed +18%
+      ↓
+Which offering groups or cost drivers were affected?
+```
+
+Monthly questions must adapt to business
+type/subtype/model/capabilities.
+
+------------------------------------------------------------------------
+
+# 26. Monthly Update State
+
+Business Service should determine monthly reporting state.
+
+Potential states:
+
+``` text
+DUE
+IN_PROGRESS
+COMPLETE
+OVERDUE
+```
+
+It should be able to expose:
+
+-   current reporting period
+-   due/completion state
+-   missing important observations
+-   next recommended update
+
+Notification delivery does not belong in Business Service.
+
+Telegram or another adapter may later consume this state and notify the
+user.
+
+------------------------------------------------------------------------
+
+# 27. Data Completeness and Simulation Readiness
+
+Readiness must be deterministic, not an AI-generated score.
+
+Conceptually distinguish:
+
+``` text
+PROFILE_COMPLETENESS
+DATA_CONFIDENCE
+SIMULATION_READINESS
+```
+
+Example UI:
+
+``` text
+Business profile       100%
+Financial baseline      80%
+Cost structure          75%
+Demand data             60%
+Economic context        90%
+
+Overall completeness    82%
+```
+
+Missing-data recommendations should be actionable:
+
+``` text
+Adding average direct cost would improve pricing simulation accuracy.
+```
+
+Do not fabricate certainty.
+
+------------------------------------------------------------------------
+
+# 28. Business Snapshot
+
+Business Snapshot is the official application-level boundary from
+Business Service to future Simulation.
+
+Conceptually:
+
+``` text
+BusinessSnapshot
+├── profile
+├── business_model
+├── capabilities
+├── offering_groups
+├── optional offerings
+├── revenue
+├── costs
+├── demand
+├── capacity
+├── customers
+├── marketing
+├── pricing
+├── economic_context
+├── latest observations
+└── data quality/readiness
+```
+
+The exact contract should follow repository conventions.
+
+Requirements:
+
+-   tenant-safe
+-   business-scoped
+-   deterministic semantics
+-   timestamps/periods where needed
+-   no conflicting duplicated truth
+
+> **Simulation Service must never read Business Service's database
+> directly.**
+
+It consumes Business data through an application/service contract.
+
+------------------------------------------------------------------------
+
+# 29. Dashboard / Workspace
+
+The application entry point after completed onboarding is Dashboard.
+
+Target navigation:
+
+``` text
+Dashboard
+
+Business
+├── Overview
+├── Offerings
+├── Categories
+└── Customers
+
+Finance
+├── Revenue
+└── Costs
+
+Performance
+├── Sales / Demand
+├── Marketing
+└── Economic Context
+
+Updates
+├── Monthly Check-in
+└── History
+
+Intelligence
+├── Simulation
+└── AI Assistant
+
+Settings
+└── Business Profile
+```
+
+Simulation and AI may remain future/coming-soon surfaces until their
+increments are implemented.
+
+Dashboard should use real available data and honest empty states.
+
+Potential metrics:
+
+-   revenue
+-   costs
+-   gross profit/margin where calculable
+-   demand/sales volume
+-   completeness/readiness
+-   monthly update status
+-   business cost inflation
+-   selling-price change
+-   deterministic margin-pressure indicators where supported
+
+Never fabricate missing metrics.
+
+------------------------------------------------------------------------
+
+# 30. AI-Ready UX
+
+At onboarding completion, the user should feel that Simora now
+understands the business sufficiently to begin intelligent analysis.
+
+Conceptual completion state:
+
+``` text
+Business model ready
+
+Profile completeness
+Data confidence
+Simulation readiness
+
+[ Go to Dashboard ]
+[ Ask Simora ]   // future integration
+```
+
+AI itself must not be faked before the AI increment exists.
+
+Future AI context should be based on:
+
+``` text
+Business Snapshot
++
+Historical Observations
++
+Economic Context
++
+Simulation Results
+      ↓
+AI Explanation / Orchestration
+```
+
+------------------------------------------------------------------------
+
+# 31. Simulation Service
+
+Simulation Service owns deterministic simulations.
+
+Potential categories:
+
+``` text
 Change Price
 Discount
 Marketing Budget
 Cost Change
-New Product
+New Offering/Product
 Demand Forecast
+Inflation / Cost Pressure
 ```
 
-The flow should be:
+Conceptual flow:
 
-```text
-Simulation Type
-      ↓
-Task / Scenario
-      ↓
-Business Data
-      ↓
-Deterministic Simulation Engine
-      ↓
-Simulation Result
-      ↓
-Gemini explanation/recommendation
+``` text
+Scenario
+   ↓
+Business Snapshot
+   ↓
+Validation
+   ↓
+Deterministic Engine
+   ↓
+Metrics / Result
+   ↓
+AI Explanation
 ```
 
-Gemini should not perform the core mathematical simulation itself.
+For the same:
 
----
+``` text
+business snapshot
++
+scenario parameters
++
+engine version
+```
 
-# 18. Business Metrics
+the deterministic result should be the same.
 
-Metrics discussed for Simora include:
+Gemini must not perform the source-of-truth mathematical simulation.
 
-```text
+------------------------------------------------------------------------
+
+# 32. Business Metrics
+
+Potential metrics include:
+
+``` text
 CAC
 LTV
 Churn
@@ -600,105 +1296,30 @@ Seasonality
 Growth Rate
 Conversion Rate
 Marketing Response
+Margin
+Capacity Utilization
+Inflation Gap / Margin Pressure
 ```
-
-These should be implemented carefully.
 
 Do not invent formulas casually.
 
-Each metric should eventually have:
+Each implemented metric should have:
 
-* definition
-* required inputs
-* formula
-* assumptions
-* limitations
-* implementation
-* tests
+-   definition
+-   required inputs
+-   formula
+-   assumptions
+-   limitations
+-   implementation
+-   tests
 
----
+------------------------------------------------------------------------
 
-# 19. Simulation Engine
+# 33. AI Architecture
 
-The Simulation Engine should be deterministic.
+Target AI stack:
 
-For the same:
-
-```text
-business snapshot
-+
-scenario parameters
-+
-engine version
-```
-
-it should produce the same result.
-
-Conceptually:
-
-```text
-Input
-  ↓
-Validation
-  ↓
-Business Snapshot
-  ↓
-Simulation Model
-  ↓
-Deterministic Calculation
-  ↓
-Metrics
-  ↓
-Result
-```
-
-AI may then explain the result.
-
----
-
-# 20. Why Deterministic + AI
-
-This is one of the most important architectural decisions.
-
-Bad architecture:
-
-```text
-User
- ↓
-Gemini
- ↓
-"Profit will increase 13.7%"
-```
-
-Preferred:
-
-```text
-User
- ↓
-Gemini
- ↓
-Structured Scenario
- ↓
-Simulation Engine
- ↓
-Profit = exact deterministic result
- ↓
-Gemini
- ↓
-Human-friendly explanation
-```
-
-Therefore:
-
-> Gemini interprets and explains; Go calculates.
-
----
-
-# 21. AI Architecture
-
-The target AI stack is:
-
-```text
+``` text
 Gemini
 +
 Google ADK
@@ -706,119 +1327,47 @@ Google ADK
 MCP
 ```
 
-The AI system should eventually contain:
+Target flow:
 
-```text
-Agents
-Workflows
-Tools
-MCP Servers/Tools
-Structured outputs
-Validation
-```
-
----
-
-# 22. AI Flow
-
-Target architecture:
-
-```text
+``` text
 User
   ↓
 AI Agent
   ↓
-Intent / structured task
+Intent / Structured Task
   ↓
-Tool selection
+Tool Selection
   ↓
-MCP / application tool
+MCP / Application Tool
   ↓
-Business or Simulation Service
+Business / Simulation Service
   ↓
-Deterministic result
+Deterministic Result
   ↓
-AI explanation
-  ↓
-User
+AI Explanation
 ```
 
-AI should not bypass service boundaries and directly access PostgreSQL.
+AI must not bypass service boundaries or query PostgreSQL directly.
 
----
+ADK should orchestrate agents/workflows rather than scattering Gemini
+calls through services.
 
-# 23. Gemini #1 / Gemini #2 Concept
+------------------------------------------------------------------------
 
-An earlier desired flow discussed two conceptual AI stages:
+# 34. MCP
 
-### Gemini #1
+MCP is the intended AI-to-system tool boundary.
 
-Interpret the user's request and determine:
+Potential future tools:
 
-* simulation type
-* required data
-* assumptions
-* structured scenario
-* analysis requirements
-
-Then:
-
-```text
-Gemini #1
-    ↓
-structured scenario
-    ↓
-Go deterministic engine
-```
-
-### Gemini #2
-
-Take deterministic results and generate:
-
-* explanation
-* interpretation
-* recommendations
-* warnings
-* user-friendly response
-
-This minimizes unnecessary AI calls and keeps calculations trustworthy.
-
-The final ADK implementation can refine this architecture, but the core separation should remain.
-
----
-
-# 24. ADK
-
-ADK should be used for agent/workflow orchestration rather than putting random Gemini calls throughout services.
-
-Potential structure:
-
-```text
-ai/
-├── agent/
-├── workflows/
-├── tools/
-└── mcp/
-```
-
-The AI layer should have clear boundaries.
-
-Business Service should not import the Gemini SDK just to answer a user.
-
----
-
-# 25. MCP
-
-MCP is intended as the AI-to-system tool boundary.
-
-Potential MCP tools:
-
-```text
+``` text
 get_business_profile
-get_products
+get_business_snapshot
+get_offering_groups
 get_revenue
 get_costs
 get_marketing_data
+get_economic_context
 calculate_metrics
 create_simulation
 run_simulation
@@ -826,221 +1375,219 @@ get_simulation_result
 compare_simulations
 ```
 
-The exact tool list should be finalized while implementing.
+MCP tools invoke application/service contracts, not arbitrary database
+tables.
 
-MCP tools should invoke application/service contracts.
+------------------------------------------------------------------------
 
-They should NOT directly query arbitrary database tables.
+# 35. Multi-Tenancy
 
----
+Simora is multi-tenant.
 
-# 26. Frontend Technology Direction
+Current relationship:
 
-The planned frontend stack is:
-
-```text
-Next.js
-TypeScript
-PWA
-Telegram Mini App integration
+``` text
+User
+  ↓
+Tenant / Business
 ```
 
-Tailwind is an acceptable/default styling choice unless another explicit decision is made.
+Current product assumption remains approximately one primary
+business/tenant per user unless a real multi-business requirement
+emerges.
 
-The frontend should be one application.
+Never trust a browser-supplied `business_id` as authorization.
 
----
+Resolve tenant/business from authenticated identity.
 
-# 27. Frontend Architecture
+All repositories and use cases must preserve business isolation.
+
+------------------------------------------------------------------------
+
+# 36. User Service
+
+User Service owns:
+
+``` text
+User
+Identity
+Tenant
+Role
+Permission
+API Key
+Authentication
+Session / Refresh
+Telegram Identity
+```
+
+Business Service must not absorb identity/auth responsibilities.
+
+------------------------------------------------------------------------
+
+# 37. Authentication
+
+There are two separate concepts.
+
+## User Authentication
+
+Used for:
+
+-   registration
+-   login
+-   JWT/session
+-   frontend access
+
+## Service Authentication
+
+Used for trusted service-to-service calls.
 
 Conceptually:
 
-```text
-apps/web/
+``` text
+x-service-api-key
+```
 
-UI
+Do not use a user's JWT as a replacement for service authentication.
+
+------------------------------------------------------------------------
+
+# 38. Telegram Identity and Persistence
+
+Telegram persistence must not store the application's JWT/access token.
+
+Canonical identity flow:
+
+``` text
+Telegram user_id
+       ↓
+User Service
+       ↓
+Resolve/Create Telegram Identity
+       ↓
+User / Tenant
+```
+
+Telegram gateway calls User Service through application/API boundaries.
+
+Telegram is an adapter.
+
+------------------------------------------------------------------------
+
+# 39. Telegram Onboarding vs PWA Onboarding
+
+Telegram onboarding should remain lightweight.
+
+Telegram may establish identity/tenant and open the application.
+
+The full adaptive business interview belongs primarily in the PWA/Mini
+App because it requires rich UI and potentially many conditional
+questions.
+
+Do not turn Telegram chat into a giant questionnaire.
+
+------------------------------------------------------------------------
+
+# 40. API Boundaries
+
+Current preferred boundary:
+
+``` text
+PWA
  ↓
-Application features
+Panel HTTP API
  ↓
-API client / frontend SDK
+authenticated gRPC
  ↓
-Backend
+Business Service
 ```
 
-Telegram-specific code should live behind an adapter.
+Browser must not directly connect to gRPC.
 
-For example:
+Use explicit contracts.
 
-```text
-platform/
-    telegram/
-    browser/
+Persistence models must not leak directly into external API contracts.
+
+------------------------------------------------------------------------
+
+# 41. Error Philosophy
+
+Repositories should expose infrastructure/domain-relevant errors.
+
+Application layer translates them into use-case semantics.
+
+Do not swallow useful errors into generic responses such as:
+
+``` json
+{"message":"create product failed","data":{}}
 ```
 
-The business components should not contain things like:
+Frontend should receive/display useful validation, conflict,
+authorization, network and unexpected-error states without leaking
+sensitive internals.
 
-```text
-window.Telegram.WebApp...
+------------------------------------------------------------------------
+
+# 42. Money and Numeric Data
+
+Use integer minor units for money where already established.
+
+Do not use floating-point money.
+
+Clearly distinguish:
+
+-   currency
+-   percentages
+-   quantities
+-   rates
+-   units
+
+Historical observations need explicit periods and consistent semantics.
+
+------------------------------------------------------------------------
+
+# 43. Time Series / Period Modeling
+
+Business history is first-class.
+
+Monthly observations need a canonical period representation.
+
+Avoid ambiguous date handling.
+
+Prevent accidental duplicate observations for the same
+business/metric/period where domain semantics require uniqueness.
+
+Use timezone-aware application behavior where relevant.
+
+------------------------------------------------------------------------
+
+# 44. Database Architecture
+
+Service-owned databases remain the rule.
+
+Conceptually:
+
+``` text
+user-db
+business-db
+simulation-db   // when Simulation persistence is implemented
 ```
 
-everywhere.
+Do not create cross-service foreign-key coupling.
 
-Instead:
+PostgreSQL is the primary system of record.
 
-```text
-platform.open()
-platform.close()
-platform.haptic()
-platform.getUser()
-```
+Redis may be used for cache/ephemeral coordination, not primary business
+truth.
 
-or equivalent abstraction.
+NATS may be used for meaningful asynchronous events.
 
----
+------------------------------------------------------------------------
 
-# 28. PWA Requirements
+# 45. Infrastructure
 
-The Web App should eventually support:
+Current/planned infrastructure:
 
-* installability
-* manifest
-* service worker
-* responsive layout
-* mobile-first behavior
-* standalone mode
-* browser authentication
-
-The PWA and Telegram Mini App should share the same application UI.
-
----
-
-# 29. Telegram Mini App Requirements
-
-The Mini App should eventually use Telegram capabilities where helpful:
-
-* init data
-* user identity
-* theme
-* MainButton
-* BackButton
-* haptic feedback
-* Telegram viewport behavior
-
-But these are enhancements.
-
-The application should remain functional outside Telegram.
-
----
-
-# 30. Main User Journey
-
-A representative final user journey:
-
-```text
-Telegram Bot
-    ↓
-/start
-    ↓
-Identity / Onboarding
-    ↓
-Business created
-    ↓
-Open Simora
-    ↓
-Dashboard
-    ↓
-Business
-    ↓
-Products / Revenue / Costs / Marketing
-    ↓
-Simulation
-    ↓
-Choose simulation type
-    ↓
-Configure scenario
-    ↓
-Review
-    ↓
-Run
-    ↓
-Deterministic Engine
-    ↓
-Results
-    ↓
-Gemini explanation
-    ↓
-Recommendation
-```
-
----
-
-# 31. Example Simulation UX
-
-Example:
-
-```text
-Create Simulation
-
-What do you want to change?
-
-○ Price
-○ Discount
-○ Marketing Budget
-○ Cost
-○ New Product
-○ Demand Forecast
-
-                    Continue →
-```
-
-Then:
-
-```text
-Price Simulation
-
-Product
-[ Product A ▼ ]
-
-Current Price
-[ 85,000 ]
-
-New Price
-[ 95,000 ]
-
-Marketing Budget
-[ 12,000,000 ]
-
-                    Run Simulation
-```
-
-Then:
-
-```text
-Simulation Result
-
-Revenue      +12.4%
-Profit        +8.7%
-Demand        -4.1%
-
-[ Chart ]
-
-AI Analysis
-
-The price increase appears profitable
-under the current demand assumptions.
-
-[ Compare Scenarios ]
-```
-
-This is a UX example, not a final hardcoded design.
-
----
-
-# 32. Infrastructure
-
-The project has been using / planning:
-
-```text
+``` text
 PostgreSQL
 Redis
 NATS
@@ -1048,111 +1595,42 @@ Traefik
 Docker Compose
 ```
 
-The preference is:
+Preference:
 
 > Docker Compose over Docker Swarm.
 
----
+Do not introduce infrastructure complexity without a concrete need.
 
-# 33. Database Architecture
+------------------------------------------------------------------------
 
-The intended architecture is service-owned databases.
+# 46. Events
 
-Historically:
+Potential events include:
 
-```text
-user-db
-business-db
-```
-
-were already being used/planned.
-
-Simulation should eventually have its own storage if the service requires persistence.
-
-Example:
-
-```text
-user-db
-business-db
-simulation-db
-```
-
-Do not create cross-service foreign-key coupling.
-
-Services communicate through APIs/events.
-
----
-
-# 34. PostgreSQL
-
-PostgreSQL is the primary system of record.
-
-Each service should own its migrations.
-
-Do not use a shared database schema merely for convenience.
-
----
-
-# 35. Redis
-
-Redis can be used for:
-
-* cache
-* ephemeral state
-* rate limiting
-* sessions where appropriate
-* background coordination
-
-Do not use Redis as the primary business database.
-
----
-
-# 36. NATS
-
-NATS is intended for event-driven communication.
-
-Potential events:
-
-```text
+``` text
 user.created
 tenant.created
 business.updated
+business.monthly_update_due
+business.monthly_updated
 product.updated
 simulation.created
 simulation.completed
 notification.requested
 ```
 
-The event architecture should be introduced where it provides actual value.
+Only introduce event-driven flows where they provide real value.
 
-Do not add event-driven complexity just for the sake of microservices.
+Business Service should expose monthly due state; notification delivery
+belongs to adapters/notification mechanisms.
 
----
+------------------------------------------------------------------------
 
-# 37. Traefik
+# 47. Go Architecture
 
-Traefik is intended as the gateway/reverse proxy.
+Preferred conceptual dependency direction:
 
-Potential routing:
-
-```text
-app.simora.ir
-api.simora.ir
-```
-
-and internal service routing where needed.
-
----
-
-# 38. Go Architecture Preferences
-
-The backend is primarily Go.
-
-The project prefers clear, incremental architecture rather than excessive abstraction.
-
-A useful conceptual dependency direction:
-
-```text
+``` text
 delivery
    ↓
 application
@@ -1164,558 +1642,503 @@ ports/interfaces
 infrastructure → ports
 ```
 
-Domain should not depend on:
+Domain must not depend on:
 
-* PostgreSQL driver
-* Redis client
-* NATS client
-* Telegram SDK
-* Gemini SDK
-* HTTP framework
+-   PostgreSQL driver
+-   Redis client
+-   NATS client
+-   Telegram SDK
+-   Gemini SDK
+-   frontend framework
 
----
+Prefer clear incremental architecture over abstraction for its own sake.
 
-# 39. Rich Error Philosophy
+------------------------------------------------------------------------
 
-Avoid duplicating rich-error definitions everywhere.
+# 48. Repository Direction
 
-Repositories should not return use-case-specific rich errors.
+The repository is a Go monorepo with existing structure that must be
+inspected before modification.
 
-Repositories should expose infrastructure/domain-relevant errors.
+Do not reorganize it merely to match an idealized target tree.
 
-The application layer should translate errors into use-case semantics.
+Current frontend path is:
 
-Keep error handling simple and consistent.
-
----
-
-# 40. API / gRPC
-
-The existing project uses gRPC for internal/user-service communication.
-
-The final architecture can use:
-
-* HTTP for frontend-facing APIs where appropriate
-* gRPC for internal service communication
-* events via NATS for asynchronous workflows
-
-Do not force everything into one protocol.
-
-Use the protocol appropriate to the boundary.
-
----
-
-# 41. Proto / Contract Philosophy
-
-Contracts should be explicit.
-
-If gRPC is used:
-
-```text
-proto/
+``` text
+front_end/pwa/
 ```
 
-should be treated as a first-class contract.
+Preserve existing backend organization unless an approved increment
+explicitly changes it.
 
-Changing contracts should be incremental.
+------------------------------------------------------------------------
 
-Do not make unrelated contract changes in one PR.
+# 49. Migration Philosophy
 
----
+Use forward-only migrations for shared/applied migration history.
 
-# 42. Git / Development Philosophy
+Do not casually rewrite old migrations.
 
-The user prefers incremental PRs/commits.
+A disposable development database may be reset/squashed only when
+explicitly chosen.
 
-Important rule:
+------------------------------------------------------------------------
 
-> Avoid giant changes that mix unrelated architectural decisions.
+# 50. Configuration / Secrets
 
-Before implementing a large change:
-
-1. inspect existing code
-2. identify affected boundaries
-3. propose change
-4. validate architecture
-5. implement
-6. test
-7. review diff
-8. continue
-
----
-
-# 43. Audit Before Code
-
-The user explicitly prefers:
-
-> Audit first, then code.
-
-When working on an existing part of the project:
-
-* inspect current implementation
-* identify architectural problems
-* distinguish actual bugs from preferences
-* propose minimal changes
-* wait for approval when a change is significant
-
-Do not blindly rewrite working code.
-
----
-
-# 44. Migration Philosophy
-
-There was an explicit discussion about whether to:
-
-* overwrite old migrations
-* or create new migrations for changes
-
-Preferred production-safe principle:
-
-> Once migrations have been applied/shared, do not rewrite history casually. Create forward migrations.
-
-For a disposable development database, migrations can be squashed/reset if explicitly desired.
-
----
-
-# 45. Telegram Persistence
-
-Telegram persistence was previously inspected and found to contain serialized state including:
-
-```text
-access_token
-```
-
-This led to the decision to remove JWT persistence from Telegram state.
-
-Do not reintroduce application JWTs into Telegram persistence.
-
----
-
-# 46. Current Telegram Identity Model
-
-The desired flow is:
-
-```text
-Telegram update
-      ↓
-Telegram user_id
-      ↓
-User Service
-      ↓
-Get/Create Telegram Identity
-      ↓
-Application User
-      ↓
-Tenant
-```
-
-The Telegram gateway should not access the User Service repository directly.
-
-It should call the User Service through its application/API boundary.
-
----
-
-# 47. Initial Telegram Onboarding
-
-The desired initial onboarding is intentionally small.
-
-If no user/tenant exists:
-
-```text
-What is your business name?
-
-[ ... ]
-
-What type of business is it?
-
-[ Retail ]
-[ Food & Beverage ]
-[ Education ]
-[ Healthcare ]
-[ Other ]
-```
-
-Then the system creates the required identity/tenant.
-
-Do not ask for every business metric during onboarding.
-
----
-
-# 48. Service API Keys
-
-Service-to-service authentication uses API keys.
-
-Conceptually:
-
-```text
-x-service-api-key: ...
-```
-
-API keys are persisted/managed by the User Service or appropriate auth subsystem.
-
-Do not hardcode them in source.
-
-Use environment/configuration.
-
----
-
-# 49. Configuration
-
-Configuration should be environment-based.
-
-Example:
-
-```env
-APP_ENV=development
-
-USER_DB_URL=
-BUSINESS_DB_URL=
-SIMULATION_DB_URL=
-
-REDIS_URL=
-NATS_URL=
-
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_WEBAPP_URL=
-
-GEMINI_API_KEY=
-```
+Configuration is environment-based.
 
 Never commit real secrets.
 
----
+Typical configuration areas include:
 
-# 50. Current Repository Direction
+``` text
+USER_DB_URL
+BUSINESS_DB_URL
+SIMULATION_DB_URL
 
-The historical repository root was a single Go monorepo with one `go.mod`.
+REDIS_URL
+NATS_URL
 
-The existing project had a user-service structure and infrastructure around:
+TELEGRAM_BOT_TOKEN
+TELEGRAM_WEBAPP_URL
 
-```text
-user-db
-business-db
-redis
-traefik
+GEMINI_API_KEY
+service API keys
+JWT/session configuration
 ```
 
-The final architecture may evolve the repository structure, but migration from the existing code should be deliberate.
+Service API keys and tokens must not be hardcoded in source.
 
-A possible final structure:
+------------------------------------------------------------------------
 
-```text
-simora/
-├── apps/
-│   ├── web/
-│   └── telegram-bot/
-│
-├── services/
-│   ├── user/
-│   ├── business/
-│   └── simulation/
-│
-├── ai/
-│   ├── agent/
-│   ├── workflows/
-│   ├── tools/
-│   └── mcp/
-│
-├── packages/
-│   ├── contracts/
-│   └── frontend-sdk/
-│
-├── deploy/
-│   ├── docker/
-│   └── traefik/
-│
-├── docs/
-├── scripts/
-├── docker-compose.yml
-├── Makefile
-└── .env.example
-```
+# 51. Current Increment History
 
-This is a target structure, not necessarily a mandate to immediately reorganize the current repository.
+## Increment 00 --- Architecture
 
----
+Architecture/service boundaries established.
 
-# 51. Final Incremental Roadmap
+## Increment 01 --- Contracts + Foundation
 
-The intended development order is:
+Base infrastructure/contracts established incrementally.
 
-## Increment 00 — Final Architecture
+## Increment 02 --- User Service
 
-Define:
+Identity/auth/tenant/Telegram identity/service-auth foundations
+implemented.
 
-* service boundaries
-* repository structure
-* database ownership
-* communication
-* authentication
-* frontend strategy
-* AI architecture
+## Increment 03A --- Business Bootstrap & Boundary Stabilization
 
----
+Completed.
 
-## Increment 01 — Contracts + Foundation
+Key outcomes:
 
-Implement:
+-   normal registration and Telegram onboarding aligned
+-   `tenant.created` used for Business bootstrap
+-   Business bootstrap made idempotent
+-   Telegram application-JWT persistence removed
+-   Telegram identity proto flow migrated
+-   service-auth/interceptor issue for new identity RPCs corrected
 
-* shared configuration
-* contracts
-* base infrastructure
-* Docker foundation
-* service skeletons
+## Increment 03B --- Product Domain + Minimal PWA Foundation
 
----
+Technical foundation implemented.
 
-## Increment 02 — User Service
+Key outcomes include:
 
-Complete:
+-   generic Product in Business Service
+-   money as integer minor units
+-   tenant/business isolation
+-   Panel HTTP → authenticated gRPC → Business Service
+-   `front_end/pwa`
+-   PWA/i18n/theme foundation
+-   basic Product CRUD
 
-* users
-* tenants
-* Telegram identity
-* auth
-* service API keys
-* roles/permissions
-* session/auth flow
+03B UI was explicitly not considered the final Simora UX.
 
----
+## Increment 03B.1 / Workspace Direction
 
-## Increment 03 — Business Service
+The project direction was expanded to include:
 
-Implement:
+-   frontend registration
+-   business onboarding
+-   dashboard/workspace
+-   category references rather than free-text Product category
+-   stronger design system
+-   business profile completion
 
-* business profile
-* business type
-* products
-* revenue
-* costs
-* customers
-* marketing
-* business observations
-* required metrics data
+These decisions evolved further into the canonical Business-State
+architecture described in this document.
 
----
+## Increment 03C --- Complete Business Service + Adaptive Business Workspace
 
-## Increment 04 — Simulation Engine
+Implemented in the current working tree and ready for review/commit.
 
-Implement deterministic models:
+Verified outcomes:
 
-* price change
-* discount
-* marketing budget
-* cost change
-* new product
-* demand forecast
+-   Business Type + Subtype
+-   Business Model
+-   deterministic capability/driver resolution
+-   backend-defined adaptive questionnaires with persisted resumable
+    sessions and exact/approximate/unknown/skipped answers
+-   adaptive browser/PWA onboarding and post-auth workspace routing
+-   authenticated, Panel-only reconciliation of a missing Business after
+    User Service revalidates the current user and tenant; orphaned JWTs
+    cannot create Business rows
+-   category, detailed, mixed and import-ready granularity semantics
+-   category-level economics with optional individual offerings
+-   structured revenue, cost, demand, capacity, customer, marketing,
+    pricing, economic and unusual-event observations
+-   explicit period, source and quality metadata
+-   monthly check-ins and deterministic due/in-progress/complete/overdue
+    state
+-   deterministic completeness, confidence and simulation-readiness
+    scores with actionable recommendations
+-   tenant-scoped Business Snapshot over gRPC and Panel HTTP
+-   simulation-only service-authenticated snapshot RPC that is not
+    exposed through Panel HTTP
+-   responsive `fa-IR`/`en-US` Business Workspace pages for the domains
+    above
+-   database constraints for ownership, value shape, source, quality and
+    active category-name uniqueness
 
-Also:
+Verified on 2026-09-18:
 
-* simulation persistence
-* scenario comparison
-* metric calculations
-* tests
+-   `go test -p 1 ./...` passes against the local PostgreSQL test
+    databases, which are now isolated as `simora_user_db_test` and
+    `simora_business_db_test`
+-   targeted Business State, entity, product-repository and gRPC tests
+    pass
+-   PWA unit tests, ESLint and production build pass
+-   `git diff --check` passes
 
----
+Runtime integration verified through the real PWA proxy and running
+Panel/User/Business services:
 
-## Increment 05 — Gemini + ADK
+-   registration produced an incomplete Business profile and a resumable
+    onboarding questionnaire
+-   a controlled unpublished `tenant.created` scenario left a legitimate
+    tenant in User DB with no Business row
+-   login plus `GET /business/profile` revalidated that tenant through User
+    Service, created exactly one tenant-scoped Business, and allowed
+    onboarding to load
+-   the temporary runtime verification accounts were removed afterward
 
-Implement:
+The Go integration packages share their dedicated test databases, so the
+repository-wide suite should still run with `-p 1`. Test bootstrap refuses
+database names without the `_test` suffix and therefore cannot truncate the
+development databases.
 
-* agents
-* workflows
-* structured outputs
-* intent interpretation
-* scenario planning
-* result explanation
+Important local-state note: before test isolation was added, the integration
+suite was pointed at the development databases and its cleanup removed the
+existing local users, tenants and businesses. Those deleted user credentials
+cannot be reconstructed from `tenant.created`; local developers affected by
+that cleanup must clear the stale browser token and register again once.
 
-Keep deterministic calculation outside Gemini.
+Deferred intentionally:
 
----
+-   CSV/Excel/external-system import workflows
+-   external economic-data ingestion
+-   vertical-specific operational modules
+-   deterministic Simulation implementation (Increment 04)
+-   Gemini/ADK and MCP layers (later increments)
 
-## Increment 06 — MCP
+------------------------------------------------------------------------
 
-Implement tools for:
+# 52. Next Major Increment
 
-* business lookup
-* products
-* metrics
-* simulation
-* comparison
-* result retrieval
+After Business Service is complete and Business Snapshot semantics are
+stable:
 
-Use application-level boundaries.
+## Increment 04 --- Deterministic Simulation Engine
 
----
+Implement simulation models incrementally, potentially including:
 
-## Increment 07 — Telegram
+-   price change
+-   discount
+-   marketing budget
+-   cost change
+-   inflation/cost pressure
+-   new offering/product
+-   demand forecast
+-   scenario comparison
+-   deterministic metrics
+-   tests
+-   simulation persistence where required
 
-Implement:
+Simulation must consume Business Service through contracts, never
+through direct Business DB access.
 
-* bot
-* onboarding
-* commands
-* notifications
-* Mini App launch
-* AI conversation
+------------------------------------------------------------------------
 
----
+# 53. Later Roadmap
 
-## Increment 08 — Web / PWA / Mini App
+## Increment 05 --- Gemini + ADK
 
-Implement:
+-   agents
+-   workflows
+-   structured outputs
+-   intent interpretation
+-   scenario planning
+-   deterministic-result explanation
 
-* dashboard
-* business management
-* product management
-* revenue/cost UI
-* simulation builder
-* results
-* charts
-* AI assistant
-* settings
-* responsive mobile UI
-* PWA
-* Telegram adapter
+## Increment 06 --- MCP
 
----
+-   Business tools
+-   Simulation tools
+-   metric/result retrieval
+-   application-level boundaries
 
-## Increment 09 — Integration
+## Increment 07 --- Telegram Completion
 
-Test complete flows:
+-   notifications
+-   Mini App launch
+-   AI conversation
+-   monthly-update reminders
+-   quick actions
 
-```text
+## Increment 08 --- Web/PWA Intelligence UX
+
+The PWA already exists earlier than the original roadmap anticipated.
+
+This later increment should focus on advanced UX rather than creating a
+second frontend:
+
+-   simulation builder
+-   scenario comparison
+-   charts/results
+-   AI assistant
+-   advanced dashboards
+-   Telegram adapter polish
+-   PWA production polish
+
+## Increment 09 --- Integration
+
+Critical E2E flows:
+
+``` text
+Browser/PWA
+ → register/login
+ → adaptive onboarding
+ → business snapshot
+ → simulation
+ → AI explanation
+
 Telegram
  → identity
- → business
- → Mini App
+ → open Mini App
+ → business/monthly update
  → simulation
- → deterministic engine
- → AI
- → result
+ → AI/result
  → notification
 ```
 
-Also:
+## Increment 10 --- Production Hardening
 
-```text
-Browser/PWA
- → login
- → business
- → simulation
- → AI
-```
+-   validation
+-   security
+-   observability
+-   rate limiting
+-   backups
+-   health checks
+-   production Docker configuration
+-   E2E tests
+-   documentation
 
----
+------------------------------------------------------------------------
 
-## Increment 10 — Production Hardening
+# 54. Explicit Non-Goals for Business Service
 
-Add:
+Do not turn Business Service into a vertical ERP.
 
-* validation
-* error handling
-* observability
-* rate limiting
-* security
-* migrations
-* backups strategy
-* health checks
-* metrics
-* logs
-* production Docker configuration
-* documentation
-* E2E tests
+Do not implement as generic Business foundation:
 
----
+-   full Inventory system
+-   Order management
+-   POS
+-   Supplier ERP
+-   Accounting ledger
+-   Payroll
+-   Recipe domain
+-   Menu domain
+-   restaurant tables/reservations
+-   patient medical records
+-   LMS
+-   manufacturing ERP
+-   CRM
 
-# 52. What NOT To Do
+Vertical-specific information may appear as generic cost drivers,
+capacity metrics, offering structures or questionnaire branches when
+required for simulation.
+
+------------------------------------------------------------------------
+
+# 55. What Not To Do
 
 Do not:
 
-1. Turn the project into a giant Telegram chatbot.
-2. Store JWTs in Telegram persistence.
-3. Make Gemini responsible for exact calculations.
-4. Let AI directly access databases.
-5. Couple Business domain to Telegram.
-6. Couple Business domain to Gemini.
-7. use user's JWT as service authentication.
-8. create separate frontend applications for Telegram and PWA.
-9. collect huge amounts of unnecessary onboarding data.
-10. introduce microservice complexity without a reason.
-11. rewrite migration history casually.
-12. make huge unrelated commits.
-13. rewrite working architecture without auditing it first.
-14. add entities simply because they sound useful.
-15. build a fake "AI simulation" that returns invented numbers.
+1.  Turn Simora into a giant Telegram chatbot.
+2.  Store application JWTs in Telegram persistence.
+3.  Make Gemini responsible for exact calculations.
+4.  Let AI directly access databases.
+5.  Couple Business domain to Telegram.
+6.  Couple Business domain to Gemini.
+7.  Use user JWT as service authentication.
+8.  Create separate Telegram and browser frontends.
+9.  Require every product/SKU to be entered.
+10. Treat every business as a restaurant.
+11. Hardcode questionnaire logic throughout frontend components.
+12. Ask irrelevant questions for a business subtype.
+13. Force users to invent unknown numeric data.
+14. Treat general inflation as identical to business cost inflation.
+15. Overwrite observed business data with external economic data.
+16. Make Simulation read Business DB directly.
+17. Introduce microservice complexity without a reason.
+18. Rewrite migration history casually.
+19. Make giant unrelated commits.
+20. Add entities only because they sound useful.
+21. Build fake AI simulations that invent numbers.
+22. Report a future/deferred capability as implemented.
 
----
+------------------------------------------------------------------------
 
-# 53. Important Product Principle
+# 56. Important Product Principles
 
-The final product should answer this question:
+## Principle A --- Minimum High-Value Data
 
-> "Can a real business owner provide enough information to Simora and get a meaningful, explainable answer to a business decision?"
+> Ask only for information that materially improves business
+> understanding, simulation, or decision support.
 
-If a feature does not contribute to that goal, question whether it belongs in the first version.
+## Principle B --- Adaptive, Not Generic
 
----
+> Questions should adapt to Business Type, Subtype, Business Model,
+> capabilities, prior answers and missing data.
 
-# 54. Important Engineering Principle
+## Principle C --- Flexible Granularity
 
-The final system should demonstrate strong backend engineering rather than merely AI API integration.
+> Category-level aggregated data is valid. Individual products are
+> optional.
 
-Portfolio value should come from:
+## Principle D --- State Over Time
 
-* clean architecture
-* domain modeling
-* multi-tenancy
-* service boundaries
-* deterministic simulation
-* event-driven architecture
-* authentication
-* PostgreSQL
-* Redis
-* NATS
-* gRPC
-* Docker
-* PWA/Mini App
-* Gemini
-* ADK
-* MCP
-* testing
-* observability
+> A business is not a one-time form. Monthly observations update the
+> business model over time.
 
-AI should be a meaningful part of the product, not a wrapper around a single Gemini API call.
+## Principle E --- Inflation Is First-Class
 
----
+> General inflation, business cost inflation, cost-driver inflation and
+> selling-price changes are distinct concepts.
 
-# 55. Current Status
+## Principle F --- Honest Data Quality
 
-Historical status:
+> Unknown and approximate data must be represented honestly.
 
-* Phase 1 Foundation was completed.
-* Multi-tenant identity architecture was established.
-* Telegram onboarding was implemented/discussed.
-* User service exists.
-* Telegram identity flow exists.
-* Service authentication/API keys were implemented/discussed.
-* Telegram JWT persistence was identified and removed.
-* Business DB infrastructure was introduced.
-* Project moved toward Phase 2 Business Modeling.
+## Principle G --- Deterministic Before AI
 
-However:
+> Business data → deterministic model → AI interpretation.
 
-> This handoff is intended to guide the **final complete product**, not to force continuation of the old Phase 1 implementation exactly as-is.
+------------------------------------------------------------------------
 
-The actual repository should be inspected before deciding what to preserve, migrate, refactor, or replace.
+# 57. Instructions for the Next AI / Codex Session
 
----
+First:
 
-# 56. Current Final Vision
+1.  Read this document completely.
+2.  Inspect the actual repository.
+3.  Do not immediately rewrite code.
 
-The final Simora should look conceptually like this:
+Then audit:
 
-```text
+``` text
+1. Current architecture
+2. Current repository structure
+3. What already exists
+4. What conflicts with this handoff
+5. What can be reused
+6. What should be refactored
+7. What is missing
+8. Current migration state
+9. Current API/proto state
+10. Recommended next coherent implementation phase
+```
+
+For every major increment:
+
+``` text
+Audit
+ ↓
+Plan
+ ↓
+Implementation
+ ↓
+Tests
+ ↓
+Review
+ ↓
+Handoff Update
+ ↓
+Next Increment
+```
+
+When a significant architectural choice is ambiguous, explain the
+tradeoff before silently introducing a major new pattern.
+
+------------------------------------------------------------------------
+
+# 58. Handoff Maintenance Rule
+
+This file is canonical and must evolve with verified implementation.
+
+At the end of a major increment:
+
+-   update current status
+-   record architecture that was actually implemented
+-   distinguish implemented vs deferred
+-   update technical debt
+-   update next increment
+
+Do not update the handoff merely to match an aspirational prompt.
+
+Do not leave obsolete and new architecture both presented as current.
+
+Historical decisions may remain only when clearly marked as historical
+and useful.
+
+------------------------------------------------------------------------
+
+# 59. Definition of Done --- Business Foundation
+
+Business foundation is ready for Simulation when:
+
+-   PWA registration works
+-   login works
+-   incomplete users enter onboarding
+-   completed users enter Dashboard
+-   Business Type and Subtype exist
+-   Business Model exists
+-   relevant capabilities/drivers are resolved
+-   adaptive questions work
+-   onboarding can resume
+-   category-level data works without individual products
+-   individual products remain optional
+-   revenue/cost history can be represented
+-   demand/capacity can be represented where relevant
+-   customers/marketing can be represented at useful aggregate level
+-   inflation/economic context is represented correctly
+-   monthly check-in works
+-   monthly due state is available
+-   data quality/completeness is deterministic
+-   Business Snapshot exists
+-   tenant/business isolation is tested
+-   frontend/backend work end-to-end
+-   Business Snapshot can be consumed by future Simulation without
+    direct DB access
+
+------------------------------------------------------------------------
+
+# 60. Final System Vision
+
+``` text
                          ┌──────────────────────┐
                          │      Telegram        │
                          │ Bot + Notifications  │
@@ -1729,193 +2152,71 @@ The final Simora should look conceptually like this:
                   ┌─────────────────┴─────────────────┐
                   │                                   │
           ┌───────▼────────┐                 ┌────────▼────────┐
-          │ Browser / PWA  │                 │   Web Frontend  │
+          │ Browser / PWA  │                 │ Same Frontend   │
           └───────┬────────┘                 └────────┬────────┘
                   │                                   │
                   └─────────────────┬─────────────────┘
                                     │
-                              API / Gateway
+                               Panel / API
                                     │
              ┌──────────────────────┼──────────────────────┐
              │                      │                      │
-      ┌──────▼───────┐      ┌───────▼────────┐     ┌──────▼─────────┐
-      │ User Service │      │Business Service│     │Simulation      │
-      │              │      │                │     │Service          │
-      └──────┬───────┘      └───────┬────────┘     └──────┬─────────┘
-             │                      │                     │
-             │                      │              Deterministic
-             │                      │                 Engine
-             │                      │                     │
-             └──────────────────────┼─────────────────────┘
-                                    │
-                              Events / APIs
-                                    │
-                          ┌─────────▼─────────┐
-                          │   AI Layer        │
-                          │ Gemini + ADK      │
-                          │ + MCP             │
-                          └─────────┬─────────┘
-                                    │
-                          Explanation / Agent
-                                    │
-                                    ▼
-                                  User
+      ┌──────▼───────┐      ┌──────▼─────────┐     ┌─────▼──────────┐
+      │ User Service │      │Business Service│     │ Simulation     │
+      │ Identity/Auth│      │Business State  │     │ Service        │
+      └──────────────┘      └──────┬─────────┘     └─────┬──────────┘
+                                   │                     │
+                            Business Snapshot      Deterministic
+                                   │                  Engine
+                                   └──────────┬──────────┘
+                                              │
+                                      ┌───────▼────────┐
+                                      │ AI Layer       │
+                                      │ Gemini + ADK   │
+                                      │ + MCP          │
+                                      └───────┬────────┘
+                                              │
+                                       Explanation /
+                                        Orchestration
+                                              │
+                                              ▼
+                                             User
 ```
 
----
+------------------------------------------------------------------------
 
-# 57. Instructions For The Next AI Assistant
+# 61. One-Sentence Product Definition
 
-When continuing this project:
+> **Simora is a Telegram-first business decision platform that
+> continuously models how a business works, maintains its economic state
+> over time, runs deterministic simulations, and uses Gemini-powered
+> agents to explain and support business decisions.**
 
-## First
+------------------------------------------------------------------------
 
-Read this document completely.
+# 62. Final Rule
 
-Then inspect the actual repository.
+Do not optimize for building the largest system.
 
-Do not immediately start rewriting code.
+Optimize for:
 
----
-
-## Second
-
-Create an audit containing:
-
-```text
-1. Current architecture
-2. Current repository structure
-3. What already exists
-4. What conflicts with final architecture
-5. What can be reused
-6. What should be refactored
-7. What is missing
-8. Recommended next increment
-```
-
----
-
-## Third
-
-Do not implement all increments at once.
-
-Work incrementally.
-
-For each increment:
-
-```text
-Audit
-↓
-Plan
-↓
-Implementation
-↓
-Tests
-↓
-Review
-↓
-Next increment
-```
-
----
-
-## Fourth
-
-When a significant architectural choice is ambiguous, explain the tradeoff before implementing it.
-
-The project owner prefers explicit architectural decisions over silently making large changes.
-
----
-
-# 58. Definition of Done
-
-Simora is considered complete only when:
-
-### Backend
-
-* services compile
-* migrations work
-* authentication works
-* service authentication works
-* APIs/contracts are documented
-* business domain works
-* simulation engine works
-* deterministic tests exist
-
-### AI
-
-* Gemini integration works
-* ADK workflows work
-* MCP tools work
-* AI uses tools rather than hallucinating business data
-* deterministic results are explainable by AI
-
-### Telegram
-
-* onboarding works
-* identity works
-* Mini App opens
-* notifications work
-* AI interaction works
-
-### Frontend
-
-* responsive
-* browser works
-* PWA works
-* Telegram Mini App works
-* dashboard works
-* business management works
-* simulations work
-* results work
-* AI assistant works
-
-### Infrastructure
-
-* Docker Compose works
-* PostgreSQL works
-* Redis works
-* NATS works
-* gateway works
-* health checks exist
-* configuration is documented
-
-### Quality
-
-* unit tests
-* integration tests
-* E2E tests for critical flows
-* proper errors
-* logging
-* observability
-* documentation
-
----
-
-# 59. One-Sentence Product Definition
-
-> **Simora is a Telegram-first business decision platform where users model their business, run deterministic simulations, and use Gemini-powered agents to understand and act on the results.**
-
----
-
-# 60. Final Rule
-
-**Do not optimize for building the largest system.**
-
-Optimize for building a system where:
-
-```text
-Business Data
-      ↓
-Reliable Domain Model
-      ↓
+``` text
+Adaptive Business Data
+        ↓
+Reliable Business State
+        ↓
+Historical Observations
+        ↓
+Deterministic Business Snapshot
+        ↓
 Deterministic Simulation
-      ↓
+        ↓
 AI Interpretation
-      ↓
+        ↓
 Clear Decision
 ```
 
-is trustworthy, understandable, testable, and pleasant to use.
+The system must remain trustworthy, understandable, testable, extensible
+and pleasant to use.
 
 That is the core of Simora.

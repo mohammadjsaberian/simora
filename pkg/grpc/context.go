@@ -123,6 +123,17 @@ func AuthInterceptor(
 		if err := VerifyServiceAPIKey(ctx, serviceAPIKeys); err != nil {
 			return nil, Unauthenticated("service authentication required grpc")
 		}
+		if info.FullMethod == "/business.v1.state.BusinessStateService/GetBusinessSnapshotForTenant" {
+			if err := VerifyServiceAPIKeyFor(ctx, serviceAPIKeys, "simulation"); err != nil {
+				return nil, PermissionDenied("simulation service authentication required")
+			}
+			return handler(ctx, req)
+		}
+		if info.FullMethod == "/business.v1.workspace.BusinessWorkspaceService/EnsureBusinessProfile" {
+			if err := VerifyServiceAPIKeyFor(ctx, serviceAPIKeys, "panel"); err != nil {
+				return nil, PermissionDenied("panel service authentication required")
+			}
+		}
 
 		switch info.FullMethod {
 

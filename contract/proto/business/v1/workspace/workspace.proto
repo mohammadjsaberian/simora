@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package business.v1.workspace;
+
+option go_package = "simora/contract/proto/business/v1/workspace;workspacev1";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service BusinessWorkspaceService {
+  rpc GetBusinessProfile(google.protobuf.Empty) returns (BusinessProfileResponse);
+  // Trusted Panel reconciliation path. The tenant id always comes from the
+  // authenticated user context; callers cannot choose another tenant.
+  rpc EnsureBusinessProfile(EnsureBusinessProfileRequest) returns (BusinessProfileResponse);
+  rpc CompleteBusinessSetup(CompleteBusinessSetupRequest) returns (BusinessProfileResponse);
+}
+
+enum BusinessKind {
+  BUSINESS_KIND_UNSPECIFIED = 0;
+  BUSINESS_KIND_RESTAURANT = 1;
+  BUSINESS_KIND_CAFE = 2;
+  BUSINESS_KIND_RETAIL = 3;
+  BUSINESS_KIND_MANUFACTURING = 4;
+  BUSINESS_KIND_OTHER = 5;
+}
+
+message BusinessProfile {
+  uint64 id = 1;
+  string name = 2;
+  BusinessKind kind = 3;
+  optional string country = 4;
+  string currency = 5;
+  string timezone = 6;
+  bool setup_completed = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message CompleteBusinessSetupRequest {
+  string name = 1;
+  BusinessKind kind = 2;
+  string country = 3;
+  string currency = 4;
+  string timezone = 5;
+}
+
+message EnsureBusinessProfileRequest {
+  string name = 1;
+  string business_type = 2;
+  string currency = 3;
+  string timezone = 4;
+}
+
+message BusinessProfileResponse { BusinessProfile business = 1; }

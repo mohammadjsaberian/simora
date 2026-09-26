@@ -23,4 +23,6 @@ message GetMeResponse {
 
   user.v1.common.Tenant tenant = 6;
   user.v1.common.Role role = 7;
+  string business_currency = 8;
+  string business_timezone = 9;
 }

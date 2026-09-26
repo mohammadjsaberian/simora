@@ -40,6 +40,9 @@ func (r *CreateRequest) Validate() error {
 			WithKind(richerror.KindInvalid).
 			WithMessage(constant.ErrInvalidBusinessType)
 	}
+	if r.BusinessSubtype != nil && !entity.IsValidBusinessSubtype(r.BusinessType, *r.BusinessSubtype) {
+		return richerror.New(opValidate).WithKind(richerror.KindInvalid).WithMessage(constant.ErrInvalidBusinessSubtype)
+	}
 
 	if r.Currency == "" {
 		return richerror.New(opValidate).
@@ -70,7 +73,7 @@ func (r *CreateRequest) normalize() {
 	r.Timezone = strings.TrimSpace(r.Timezone)
 
 	if r.BusinessSubtype != nil {
-		value := strings.TrimSpace(*r.BusinessSubtype)
+		value := entity.NormalizeBusinessSubtype(*r.BusinessSubtype)
 
 		if value == "" {
 			r.BusinessSubtype = nil
@@ -120,6 +123,9 @@ func (r *UpdateRequest) Validate() error {
 			WithKind(richerror.KindInvalid).
 			WithMessage(constant.ErrInvalidBusinessType)
 	}
+	if r.BusinessSubtype != nil && !entity.IsValidBusinessSubtype(r.BusinessType, *r.BusinessSubtype) {
+		return richerror.New(opValidate).WithKind(richerror.KindInvalid).WithMessage(constant.ErrInvalidBusinessSubtype)
+	}
 
 	if r.Currency == "" {
 		return richerror.New(opValidate).
@@ -150,7 +156,7 @@ func (r *UpdateRequest) normalize() {
 	r.Timezone = strings.TrimSpace(r.Timezone)
 
 	if r.BusinessSubtype != nil {
-		value := strings.TrimSpace(*r.BusinessSubtype)
+		value := entity.NormalizeBusinessSubtype(*r.BusinessSubtype)
 
 		if value == "" {
 			r.BusinessSubtype = nil

@@ -10,17 +10,25 @@ type Service struct {
 	userService   *userservice.Service
 	tenantService *tenantservice.Service
 	roleService   *roleservice.Service
+	bootstrap     BusinessBootstrap
+}
+
+type BusinessBootstrap struct {
+	Currency string
+	Timezone string
 }
 
 func New(
 	userService *userservice.Service,
 	tenantService *tenantservice.Service,
 	roleService *roleservice.Service,
+	bootstrap BusinessBootstrap,
 ) *Service {
 
 	return &Service{
 		userService:   userService,
 		tenantService: tenantService,
 		roleService:   roleService,
+		bootstrap:     bootstrap,
 	}
 }

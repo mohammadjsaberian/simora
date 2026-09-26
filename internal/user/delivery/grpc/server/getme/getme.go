@@ -42,5 +42,7 @@ func (h *Handler) GetMe(
 			Id:   result.Role.ID,
 			Name: result.Role.Name,
 		},
+		BusinessCurrency: result.Tenant.Currency,
+		BusinessTimezone: result.Tenant.Timezone,
 	}, nil
 }
